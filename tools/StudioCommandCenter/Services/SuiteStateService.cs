@@ -1,0 +1,360 @@
+using System.Collections.Concurrent;
+using System.Diagnostics;
+using System.Text.Json;
+using StudioCommandCenter.Models;
+
+namespace StudioCommandCenter.Services;
+
+public sealed class SuiteStateService
+{
+    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(5) };
+    private static readonly JsonSerializerOptions JsonOpts = new() { PropertyNameCaseInsensitive = true };
+
+    private readonly WorkspaceLocator _locator;
+    private readonly ConcurrentDictionary<string, string?> _tsCache = new(StringComparer.OrdinalIgnoreCase);
+    private DateTime? _tsLastUpdatedUtc;
+    private bool _tsOffline;
+    private readonly SemaphoreSlim _tsLock = new(1, 1);
+
+    public SuiteStateService(WorkspaceLocator locator)
+    {
+        _locator = locator;
+    }
+
+    public ModManifest? ReadManifest(string modName)
+    {
+        var path = Path.Combine(_locator.GetModDir(modName), "manifest.json");
+        if (!File.Exists(path)) return null;
+        try
+        {
+            var raw = File.ReadAllText(path);
+            return JsonSerializer.Deserialize<ModManifest>(raw, JsonOpts);
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    public Dictionary<string, List<string>> ComputeDependents(SuiteDefinition suite)
+    {
+        var map = suite.Mods.ToDictionary(m => m.Name, _ => new List<string>(), StringComparer.OrdinalIgnoreCase);
+        foreach (var mod in suite.Mods)
+        {
+            foreach (var dep in mod.HardDeps.Concat(mod.SoftDeps).Distinct(StringComparer.OrdinalIgnoreCase))
+            {
+                if (map.TryGetValue(dep, out var list))
+                {
+                    list.Add(mod.Name);
+                }
+            }
+        }
+        return map;
+    }
+
+    public async Task RefreshThunderstoreCacheAsync(bool force)
+    {
+        await _tsLock.WaitAsync();
+        try
+        {
+            if (!force && _tsLastUpdatedUtc.HasValue && (DateTime.UtcNow - _tsLastUpdatedUtc.Value).TotalMinutes < 10)
+            {
+                return;
+            }
+
+            var suite = _locator.LoadSuite();
+            var anySuccess = false;
+            var tasks = suite.Mods.Select(async mod =>
+            {
+                try
+                {
+                    var url = $"https://thunderstore.io/api/experimental/package/{suite.Team}/{mod.Name}/";
+                    using var resp = await Http.GetAsync(url);
+                    if (resp.StatusCode == System.Net.HttpStatusCode.NotFound)
+                    {
+                        _tsCache[mod.Name] = null;
+                        anySuccess = true;
+                        return;
+                    }
+                    if (!resp.IsSuccessStatusCode) return;
+
+                    var json = await resp.Content.ReadAsStringAsync();
+                    using var doc = JsonDocument.Parse(json);
+                    if (doc.RootElement.TryGetProperty("latest", out var latest) &&
+                        latest.TryGetProperty("version_number", out var verProp))
+                    {
+                        _tsCache[mod.Name] = verProp.GetString();
+                        anySuccess = true;
+                    }
+                }
+                catch
+                {
+                    // Offline or timeout — preserve previous cached value if any
+                }
+            });
+
+            await Task.WhenAll(tasks);
+            _tsOffline = !anySuccess;
+            if (anySuccess)
+            {
+                _tsLastUpdatedUtc = DateTime.UtcNow;
+            }
+        }
+        finally
+        {
+            _tsLock.Release();
+        }
+    }
+
+    public string? GetCachedThunderstoreVersion(string modName) =>
+        _tsCache.TryGetValue(modName, out var v) ? v : null;
+
+    public async Task<OverviewResponse> GetOverviewAsync(string? profileOverride, bool refreshThunderstore)
+    {
+        await RefreshThunderstoreCacheAsync(refreshThunderstore);
+
+        var suite = _locator.LoadSuite();
+        var (_, activeProfile) = _locator.ReadEnvironmentProps();
+        var profile = string.IsNullOrWhiteSpace(profileOverride) ? activeProfile : profileOverride;
+        var profileDir = _locator.GetProfileDir(profile);
+        var pluginsDir = Path.Combine(profileDir, "BepInEx", "plugins");
+        var cfgDir = Path.Combine(profileDir, "BepInEx", "config");
+
+        var dependentsMap = ComputeDependents(suite);
+        var items = new List<ModOverviewItem>();
+
+        for (int i = 0; i < suite.Mods.Count; i++)
+        {
+            var mod = suite.Mods[i];
+            var modDir = _locator.GetModDir(mod.Name);
+            var manifest = ReadManifest(mod.Name);
+            var localVer = manifest?.VersionNumber ?? "0.0.0";
+            var tsVer = GetCachedThunderstoreVersion(mod.Name);
+
+            var (lastTag, commitsSinceTag, dirtyFiles, _, _) = GetGitModStatus(mod.Name);
+            var hasUnreleased = HasNonEmptyUnreleased(mod.Name);
+            var verAhead = !string.IsNullOrEmpty(tsVer) && CompareVersions(localVer, tsVer) > 0;
+            var hasChanges = dirtyFiles > 0 || commitsSinceTag > 0 || hasUnreleased || verAhead;
+
+            var localPluginDir = Path.Combine(pluginsDir, mod.Name);
+            var localDllPath = Path.Combine(localPluginDir, $"{mod.Name}.dll");
+            var tsPluginDir = Path.Combine(pluginsDir, $"{suite.Team}-{mod.Name}");
+            var hasLocal = Directory.Exists(localPluginDir) && File.Exists(localDllPath);
+            var hasTs = Directory.Exists(tsPluginDir);
+
+            DateTime? dllWriteUtc = hasLocal ? File.GetLastWriteTimeUtc(localDllPath) : null;
+            var deployState = DeploymentState.NotDeployed;
+            if (hasLocal && hasTs)
+            {
+                deployState = DeploymentState.ClashBoth;
+            }
+            else if (hasLocal)
+            {
+                var newestSourceUtc = GetNewestSourceWriteUtc(modDir);
+                deployState = (dllWriteUtc.HasValue && newestSourceUtc > dllWriteUtc.Value.AddSeconds(2))
+                    ? DeploymentState.LocalDevStale
+                    : DeploymentState.LocalDevCurrent;
+            }
+            else if (hasTs)
+            {
+                deployState = DeploymentState.ThunderstoreOnly;
+            }
+
+            var cfgPath = Path.Combine(cfgDir, $"{mod.Guid}.cfg");
+            items.Add(new ModOverviewItem
+            {
+                Order = i + 1,
+                Name = mod.Name,
+                Guid = mod.Guid,
+                Description = manifest?.Description ?? string.Empty,
+                LocalVersion = localVer,
+                ThunderstoreVersion = tsVer,
+                VersionAheadOfThunderstore = verAhead,
+                LastGitTag = lastTag,
+                CommitsSinceTag = commitsSinceTag,
+                DirtyFiles = dirtyFiles,
+                HasUnreleasedNotes = hasUnreleased,
+                HasChangesSinceRelease = hasChanges,
+                HardDeps = mod.HardDeps,
+                SoftDeps = mod.SoftDeps,
+                Dependents = dependentsMap.TryGetValue(mod.Name, out var deps) ? deps : new List<string>(),
+                DeploymentState = deployState,
+                HasLocalDevFolder = hasLocal,
+                HasThunderstoreFolder = hasTs,
+                LocalDllWriteTimeUtc = dllWriteUtc,
+                HasCfgFile = File.Exists(cfgPath),
+                HasRoadmap = File.Exists(Path.Combine(modDir, "ROADMAP.md"))
+            });
+        }
+
+        return new OverviewResponse
+        {
+            WorkspaceRoot = _locator.WorkspaceRoot,
+            RepoUrl = suite.Repo,
+            ActiveProfile = profile,
+            ThunderstoreLastUpdated = _tsLastUpdatedUtc?.ToString("o"),
+            ThunderstoreOffline = _tsOffline,
+            Profiles = _locator.ListProfiles(),
+            Mods = items
+        };
+    }
+
+    public bool RemoveLocalDeployment(string modName, string profile)
+    {
+        var pluginsDir = Path.Combine(_locator.GetProfileDir(profile), "BepInEx", "plugins");
+        var localPluginDir = Path.Combine(pluginsDir, modName);
+        if (!Directory.Exists(localPluginDir)) return false;
+
+        Directory.Delete(localPluginDir, recursive: true);
+        return true;
+    }
+
+    public int RemoveAllLocalDeployments(string profile)
+    {
+        var suite = _locator.LoadSuite();
+        var count = 0;
+        foreach (var mod in suite.Mods)
+        {
+            if (RemoveLocalDeployment(mod.Name, profile))
+            {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    public bool HasNonEmptyUnreleased(string modName)
+    {
+        var path = Path.Combine(_locator.GetModDir(modName), "changelogs", "unreleased.md");
+        if (!File.Exists(path)) return false;
+        var text = File.ReadAllText(path).Trim();
+        return !string.IsNullOrWhiteSpace(text);
+    }
+
+    public (string? LastTag, int CommitsSinceTag, int DirtyFiles, List<string> RecentCommits, List<string> ChangedFiles)
+        GetGitModStatus(string modName)
+    {
+        var relModPath = $"mods/{modName}";
+        var lastTagOut = RunGit($"tag -l \"{modName}/v*\" --sort=-v:refname");
+        var lastTag = lastTagOut.FirstOrDefault(l => !string.IsNullOrWhiteSpace(l))?.Trim();
+
+        var dirtyLines = RunGit($"status --porcelain -- \"{relModPath}\"")
+            .Where(l => !string.IsNullOrWhiteSpace(l))
+            .ToList();
+
+        List<string> commits;
+        List<string> changedFiles;
+        if (!string.IsNullOrWhiteSpace(lastTag))
+        {
+            commits = RunGit($"log {lastTag}..HEAD --oneline -n 20 -- \"{relModPath}\"")
+                .Where(l => !string.IsNullOrWhiteSpace(l))
+                .ToList();
+            changedFiles = RunGit($"diff --name-only {lastTag}..HEAD -- \"{relModPath}\"")
+                .Where(l => !string.IsNullOrWhiteSpace(l))
+                .ToList();
+        }
+        else
+        {
+            commits = RunGit($"log --oneline -n 8 -- \"{relModPath}\"")
+                .Where(l => !string.IsNullOrWhiteSpace(l))
+                .ToList();
+            changedFiles = new List<string>();
+        }
+
+        foreach (var d in dirtyLines)
+        {
+            var file = d.Length > 3 ? d[3..].Trim() : d.Trim();
+            if (!changedFiles.Contains(file, StringComparer.OrdinalIgnoreCase))
+            {
+                changedFiles.Add($"{file} (uncommitted)");
+            }
+        }
+
+        var commitsCount = !string.IsNullOrWhiteSpace(lastTag) ? commits.Count : 0;
+        return (lastTag, commitsCount, dirtyLines.Count, commits, changedFiles);
+    }
+
+    public List<string> RunGit(string arguments)
+    {
+        try
+        {
+            var psi = new ProcessStartInfo
+            {
+                FileName = "git",
+                Arguments = arguments,
+                WorkingDirectory = _locator.WorkspaceRoot,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                UseShellExecute = false,
+                CreateNoWindow = true
+            };
+            using var proc = Process.Start(psi);
+            if (proc == null) return new List<string>();
+            var output = proc.StandardOutput.ReadToEnd();
+            proc.WaitForExit(5000);
+            return output
+                .Split(new[] { "\r\n", "\n" }, StringSplitOptions.None)
+                .Where(l => l.Length > 0)
+                .ToList();
+        }
+        catch
+        {
+            return new List<string>();
+        }
+    }
+
+    private static DateTime GetNewestSourceWriteUtc(string modDir)
+    {
+        var newest = DateTime.MinValue;
+        try
+        {
+            var srcDir = Path.Combine(modDir, "src");
+            if (Directory.Exists(srcDir))
+            {
+                foreach (var f in Directory.EnumerateFiles(srcDir, "*.cs", SearchOption.AllDirectories))
+                {
+                    var t = File.GetLastWriteTimeUtc(f);
+                    if (t > newest) newest = t;
+                }
+            }
+            foreach (var csproj in Directory.EnumerateFiles(modDir, "*.csproj", SearchOption.TopDirectoryOnly))
+            {
+                var t = File.GetLastWriteTimeUtc(csproj);
+                if (t > newest) newest = t;
+            }
+        }
+        catch
+        {
+            // ignore IO race
+        }
+        return newest;
+    }
+
+    public static int CompareVersions(string a, string b)
+    {
+        if (Version.TryParse(a.Split('-')[0], out var va) &&
+            Version.TryParse(b.Split('-')[0], out var vb))
+        {
+            return va.CompareTo(vb);
+        }
+        return string.Compare(a, b, StringComparison.OrdinalIgnoreCase);
+    }
+
+    public static string BumpVersion(string current, string bump)
+    {
+        if (!Version.TryParse(current.Split('-')[0], out var v))
+        {
+            return current;
+        }
+        var major = Math.Max(0, v.Major);
+        var minor = Math.Max(0, v.Minor);
+        var build = Math.Max(0, v.Build);
+        return bump switch
+        {
+            "Major" => $"{major + 1}.0.0",
+            "Minor" => $"{major}.{minor + 1}.0",
+            "Patch" => $"{major}.{minor}.{build + 1}",
+            _ => current
+        };
+    }
+}
