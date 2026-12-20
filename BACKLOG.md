@@ -4,11 +4,11 @@ Persistent backlog of parked tools, blocked PC setup items, and planned major pi
 
 ---
 
-## 1. Blocked / Waiting on PC Access
-- **Unity `6000.0.75f1` Install + Armor & Richer VFX Bundle Support (High Priority)**
-  - **Status**: Installer cached (`4.03 GB`); waiting on one-time elevated UAC install + free Personal license activation inside Unity Hub ([docs/UNITY_SETUP_DOSSIER.md](docs/UNITY_SETUP_DOSSIER.md)).
+## 1. Ready for Unity Live Pass
+- **Unity `6000.0.75f1` Installed + `CoplayDev/unity-mcp` Wired**
+  - **Status**: Unity `6000.0.75f1` is installed at `C:\Program Files\Unity\Hub\Editor\6000.0.75f1`, and `com.coplaydev.unity-mcp` is added to `tools/AssetPipeline/UnityProject/Packages/manifest.json` + `~/.gemini/config/mcp_config.json`.
   - **Follow-on Implementation**:
-    - Add `"armor"` (`SkinnedMeshRenderer` + `attach_skin` hierarchy + `Player` SoftRef shader) and `"creature"` (Generic `AnimatorController` + `FootStep`) prefab builders to `tools/AssetPipeline/UnityProject/Assets/Editor/AssetBundleBuilder.cs` (multi-layer VFX, slash ribbons & ground rune decals already implemented offline + in `AssetBundleBuilder.cs`; waiting on Unity compile & live visual review at PC).
+    - Add `"armor"` (`SkinnedMeshRenderer` + `attach_skin` hierarchy + `Player` SoftRef shader) and `"creature"` (Generic `AnimatorController` + `FootStep`) prefab builders to `tools/AssetPipeline/UnityProject/Assets/Editor/AssetBundleBuilder.cs` (multi-layer VFX, slash ribbons & ground rune decals already implemented offline + in `AssetBundleBuilder.cs`; ready for live Unity compile & visual review).
   - **Verification Gate**: `scripts/test-asset-pipeline.ps1` passes all 3 sections (`Blender` + `C# Audit` + `Unity .bundle` & `-AuditBundle`).
 
 ---
