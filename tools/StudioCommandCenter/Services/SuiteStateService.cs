@@ -253,23 +253,122 @@ public sealed class SuiteStateService
         JobInfo? buildJob = null;
         if (orderedBuild.Count > 0)
         {
-            var rebuildFlag = rebuild ? " -Rebuild" : "";
-            var cmds = orderedBuild.Select(name =>
-            {
-                var modDir = _locator.GetModDir(name);
-                return new JobCommand
-                {
-                    Label = $"{(rebuild ? "Rebuild" : "Build")} & Deploy {name} -> {profile}",
-                    FileName = "powershell.exe",
-                    Arguments = $"-NoProfile -ExecutionPolicy Bypass -File \"{Path.Combine(modDir, "build.ps1")}\" -Configuration Debug{rebuildFlag}",
-                    WorkingDirectory = modDir
-                };
-            }).ToList();
-
             var title = rebuild
-                ? $"Rebuild Profile {profile} ({orderedBuild.Count} mod(s))"
-                : $"Apply & Build Profile {profile} ({orderedBuild.Count} mod(s))";
-            buildJob = jobs.StartJob(title, cmds);
+                ? $"Rebuild Profile {profile} ({orderedBuild.Count} mod(s), parallel)"
+                : $"Apply & Build Profile {profile} ({orderedBuild.Count} mod(s), parallel)";
+            var target = rebuild ? "Rebuild" : "Build";
+            var auditScript = Path.Combine(_locator.WorkspaceRoot, ".agent", "plugins", "valheim-modding", "scripts", "inspect-assembly.ps1");
+
+            buildJob = jobs.StartCustomJob(title, async log =>
+            {
+                var sw = Stopwatch.StartNew();
+                var tempProj = Path.Combine(Path.GetTempPath(), $"dv_profile_{Guid.NewGuid():N}.proj");
+                try
+                {
+                    var itemsXml = string.Join("\n", orderedBuild.Select(name =>
+                    {
+                        var csproj = Path.Combine(_locator.GetModDir(name), $"{name}.csproj");
+                        return $"    <ModProj Include=\"{System.Security.SecurityElement.Escape(csproj)}\" />";
+                    }));
+
+                    var projXml = $"""
+                        <Project>
+                          <ItemGroup>
+                        {itemsXml}
+                          </ItemGroup>
+                          <Target Name="BuildAll">
+                            <MSBuild Projects="@(ModProj)" BuildInParallel="true" Targets="{target}" Properties="Configuration=Debug;Profile={System.Security.SecurityElement.Escape(profile)}" />
+                          </Target>
+                        </Project>
+                        """;
+                    await File.WriteAllTextAsync(tempProj, projXml, new System.Text.UTF8Encoding(false));
+
+                    log($"> Parallel MSBuild {target} ({orderedBuild.Count} mods) -> {profile}");
+                    var psi = new ProcessStartInfo
+                    {
+                        FileName = _locator.DotnetExe,
+                        Arguments = $"msbuild \"{tempProj}\" -t:BuildAll -m -nologo -v:minimal",
+                        WorkingDirectory = _locator.WorkspaceRoot,
+                        RedirectStandardOutput = true,
+                        RedirectStandardError = true,
+                        UseShellExecute = false,
+                        CreateNoWindow = true
+                    };
+                    _locator.ApplyDotnetEnv(psi);
+
+                    using (var proc = new Process { StartInfo = psi })
+                    {
+                        proc.OutputDataReceived += (_, e) => { if (e.Data != null) log(e.Data); };
+                        proc.ErrorDataReceived += (_, e) => { if (e.Data != null) log($"[ERR] {e.Data}"); };
+                        proc.Start();
+                        proc.BeginOutputReadLine();
+                        proc.BeginErrorReadLine();
+                        await proc.WaitForExitAsync();
+                        if (proc.ExitCode != 0)
+                        {
+                            log($"[FAILED] Parallel MSBuild exited with code {proc.ExitCode}.");
+                            return proc.ExitCode;
+                        }
+                    }
+
+                    log($"[Build OK] Completed in {sw.Elapsed.TotalSeconds:F1}s.");
+
+                    if (File.Exists(auditScript))
+                    {
+                        log($"> Running parallel -AuditMod checks ({orderedBuild.Count} mods)...");
+                        var auditFailed = 0;
+                        using var gate = new SemaphoreSlim(4);
+                        var auditTasks = orderedBuild.Select(async name =>
+                        {
+                            await gate.WaitAsync();
+                            try
+                            {
+                                var dll = Path.Combine(_locator.GetModDir(name), "bin", "Debug", "netstandard2.1", $"{name}.dll");
+                                if (!File.Exists(dll)) return;
+
+                                var apsi = new ProcessStartInfo
+                                {
+                                    FileName = "powershell.exe",
+                                    Arguments = $"-NoProfile -ExecutionPolicy Bypass -File \"{auditScript}\" -AuditMod \"{dll}\" -Quiet",
+                                    WorkingDirectory = _locator.WorkspaceRoot,
+                                    RedirectStandardOutput = true,
+                                    RedirectStandardError = true,
+                                    UseShellExecute = false,
+                                    CreateNoWindow = true
+                                };
+                                _locator.ApplyDotnetEnv(apsi);
+                                using var aproc = Process.Start(apsi);
+                                if (aproc == null) return;
+                                var aout = await aproc.StandardOutput.ReadToEndAsync();
+                                var aerr = await aproc.StandardError.ReadToEndAsync();
+                                await aproc.WaitForExitAsync();
+                                var summary = (aout + "\n" + aerr)
+                                    .Split(new[] { "\r\n", "\n" }, StringSplitOptions.RemoveEmptyEntries)
+                                    .LastOrDefault() ?? (aproc.ExitCode == 0 ? $"✓ {name}.dll passed" : $"✖ {name}.dll failed");
+                                log(summary);
+                                if (aproc.ExitCode != 0) Interlocked.Increment(ref auditFailed);
+                            }
+                            finally
+                            {
+                                gate.Release();
+                            }
+                        });
+                        await Task.WhenAll(auditTasks);
+                        if (auditFailed > 0)
+                        {
+                            log($"[Audit FAILED] {auditFailed} mod(s) reported static audit errors.");
+                            return 1;
+                        }
+                    }
+
+                    log($"[Total] Build + Deploy + Audit finished in {sw.Elapsed.TotalSeconds:F1}s.");
+                    return 0;
+                }
+                finally
+                {
+                    try { if (File.Exists(tempProj)) File.Delete(tempProj); } catch { }
+                }
+            });
         }
 
         return new ApplyProfileResponse
@@ -322,6 +421,7 @@ public sealed class SuiteStateService
 
         var dirtyLines = RunGit($"status --porcelain -- \"{relModPath}\"")
             .Where(l => !string.IsNullOrWhiteSpace(l))
+            .Where(l => !l.EndsWith("changelogs/unreleased.md", StringComparison.OrdinalIgnoreCase))
             .ToList();
 
         List<string> commits;

@@ -2,7 +2,7 @@
 
 All notable changes to **VikingUpgrades** will be documented in this file.
 
-## 0.1.0
+## [0.1.0] - 2026-12-15
 
 ### Added
 - Replaced flat per-level equipment stat scaling with class-driven upgrade trait choices across weapons, shields, armor, and tools.

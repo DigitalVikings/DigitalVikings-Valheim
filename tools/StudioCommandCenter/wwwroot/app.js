@@ -9,7 +9,8 @@
     candidates: [],
     releaseSelected: new Map(), // name -> bump
     releaseFocusMod: null,
-    releaseDoneSteps: new Set(),
+    releaseRunPoll: null,
+    lastReleaseErrorText: '',
     // Changelogs
     changelogs: [],
     clMode: 'chronological',
@@ -19,12 +20,18 @@
     cfgSourceEdits: new Map(), // key -> newValue
     cfgCfgEdits: new Map(),    // key -> newValue
     cfgCollapsed: new Set(),
-    // Planning (dual pane)
+    // Planning (dual pane drag-and-drop cards)
     planningTargets: [],
     planningId: 'studio',
     planningPair: null,
-    rmMode: 'preview',
-    blMode: 'preview',
+    rmMode: 'cards',
+    blMode: 'cards',
+    rmPreamble: '',
+    blPreamble: '',
+    rmCards: [],
+    blCards: [],
+    editingCard: null, // { pane, id }
+    dragCard: null,    // { pane, id }
     rmDirty: false,
     blDirty: false,
     // Tools
@@ -577,20 +584,45 @@
 
   $('#btn-release-clear').addEventListener('click', () => {
     state.releaseSelected.clear();
-    state.releaseDoneSteps.clear();
-    $$('.step-card').forEach(b => b.classList.remove('completed'));
-    $$('.step-done').forEach(s => s.textContent = '');
+    resetPipelineCards();
     $('#dryrun-results').classList.add('hidden');
+    $('#rel-error-card').classList.add('hidden');
     renderReleaseList();
     renderReleaseSummary();
   });
 
-  function markStepDone(id) {
-    state.releaseDoneSteps.add(id);
-    const btn = $(`#btn-step-${id}`);
-    const span = $(`#done-${id}`);
-    if (btn) btn.classList.add('completed');
-    if (span) span.textContent = '✓';
+  function resetPipelineCards() {
+    $$('#rel-pipeline-steps .step-card').forEach(card => {
+      card.classList.remove('running', 'passed', 'failed');
+      const badge = card.querySelector('.step-state-badge');
+      if (badge) badge.textContent = 'pending';
+    });
+  }
+
+  function applyRunState(run) {
+    if (!run || !run.steps) return;
+    run.steps.forEach(s => {
+      const card = document.querySelector(`#rel-pipeline-steps .step-card[data-step="${s.number}"]`);
+      if (!card) return;
+      card.classList.remove('running', 'passed', 'failed');
+      if (s.state !== 'pending') card.classList.add(s.state);
+      const badge = card.querySelector('.step-state-badge');
+      if (badge) badge.textContent = s.state === 'passed' ? '✓ passed' : (s.state === 'failed' ? '✖ failed' : s.state);
+      const det = $(`#step-detail-${s.number}`);
+      if (det && s.detail) det.textContent = s.detail;
+    });
+
+    if (run.status === 'failed') {
+      const errCard = $('#rel-error-card');
+      errCard.classList.remove('hidden');
+      const modSuffix = run.failedMod ? ` (${run.failedMod})` : '';
+      $('#rel-error-title').textContent = `Stopped at Step ${run.failedStep || '?'}${modSuffix}`;
+      const text = (run.errorSummary || []).join('\n') || 'Check the full console for details.';
+      state.lastReleaseErrorText = `Step ${run.failedStep}${modSuffix}:\n${text}`;
+      $('#rel-error-lines').textContent = text;
+    } else if (run.status === 'succeeded') {
+      $('#rel-error-card').classList.add('hidden');
+    }
   }
 
   function buildReleasePayload() {
@@ -602,7 +634,7 @@
     };
   }
 
-  $('#btn-step-dryrun').addEventListener('click', async () => {
+  $('#btn-rel-dryrun').addEventListener('click', async () => {
     try {
       const res = await api('/api/release/dry-run', { method: 'POST', body: JSON.stringify(buildReleasePayload()) });
       const box = $('#dryrun-results');
@@ -612,45 +644,71 @@
         const cls = c.level === 'error' ? 'pill-red' : (c.level === 'warn' ? 'pill-amber' : 'pill-green');
         return `<div class="dryrun-item"><span class="pill ${cls}">${esc(c.level.toUpperCase())}</span><strong>${esc(c.mod)}</strong><span>${esc(c.message)}</span></div>`;
       }).join('');
-      box.innerHTML = `<div class="small"><strong>Step 1 Check Results</strong> ${statusPill}</div><div class="dryrun-list">${checksHtml}</div>`;
-      if (res.canProceed) markStepDone('dryrun');
+      box.innerHTML = `<div class="small"><strong>Dry-Run Pre-Flight</strong> ${statusPill}</div><div class="dryrun-list">${checksHtml}</div>`;
+
+      const step1 = document.querySelector('#rel-pipeline-steps .step-card[data-step="1"]');
+      if (step1) {
+        step1.classList.remove('running', 'passed', 'failed');
+        step1.classList.add(res.canProceed ? 'passed' : 'failed');
+        step1.querySelector('.step-state-badge').textContent = res.canProceed ? '✓ ready' : '✖ blocked';
+      }
+      if (!res.canProceed) {
+        const errs = res.checks.filter(c => c.level === 'error').map(c => `[${c.mod}] ${c.message}`);
+        $('#rel-error-card').classList.remove('hidden');
+        $('#rel-error-title').textContent = 'Pre-Flight Check Blocked';
+        state.lastReleaseErrorText = errs.join('\n');
+        $('#rel-error-lines').textContent = state.lastReleaseErrorText;
+      } else {
+        $('#rel-error-card').classList.add('hidden');
+      }
     } catch (err) { toast(err.message, 'err'); }
   });
 
-  $('#btn-step-promote').addEventListener('click', async () => {
+  $('#btn-rel-execute').addEventListener('click', async () => {
     const payload = buildReleasePayload();
     if (!payload.items.length) return toast('Select at least one mod first.', 'err');
-    if (!confirm(`Bump manifest versions and promote unreleased.md for ${payload.items.length} mod(s)?`)) return;
+    const summary = payload.items.map(i => {
+      const c = state.candidates.find(x => x.name === i.name);
+      return `• ${i.name}: ${c?.localVersion ?? '?'} → ${nextVersionPreview(c?.localVersion, i.bump)}`;
+    }).join('\n');
+    if (!confirm(`Run full 5-step release for ${payload.items.length} mod(s)?\n\n${summary}\n\nPipeline halts immediately on the first error.`)) return;
+
+    resetPipelineCards();
+    $('#rel-error-card').classList.add('hidden');
+    $('#dryrun-results').classList.add('hidden');
+
     try {
-      const res = await api('/api/release/promote', { method: 'POST', body: JSON.stringify(payload) });
-      toast(`Promoted ${res.updatedMods.length} mod(s) (${res.pinsUpdated} pin(s) updated).`, 'ok');
-      markStepDone('promote');
-      loadReleaseCandidates();
+      const run = await api('/api/release/execute', { method: 'POST', body: JSON.stringify(payload) });
+      applyRunState(run);
+      if (run.jobId) {
+        const job = await api(`/api/jobs/${run.jobId}`);
+        attachJob(job, async () => {
+          const finalRun = await api(`/api/release/run/${run.runId}`);
+          applyRunState(finalRun);
+          if (state.releaseRunPoll) { clearInterval(state.releaseRunPoll); state.releaseRunPoll = null; }
+          loadReleaseCandidates();
+        });
+      }
+      if (state.releaseRunPoll) clearInterval(state.releaseRunPoll);
+      state.releaseRunPoll = setInterval(async () => {
+        try {
+          const cur = await api(`/api/release/run/${run.runId}`);
+          applyRunState(cur);
+          if (cur.status !== 'running') {
+            clearInterval(state.releaseRunPoll);
+            state.releaseRunPoll = null;
+          }
+        } catch {}
+      }, 650);
     } catch (err) { toast(err.message, 'err'); }
   });
 
-  $('#btn-step-build').addEventListener('click', async () => {
-    const payload = buildReleasePayload();
-    if (!payload.items.length) return toast('Select at least one mod first.', 'err');
-    try { attachJob(await api('/api/release/build-package', { method: 'POST', body: JSON.stringify(payload) }), ok => { if (ok) markStepDone('build'); }); }
-    catch (err) { toast(err.message, 'err'); }
+  $('#btn-rel-copy-err').addEventListener('click', () => {
+    if (!state.lastReleaseErrorText) return;
+    navigator.clipboard?.writeText(state.lastReleaseErrorText);
+    toast('Copied focused error summary to clipboard', 'ok');
   });
-
-  $('#btn-step-git').addEventListener('click', async () => {
-    const payload = buildReleasePayload();
-    if (!payload.items.length) return toast('Select at least one mod first.', 'err');
-    if (!confirm(`Commit current changes, create namespaced <Mod>/v* tags, and PUSH to GitHub?`)) return;
-    try { attachJob(await api('/api/release/git-push', { method: 'POST', body: JSON.stringify(payload) }), ok => { if (ok) markStepDone('git'); }); }
-    catch (err) { toast(err.message, 'err'); }
-  });
-
-  $('#btn-step-publish').addEventListener('click', async () => {
-    const payload = buildReleasePayload();
-    if (!payload.items.length) return toast('Select at least one mod first.', 'err');
-    if (!confirm(`UPLOAD ${payload.items.map(i => i.name).join(', ')} to Thunderstore?`)) return;
-    try { attachJob(await api('/api/release/publish', { method: 'POST', body: JSON.stringify(payload) }), ok => { if (ok) markStepDone('publish'); }); }
-    catch (err) { toast(err.message, 'err'); }
-  });
+  $('#btn-rel-open-console').addEventListener('click', () => setConsoleOpen(true));
 
   // --- TAB 3: CHANGELOGS ---
   async function loadChangelogs() {
@@ -953,12 +1011,106 @@
     catch (err) { toast(err.message, 'err'); }
   });
 
-  // --- TAB 5: DUAL-PANE ROADMAPS & BACKLOG ---
+  // --- TAB 5: DUAL-PANE DRAG-AND-DROP ROADMAP & BACKLOG CARDS ---
+  let cardSeq = 1;
+  function parseCards(md) {
+    const lines = String(md || '').replace(/\r\n/g, '\n').split('\n');
+    const preambleLines = [];
+    const cards = [];
+    let cur = null;
+
+    for (const line of lines) {
+      if (line.startsWith('## ')) {
+        if (cur) cards.push({ id: `c${cardSeq++}`, title: cur.title, body: cur.body.join('\n').trim() });
+        cur = { title: line.slice(3).trim(), body: [] };
+      } else if (cur) {
+        cur.body.push(line);
+      } else {
+        preambleLines.push(line);
+      }
+    }
+    if (cur) cards.push({ id: `c${cardSeq++}`, title: cur.title, body: cur.body.join('\n').trim() });
+    return { preamble: preambleLines.join('\n').trim(), cards };
+  }
+
+  function serializeCards(preamble, cards) {
+    const parts = [];
+    if (preamble && preamble.trim()) parts.push(preamble.trim());
+    cards.forEach(c => {
+      const title = (c.title || 'Untitled').trim();
+      const body = (c.body || '').trim();
+      parts.push(body ? `## ${title}\n${body}` : `## ${title}`);
+    });
+    return parts.length ? parts.join('\n\n') + '\n' : '';
+  }
+
+  function syncEditorFromCards(pane) {
+    const ta = pane === 'rm' ? $('#rm-editor') : $('#bl-editor');
+    const preamble = pane === 'rm' ? state.rmPreamble : state.blPreamble;
+    const cards = pane === 'rm' ? state.rmCards : state.blCards;
+    ta.value = serializeCards(preamble, cards);
+  }
+
+  function syncCardsFromEditor(pane) {
+    const ta = pane === 'rm' ? $('#rm-editor') : $('#bl-editor');
+    const parsed = parseCards(ta.value);
+    if (pane === 'rm') { state.rmPreamble = parsed.preamble; state.rmCards = parsed.cards; }
+    else { state.blPreamble = parsed.preamble; state.blCards = parsed.cards; }
+  }
+
   function updatePlanningDirtyUi() {
     const n = (state.rmDirty ? 1 : 0) + (state.blDirty ? 1 : 0);
     const btn = $('#btn-rm-save-both');
     btn.disabled = n === 0;
     btn.textContent = `Save Both (${n})`;
+  }
+
+  function renderCardsPane(pane) {
+    const container = pane === 'rm' ? $('#rm-cards') : $('#bl-cards');
+    const preamble = pane === 'rm' ? state.rmPreamble : state.blPreamble;
+    const cards = pane === 'rm' ? state.rmCards : state.blCards;
+    const moveArrow = pane === 'rm' ? '→' : '←';
+    const moveTitle = pane === 'rm' ? 'Move to Backlog' : 'Move to Roadmap';
+
+    let html = '';
+    if (preamble) {
+      html += `<div class="plan-preamble md-body">${window.renderMarkdown(preamble)}</div>`;
+    }
+    if (!cards.length) {
+      html += `<div class="plan-empty">No cards yet. Drag a card here or click <strong>+ Add Item</strong>.</div>`;
+    } else {
+      html += cards.map(c => {
+        if (state.editingCard && state.editingCard.pane === pane && state.editingCard.id === c.id) {
+          return `
+            <div class="plan-card" data-pane="${pane}" data-card-id="${c.id}">
+              <div class="plan-card-editor">
+                <input type="text" class="input input-sm" data-edit-title value="${esc(c.title)}" placeholder="Card title" />
+                <textarea class="code-editor" data-edit-body spellcheck="false" placeholder="- Details…">${esc(c.body)}</textarea>
+                <div class="toolbar">
+                  <button class="btn btn-sm btn-gold" data-card-act="save-edit" data-pane="${pane}" data-card-id="${c.id}">Done</button>
+                  <button class="btn btn-sm btn-ghost" data-card-act="cancel-edit">Cancel</button>
+                </div>
+              </div>
+            </div>`;
+        }
+        return `
+          <div class="plan-card" draggable="true" data-pane="${pane}" data-card-id="${c.id}">
+            <div class="plan-card-head">
+              <div class="plan-card-title-wrap">
+                <span class="drag-handle" title="Drag to move or reorder">⋮⋮</span>
+                <span class="plan-card-title">${esc(c.title)}</span>
+              </div>
+              <div class="plan-card-actions">
+                <button class="btn btn-sm btn-ghost" title="Edit card" data-card-act="edit" data-pane="${pane}" data-card-id="${c.id}">Edit</button>
+                <button class="btn btn-sm btn-ghost" title="${moveTitle}" data-card-act="move" data-pane="${pane}" data-card-id="${c.id}">${moveArrow}</button>
+                <button class="btn btn-sm btn-ghost" title="Delete card" data-card-act="delete" data-pane="${pane}" data-card-id="${c.id}">×</button>
+              </div>
+            </div>
+            ${c.body ? `<div class="plan-card-body md-body">${window.renderMarkdown(c.body)}</div>` : ''}
+          </div>`;
+      }).join('');
+    }
+    container.innerHTML = html;
   }
 
   async function loadPlanningTargets(selectId) {
@@ -981,6 +1133,7 @@
     state.planningPair = pair;
     state.rmDirty = false;
     state.blDirty = false;
+    state.editingCard = null;
     updatePlanningDirtyUi();
 
     $('#rm-icon-slot').innerHTML = id === 'studio' ? '' : modIconHtml(pair.label, pair.hasIcon, 22);
@@ -990,92 +1143,176 @@
     $('#bl-missing-pill').classList.toggle('hidden', pair.backlogExists);
     $('#rm-editor').value = pair.roadmapMarkdown;
     $('#bl-editor').value = pair.backlogMarkdown;
-    $('#rm-preview').innerHTML = window.renderMarkdown(pair.roadmapMarkdown);
-    $('#bl-preview').innerHTML = window.renderMarkdown(pair.backlogMarkdown);
+    syncCardsFromEditor('rm');
+    syncCardsFromEditor('bl');
+    renderCardsPane('rm');
+    renderCardsPane('bl');
   }
 
   function setPaneMode(pane, mode) {
-    if (pane === 'rm') {
+    const isRm = pane === 'rm';
+    if (isRm) {
       state.rmMode = mode;
       $$('#rm-mode .seg').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
-      $('#rm-preview').classList.toggle('hidden', mode !== 'preview');
+      $('#rm-cards').classList.toggle('hidden', mode !== 'cards');
       $('#rm-editor').classList.toggle('hidden', mode !== 'raw');
-      if (mode === 'preview') $('#rm-preview').innerHTML = window.renderMarkdown($('#rm-editor').value);
     } else {
       state.blMode = mode;
       $$('#bl-mode .seg').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
-      $('#bl-preview').classList.toggle('hidden', mode !== 'preview');
+      $('#bl-cards').classList.toggle('hidden', mode !== 'cards');
       $('#bl-editor').classList.toggle('hidden', mode !== 'raw');
-      if (mode === 'preview') $('#bl-preview').innerHTML = window.renderMarkdown($('#bl-editor').value);
     }
+    if (mode === 'cards') { syncCardsFromEditor(pane); renderCardsPane(pane); }
+    else { syncEditorFromCards(pane); }
   }
 
-  function moveSelectionBetweenPanes(direction) {
-    const srcPane = direction === 'toBacklog' ? 'rm' : 'bl';
-    const dstPane = direction === 'toBacklog' ? 'bl' : 'rm';
-    const srcTa = srcPane === 'rm' ? $('#rm-editor') : $('#bl-editor');
-    const dstTa = dstPane === 'rm' ? $('#rm-editor') : $('#bl-editor');
-    const srcMode = srcPane === 'rm' ? state.rmMode : state.blMode;
+  function moveCard(srcPane, cardId, dstPane, insertBeforeId = null) {
+    const srcList = srcPane === 'rm' ? state.rmCards : state.blCards;
+    const dstList = dstPane === 'rm' ? state.rmCards : state.blCards;
+    const idx = srcList.findIndex(c => c.id === cardId);
+    if (idx === -1) return;
+    const [card] = srcList.splice(idx, 1);
 
-    let selected = '';
-    if (srcMode === 'raw') {
-      const start = srcTa.selectionStart, end = srcTa.selectionEnd;
-      if (end > start) {
-        selected = srcTa.value.slice(start, end).trim();
-        if (selected) {
-          srcTa.value = (srcTa.value.slice(0, start) + srcTa.value.slice(end)).replace(/\n{3,}/g, '\n\n');
+    let insertIdx = dstList.length;
+    if (insertBeforeId) {
+      const targetIdx = dstList.findIndex(c => c.id === insertBeforeId);
+      if (targetIdx !== -1) insertIdx = targetIdx;
+    }
+    dstList.splice(insertIdx, 0, card);
+
+    syncEditorFromCards(srcPane);
+    syncEditorFromCards(dstPane);
+    if (srcPane === 'rm' || dstPane === 'rm') state.rmDirty = true;
+    if (srcPane === 'bl' || dstPane === 'bl') state.blDirty = true;
+    updatePlanningDirtyUi();
+    renderCardsPane('rm');
+    renderCardsPane('bl');
+  }
+
+  function bindPlanningPane(pane) {
+    const zone = pane === 'rm' ? $('#rm-cards') : $('#bl-cards');
+
+    zone.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-card-act]');
+      if (!btn) return;
+      const act = btn.dataset.cardAct;
+      const cid = btn.dataset.cardId;
+      const list = pane === 'rm' ? state.rmCards : state.blCards;
+
+      if (act === 'edit') {
+        state.editingCard = { pane, id: cid };
+        renderCardsPane(pane);
+      } else if (act === 'cancel-edit') {
+        state.editingCard = null;
+        renderCardsPane(pane);
+      } else if (act === 'save-edit') {
+        const cardEl = btn.closest('.plan-card');
+        const c = list.find(x => x.id === cid);
+        if (c && cardEl) {
+          c.title = cardEl.querySelector('[data-edit-title]').value.trim() || 'Untitled';
+          c.body = cardEl.querySelector('[data-edit-body]').value.trim();
+          syncEditorFromCards(pane);
+          if (pane === 'rm') state.rmDirty = true; else state.blDirty = true;
+          updatePlanningDirtyUi();
+        }
+        state.editingCard = null;
+        renderCardsPane(pane);
+      } else if (act === 'move') {
+        moveCard(pane, cid, pane === 'rm' ? 'bl' : 'rm');
+      } else if (act === 'delete') {
+        const idx = list.findIndex(x => x.id === cid);
+        if (idx !== -1) {
+          list.splice(idx, 1);
+          syncEditorFromCards(pane);
+          if (pane === 'rm') state.rmDirty = true; else state.blDirty = true;
+          updatePlanningDirtyUi();
+          renderCardsPane(pane);
         }
       }
-    } else {
-      selected = (window.getSelection()?.toString() || '').trim();
-      if (selected) {
-        const lines = srcTa.value.split(/\r?\n/);
-        const needle = selected.split(/\r?\n/)[0].trim();
-        const idx = lines.findIndex(l => l.includes(needle));
-        if (idx !== -1) lines.splice(idx, 1);
-        srcTa.value = lines.join('\n').replace(/\n{3,}/g, '\n\n');
+    });
+
+    zone.addEventListener('dragstart', (e) => {
+      const cardEl = e.target.closest('.plan-card[draggable="true"]');
+      if (!cardEl) return;
+      state.dragCard = { pane, id: cardEl.dataset.cardId };
+      cardEl.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', cardEl.dataset.cardId);
+    });
+
+    zone.addEventListener('dragend', () => {
+      state.dragCard = null;
+      $$('.plan-card.dragging, .plan-card.drop-before').forEach(el => el.classList.remove('dragging', 'drop-before'));
+      $$('.cards-dropzone.drag-over').forEach(el => el.classList.remove('drag-over'));
+    });
+
+    zone.addEventListener('dragover', (e) => {
+      if (!state.dragCard) return;
+      e.preventDefault();
+      zone.classList.add('drag-over');
+      $$('.plan-card.drop-before').forEach(el => el.classList.remove('drop-before'));
+      const overCard = e.target.closest('.plan-card[draggable="true"]');
+      if (overCard && overCard.dataset.cardId !== state.dragCard.id) {
+        overCard.classList.add('drop-before');
       }
-    }
+    });
 
-    if (!selected) return toast(`Highlight text in ${srcPane === 'rm' ? 'Roadmap' : 'Backlog'} first.`, 'err');
+    zone.addEventListener('dragleave', (e) => {
+      if (!zone.contains(e.relatedTarget)) zone.classList.remove('drag-over');
+    });
 
-    const snippet = selected.startsWith('-') || selected.startsWith('#') ? selected : `- ${selected}`;
-    const existing = dstTa.value.trimEnd();
-    dstTa.value = `${existing}\n${snippet}\n`;
+    zone.addEventListener('drop', (e) => {
+      if (!state.dragCard) return;
+      e.preventDefault();
+      zone.classList.remove('drag-over');
+      const overCard = e.target.closest('.plan-card[draggable="true"]');
+      const beforeId = (overCard && overCard.dataset.cardId !== state.dragCard.id) ? overCard.dataset.cardId : null;
+      moveCard(state.dragCard.pane, state.dragCard.id, pane, beforeId);
+      state.dragCard = null;
+    });
+  }
 
-    state.rmDirty = true;
-    state.blDirty = true;
+  function addNewCard(pane) {
+    const list = pane === 'rm' ? state.rmCards : state.blCards;
+    const newCard = { id: `c${cardSeq++}`, title: 'New Item', body: '- ' };
+    list.unshift(newCard);
+    state.editingCard = { pane, id: newCard.id };
+    if (pane === 'rm') { state.rmDirty = true; if (state.rmMode !== 'cards') setPaneMode('rm', 'cards'); }
+    else { state.blDirty = true; if (state.blMode !== 'cards') setPaneMode('bl', 'cards'); }
+    syncEditorFromCards(pane);
     updatePlanningDirtyUi();
-    $('#rm-preview').innerHTML = window.renderMarkdown($('#rm-editor').value);
-    $('#bl-preview').innerHTML = window.renderMarkdown($('#bl-editor').value);
-    toast(`Moved snippet to ${dstPane === 'rm' ? 'Roadmap' : 'Backlog'} — click Save to persist.`, 'ok');
+    renderCardsPane(pane);
   }
 
   async function savePlanning(saveRm, saveBl) {
     try {
+      if (saveRm && state.rmMode === 'cards') syncEditorFromCards('rm');
+      if (saveBl && state.blMode === 'cards') syncEditorFromCards('bl');
       const req = {
         roadmapMarkdown: saveRm ? $('#rm-editor').value : null,
         backlogMarkdown: saveBl ? $('#bl-editor').value : null
       };
       const pair = await api(`/api/planning/${encodeURIComponent(state.planningId)}`, { method: 'PUT', body: JSON.stringify(req) });
       state.planningPair = pair;
-      if (saveRm) { state.rmDirty = false; $('#rm-missing-pill').classList.toggle('hidden', pair.roadmapExists); $('#rm-preview').innerHTML = window.renderMarkdown(pair.roadmapMarkdown); }
-      if (saveBl) { state.blDirty = false; $('#bl-missing-pill').classList.toggle('hidden', pair.backlogExists); $('#bl-preview').innerHTML = window.renderMarkdown(pair.backlogMarkdown); }
+      if (saveRm) { state.rmDirty = false; $('#rm-missing-pill').classList.toggle('hidden', pair.roadmapExists); syncCardsFromEditor('rm'); renderCardsPane('rm'); }
+      if (saveBl) { state.blDirty = false; $('#bl-missing-pill').classList.toggle('hidden', pair.backlogExists); syncCardsFromEditor('bl'); renderCardsPane('bl'); }
       updatePlanningDirtyUi();
       toast(`Saved ${saveRm && saveBl ? 'Roadmap & Backlog' : (saveRm ? 'Roadmap' : 'Backlog')} for ${pair.label}`, 'ok');
     } catch (err) { toast(err.message, 'err'); }
   }
 
+  bindPlanningPane('rm');
+  bindPlanningPane('bl');
   $('#rm-select').addEventListener('change', (e) => loadPlanningPair(e.target.value));
   $$('#rm-mode .seg').forEach(b => b.addEventListener('click', () => setPaneMode('rm', b.dataset.mode)));
   $$('#bl-mode .seg').forEach(b => b.addEventListener('click', () => setPaneMode('bl', b.dataset.mode)));
   $('#rm-editor').addEventListener('input', () => { state.rmDirty = true; updatePlanningDirtyUi(); });
   $('#bl-editor').addEventListener('input', () => { state.blDirty = true; updatePlanningDirtyUi(); });
+  $('#btn-rm-add').addEventListener('click', () => addNewCard('rm'));
+  $('#btn-bl-add').addEventListener('click', () => addNewCard('bl'));
   $('#btn-rm-save').addEventListener('click', () => savePlanning(true, false));
   $('#btn-bl-save').addEventListener('click', () => savePlanning(false, true));
   $('#btn-rm-save-both').addEventListener('click', () => savePlanning(true, true));
-  $('#btn-move-to-backlog').addEventListener('click', () => moveSelectionBetweenPanes('toBacklog'));
-  $('#btn-move-to-roadmap').addEventListener('click', () => moveSelectionBetweenPanes('toRoadmap'));
 
   // --- TAB 6: TOOLS ---
   async function loadTools() {

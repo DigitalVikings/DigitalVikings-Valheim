@@ -61,10 +61,10 @@ public sealed class RoadmapService
             HasIcon = hasIcon,
             RoadmapPath = roadmapRel,
             RoadmapExists = rmExists,
-            RoadmapMarkdown = rmExists ? File.ReadAllText(rmFull) : $"# {label} Roadmap\n\nActive sprint goals and near-term commitments.\n\n- \n",
+            RoadmapMarkdown = rmExists ? File.ReadAllText(rmFull) : string.Empty,
             BacklogPath = backlogRel,
             BacklogExists = blExists,
-            BacklogMarkdown = blExists ? File.ReadAllText(blFull) : $"# {label} Backlog\n\nParked ideas and future improvements to pull into a sprint.\n\n- \n"
+            BacklogMarkdown = blExists ? File.ReadAllText(blFull) : string.Empty
         };
     }
 

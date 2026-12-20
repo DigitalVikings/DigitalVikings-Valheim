@@ -125,35 +125,51 @@
             </div>
           </div>
 
-          <!-- Stage C: 5 Explicit Step Cards -->
+          <!-- Stage C: 2 Controls + 5 Live Step Progress Cards -->
           <div class="card">
-            <div class="card-title">C. Release Pipeline</div>
-            <div class="pipeline-steps">
-              <button class="step-card" id="btn-step-dryrun">
-                <div class="step-num">1 <span class="step-done" id="done-dryrun"></span></div>
+            <div class="card-title-row">
+              <div class="card-title">C. Release Pipeline</div>
+              <div class="toolbar">
+                <button class="btn" id="btn-rel-dryrun">Check Ready (Dry Run)</button>
+                <button class="btn btn-gold" id="btn-rel-execute">Release Selected Mods</button>
+              </div>
+            </div>
+            <div class="pipeline-steps" id="rel-pipeline-steps">
+              <div class="step-card" data-step="1">
+                <div class="step-num">1 <span class="step-state-badge">pending</span></div>
                 <div class="step-name">Check Ready</div>
-                <div class="step-desc">Validate notes, icons, pins &amp; token</div>
-              </button>
-              <button class="step-card" id="btn-step-promote">
-                <div class="step-num">2 <span class="step-done" id="done-promote"></span></div>
+                <div class="step-desc" id="step-detail-1">Validate notes, icons, pins &amp; token</div>
+              </div>
+              <div class="step-card" data-step="2">
+                <div class="step-num">2 <span class="step-state-badge">pending</span></div>
                 <div class="step-name">Bump &amp; Write Notes</div>
-                <div class="step-desc">Update manifest &amp; promote unreleased</div>
-              </button>
-              <button class="step-card" id="btn-step-build">
-                <div class="step-num">3 <span class="step-done" id="done-build"></span></div>
+                <div class="step-desc" id="step-detail-2">Update manifest &amp; promote unreleased</div>
+              </div>
+              <div class="step-card" data-step="3">
+                <div class="step-num">3 <span class="step-state-badge">pending</span></div>
                 <div class="step-name">Build &amp; Zip</div>
-                <div class="step-desc">Release build, audit &amp; dist/*.zip</div>
-              </button>
-              <button class="step-card step-warn" id="btn-step-git">
-                <div class="step-num">4 <span class="step-done" id="done-git"></span></div>
+                <div class="step-desc" id="step-detail-3">Release build, audit &amp; dist/*.zip</div>
+              </div>
+              <div class="step-card" data-step="4">
+                <div class="step-num">4 <span class="step-state-badge">pending</span></div>
                 <div class="step-name">Commit, Tag &amp; Push</div>
-                <div class="step-desc">Commit repo &amp; push Mod/v* tags</div>
-              </button>
-              <button class="step-card step-gold" id="btn-step-publish">
-                <div class="step-num">5 <span class="step-done" id="done-publish"></span></div>
+                <div class="step-desc" id="step-detail-4">Commit repo &amp; push Mod/v* tags</div>
+              </div>
+              <div class="step-card" data-step="5">
+                <div class="step-num">5 <span class="step-state-badge">pending</span></div>
                 <div class="step-name">Upload Thunderstore</div>
-                <div class="step-desc">Publish zips via tcli in dep order</div>
-              </button>
+                <div class="step-desc" id="step-detail-5">Publish zips via tcli in dep order</div>
+              </div>
+            </div>
+            <div id="rel-error-card" class="rel-error-card hidden">
+              <div class="card-title-row">
+                <strong id="rel-error-title" style="color:var(--red)">Release stopped</strong>
+                <div class="toolbar">
+                  <button class="btn btn-sm" id="btn-rel-copy-err">Copy Error</button>
+                  <button class="btn btn-sm btn-ghost" id="btn-rel-open-console">View Full Console</button>
+                </div>
+              </div>
+              <pre id="rel-error-lines" class="rel-error-pre"></pre>
             </div>
             <div id="dryrun-results" class="dryrun-inline hidden"></div>
           </div>
@@ -229,7 +245,7 @@
 
       <div class="planning-grid">
         <!-- Left: Roadmap -->
-        <div class="card planning-pane">
+        <div class="card planning-pane" data-pane="rm">
           <div class="planning-pane-head">
             <div class="planning-pane-title">
               <span id="rm-icon-slot"></span>
@@ -239,19 +255,19 @@
             </div>
             <div class="toolbar">
               <div class="segmented" id="rm-mode">
-                <button class="seg active" data-mode="preview">Preview</button>
+                <button class="seg active" data-mode="cards">Cards</button>
                 <button class="seg" data-mode="raw">Raw</button>
               </div>
-              <button class="btn btn-sm" id="btn-move-to-backlog" title="Move highlighted text into Backlog">Move → Backlog</button>
+              <button class="btn btn-sm" id="btn-rm-add">+ Add Item</button>
               <button class="btn btn-sm btn-gold" id="btn-rm-save">Save</button>
             </div>
           </div>
-          <div id="rm-preview" class="md-body planning-body"></div>
-          <textarea id="rm-editor" class="code-editor planning-editor hidden" spellcheck="false"></textarea>
+          <div id="rm-cards" class="cards-dropzone" data-drop-pane="rm"></div>
+          <textarea id="rm-editor" class="code-editor planning-editor hidden" spellcheck="false" placeholder="## Item Title&#10;- Details..."></textarea>
         </div>
 
         <!-- Right: Backlog -->
-        <div class="card planning-pane">
+        <div class="card planning-pane" data-pane="bl">
           <div class="planning-pane-head">
             <div class="planning-pane-title">
               <strong>Backlog</strong>
@@ -260,15 +276,15 @@
             </div>
             <div class="toolbar">
               <div class="segmented" id="bl-mode">
-                <button class="seg active" data-mode="preview">Preview</button>
+                <button class="seg active" data-mode="cards">Cards</button>
                 <button class="seg" data-mode="raw">Raw</button>
               </div>
-              <button class="btn btn-sm" id="btn-move-to-roadmap" title="Move highlighted text into Roadmap">← Move to Roadmap</button>
+              <button class="btn btn-sm" id="btn-bl-add">+ Add Item</button>
               <button class="btn btn-sm btn-gold" id="btn-bl-save">Save</button>
             </div>
           </div>
-          <div id="bl-preview" class="md-body planning-body"></div>
-          <textarea id="bl-editor" class="code-editor planning-editor hidden" spellcheck="false"></textarea>
+          <div id="bl-cards" class="cards-dropzone" data-drop-pane="bl"></div>
+          <textarea id="bl-editor" class="code-editor planning-editor hidden" spellcheck="false" placeholder="## Item Title&#10;- Details..."></textarea>
         </div>
       </div>
     </section>

@@ -199,6 +199,15 @@ app.MapPost("/api/release/build-package", (ReleaseStepRequest req, ReleaseAndCha
 app.MapPost("/api/release/git-push", (ReleaseStepRequest req, ReleaseAndChangelogService rel) =>
     Results.Ok(rel.StartGitPushJob(req)));
 
+app.MapPost("/api/release/execute", (ReleaseStepRequest req, ReleaseAndChangelogService rel) =>
+    Results.Ok(rel.StartReleasePipeline(req)));
+
+app.MapGet("/api/release/run/{runId}", (string runId, ReleaseAndChangelogService rel) =>
+{
+    var r = rel.GetReleaseRun(runId);
+    return r != null ? Results.Ok(r) : Results.NotFound();
+});
+
 app.MapPost("/api/release/publish", (ReleaseStepRequest req, ReleaseAndChangelogService rel) =>
     Results.Ok(rel.StartPublishJob(req)));
 

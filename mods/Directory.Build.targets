@@ -1,14 +1,19 @@
 <Project>
 
+  <PropertyGroup>
+    <EffectiveDeployPath>$(DeployPath)</EffectiveDeployPath>
+    <EffectiveDeployPath Condition="'$(EffectiveDeployPath)' != '' and $(EffectiveDeployPath.TrimEnd('\').EndsWith('\BepInEx\plugins', StringComparison.OrdinalIgnoreCase))">$(EffectiveDeployPath.TrimEnd('\'))\$(AssemblyName)</EffectiveDeployPath>
+  </PropertyGroup>
+
   <!-- Shared Automated Post-Build Deployment -->
-  <Target Name="DeployMod" AfterTargets="Build" Condition="'$(DeployPath)' != ''">
-    <MakeDir Directories="$(DeployPath)" Condition="!Exists('$(DeployPath)')" />
+  <Target Name="DeployMod" AfterTargets="Build" Condition="'$(EffectiveDeployPath)' != ''">
+    <MakeDir Directories="$(EffectiveDeployPath)" Condition="!Exists('$(EffectiveDeployPath)')" />
     <ItemGroup>
       <DeployFiles Include="$(TargetPath)" />
       <DeployFiles Include="$(TargetDir)$(TargetName).pdb" Condition="Exists('$(TargetDir)$(TargetName).pdb')" />
     </ItemGroup>
-    <Copy SourceFiles="@(DeployFiles)" DestinationFolder="$(DeployPath)" SkipUnchangedFiles="true" />
-    <Message Importance="High" Text="[$(AssemblyName)] Deployed mod files to $(DeployPath)" />
+    <Copy SourceFiles="@(DeployFiles)" DestinationFolder="$(EffectiveDeployPath)" SkipUnchangedFiles="true" />
+    <Message Importance="High" Text="[$(AssemblyName)] Deployed mod files to $(EffectiveDeployPath)" />
   </Target>
 
 </Project>

@@ -11,6 +11,7 @@ public sealed class ReleaseAndChangelogService
     private readonly WorkspaceLocator _locator;
     private readonly SuiteStateService _suiteState;
     private readonly JobRunnerService _jobs;
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, ReleaseRunStateDto> _runs = new();
 
     public ReleaseAndChangelogService(
         WorkspaceLocator locator,
@@ -176,8 +177,13 @@ public sealed class ReleaseAndChangelogService
     {
         var modDir = _locator.GetModDir(modName);
         var clDir = Path.Combine(modDir, "changelogs");
-        Directory.CreateDirectory(clDir);
         var path = Path.Combine(clDir, "unreleased.md");
+        if (string.IsNullOrWhiteSpace(markdown))
+        {
+            if (File.Exists(path)) File.Delete(path);
+            return;
+        }
+        Directory.CreateDirectory(clDir);
         File.WriteAllText(path, markdown, new UTF8Encoding(false));
     }
 
@@ -355,7 +361,7 @@ public sealed class ReleaseAndChangelogService
                         ? raw + "\n"
                         : $"## [{next}] - {today}\n\n{raw}\n";
                     File.WriteAllText(versionPath, content, utf8);
-                    File.WriteAllText(unreleasedPath, string.Empty, utf8);
+                    File.Delete(unreleasedPath);
                 }
             }
 
@@ -399,6 +405,187 @@ public sealed class ReleaseAndChangelogService
         }
 
         return new { updatedMods, pinsUpdated };
+    }
+
+    public ReleaseRunStateDto? GetReleaseRun(string runId) =>
+        _runs.TryGetValue(runId, out var r) ? r : null;
+
+    public ReleaseRunStateDto StartReleasePipeline(ReleaseStepRequest request)
+    {
+        var ordered = OrderSelection(request.Items);
+        var runId = Guid.NewGuid().ToString("N")[..10];
+        var run = new ReleaseRunStateDto
+        {
+            RunId = runId,
+            Status = "running",
+            Steps = new List<ReleaseRunStepDto>
+            {
+                new() { Number = 1, Name = "Check Ready", State = "pending" },
+                new() { Number = 2, Name = "Bump & Write Notes", State = "pending" },
+                new() { Number = 3, Name = "Build & Zip", State = "pending" },
+                new() { Number = 4, Name = "Commit, Tag & Push", State = "pending" },
+                new() { Number = 5, Name = "Upload Thunderstore", State = "pending" }
+            }
+        };
+        _runs[runId] = run;
+
+        void SetStep(int num, string state, string? detail = null)
+        {
+            var s = run.Steps.First(x => x.Number == num);
+            s.State = state;
+            if (detail != null) s.Detail = detail;
+        }
+
+        void FailRun(int stepNum, string? mod, IEnumerable<string> errors)
+        {
+            SetStep(stepNum, "failed", mod != null ? $"Failed in {mod}" : "Failed");
+            run.Status = "failed";
+            run.FailedStep = stepNum;
+            run.FailedMod = mod;
+            run.ErrorSummary = errors.Where(e => !string.IsNullOrWhiteSpace(e)).Take(20).ToList();
+        }
+
+        static async Task<(int ExitCode, List<string> Lines)> RunProcessCaptureAsync(
+            WorkspaceLocator locator, Action<string> log, string fileName, string args, string workDir)
+        {
+            var lines = new List<string>();
+            var psi = new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = fileName,
+                Arguments = args,
+                WorkingDirectory = workDir,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                UseShellExecute = false,
+                CreateNoWindow = true
+            };
+            locator.ApplyDotnetEnv(psi);
+            using var proc = new System.Diagnostics.Process { StartInfo = psi };
+            proc.OutputDataReceived += (_, e) => { if (e.Data != null) { lock (lines) lines.Add(e.Data); log(e.Data); } };
+            proc.ErrorDataReceived += (_, e) => { if (e.Data != null) { lock (lines) lines.Add(e.Data); log($"[ERR] {e.Data}"); } };
+            proc.Start();
+            proc.BeginOutputReadLine();
+            proc.BeginErrorReadLine();
+            await proc.WaitForExitAsync();
+            return (proc.ExitCode, lines);
+        }
+
+        static List<string> ExtractFocusedErrors(List<string> lines)
+        {
+            var hits = lines.Where(l =>
+                l.Contains("error CS", StringComparison.OrdinalIgnoreCase) ||
+                l.Contains("Build FAILED", StringComparison.OrdinalIgnoreCase) ||
+                l.Contains("CRITICAL", StringComparison.OrdinalIgnoreCase) ||
+                l.Contains("Audit", StringComparison.OrdinalIgnoreCase) && l.Contains("fail", StringComparison.OrdinalIgnoreCase) ||
+                l.Contains("Missing", StringComparison.OrdinalIgnoreCase) ||
+                l.Contains("error:", StringComparison.OrdinalIgnoreCase) ||
+                l.Contains("fatal:", StringComparison.OrdinalIgnoreCase) ||
+                l.Contains("Exception", StringComparison.OrdinalIgnoreCase) ||
+                l.Contains("throw", StringComparison.OrdinalIgnoreCase)).ToList();
+            return hits.Count > 0 ? hits.Take(16).ToList() : lines.TakeLast(12).ToList();
+        }
+
+        var job = _jobs.StartCustomJob($"Release Pipeline ({ordered.Count} mod(s))", async log =>
+        {
+            // Step 1: Check Ready
+            SetStep(1, "running", "Validating…");
+            log("> Step 1/5: Check Ready (Dry Run)");
+            var dry = DryRun(request);
+            if (!dry.CanProceed)
+            {
+                var errs = dry.Checks.Where(c => c.Level == "error").Select(c => $"[{c.Mod}] {c.Message}").ToList();
+                foreach (var e in errs) log($"[BLOCKER] {e}");
+                FailRun(1, null, errs);
+                return 1;
+            }
+            SetStep(1, "passed", $"{dry.Targets.Count} mod(s) ready");
+
+            // Step 2: Bump & Write Notes
+            SetStep(2, "running", "Promoting notes…");
+            log("> Step 2/5: Bump & Write Notes");
+            try
+            {
+                PromoteAndBump(request);
+            }
+            catch (Exception ex)
+            {
+                log($"[ERROR] {ex.Message}");
+                FailRun(2, null, new[] { ex.Message });
+                return 1;
+            }
+            SetStep(2, "passed", "Versions & changelogs updated");
+
+            // Step 3: Build & Zip
+            SetStep(3, "running", $"Building {ordered.Count} mod(s)…");
+            log("> Step 3/5: Build, Audit & Package [Release]");
+            foreach (var name in ordered)
+            {
+                SetStep(3, "running", $"Building {name}…");
+                var modDir = _locator.GetModDir(name);
+                var buildScript = Path.Combine(modDir, "build.ps1");
+                var (code, lines) = await RunProcessCaptureAsync(
+                    _locator, log, "powershell.exe",
+                    $"-NoProfile -ExecutionPolicy Bypass -File \"{buildScript}\" -Configuration Release -Rebuild -Package",
+                    modDir);
+                if (code != 0)
+                {
+                    FailRun(3, name, ExtractFocusedErrors(lines));
+                    return code;
+                }
+            }
+            SetStep(3, "passed", $"{ordered.Count} zip(s) packaged");
+
+            // Step 4: Commit, Tag & Push
+            SetStep(4, "running", "Committing & pushing…");
+            log("> Step 4/5: Git Commit, Tag & Push");
+            var summary = string.Join(", ", ordered.Select(n => $"{n} v{_suiteState.ReadManifest(n)?.VersionNumber ?? "0.0.0"}"));
+            var commitMsg = string.IsNullOrWhiteSpace(request.CommitMessage) ? $"Release: {summary}" : request.CommitMessage.Trim();
+            var gitSteps = new List<(string Label, string Args)>
+            {
+                ("git add -A", "add -A"),
+                ($"git commit", $"commit -m \"{commitMsg.Replace("\"", "\\\"")}\"")
+            };
+            foreach (var name in ordered)
+            {
+                var ver = _suiteState.ReadManifest(name)?.VersionNumber ?? "0.0.0";
+                var tag = $"{name}/v{ver}";
+                gitSteps.Add(($"git tag {tag}", $"tag -a \"{tag}\" -m \"Release {name} v{ver}\" -f"));
+            }
+            gitSteps.Add(("git push origin main --tags", "push origin main --tags"));
+
+            foreach (var (label, args) in gitSteps)
+            {
+                log($"  $ {label}");
+                var (code, lines) = await RunProcessCaptureAsync(_locator, log, "git", args, _locator.WorkspaceRoot);
+                if (code != 0)
+                {
+                    FailRun(4, null, ExtractFocusedErrors(lines));
+                    return code;
+                }
+            }
+            SetStep(4, "passed", "Pushed & tagged on GitHub");
+
+            // Step 5: Upload Thunderstore
+            SetStep(5, "running", "Uploading via tcli…");
+            log("> Step 5/5: Upload to Thunderstore");
+            var pubScript = Path.Combine(_locator.WorkspaceRoot, "tools", "scripts", "publish_to_thunderstore.ps1");
+            var modsArg = string.Join(",", ordered.Select(m => $"\"{m}\""));
+            var (pubCode, pubLines) = await RunProcessCaptureAsync(
+                _locator, log, "powershell.exe",
+                $"-NoProfile -ExecutionPolicy Bypass -Command \"& '{pubScript}' -Mods @({modsArg})\"",
+                _locator.WorkspaceRoot);
+            if (pubCode != 0)
+            {
+                FailRun(5, null, ExtractFocusedErrors(pubLines));
+                return pubCode;
+            }
+            SetStep(5, "passed", $"Published {ordered.Count} mod(s)");
+            run.Status = "succeeded";
+            return 0;
+        });
+
+        run.JobId = job.Id;
+        return run;
     }
 
     public JobInfo StartBuildAndPackageJob(ReleaseStepRequest request)

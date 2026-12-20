@@ -336,6 +336,25 @@ public sealed class ToolCardDto
     public List<string> RelatedMods { get; set; } = new();
 }
 
+public sealed class ReleaseRunStepDto
+{
+    public int Number { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string State { get; set; } = "pending"; // pending, running, passed, failed
+    public string? Detail { get; set; }
+}
+
+public sealed class ReleaseRunStateDto
+{
+    public string RunId { get; set; } = string.Empty;
+    public string JobId { get; set; } = string.Empty;
+    public string Status { get; set; } = "running"; // running, succeeded, failed
+    public int? FailedStep { get; set; }
+    public string? FailedMod { get; set; }
+    public List<string> ErrorSummary { get; set; } = new();
+    public List<ReleaseRunStepDto> Steps { get; set; } = new();
+}
+
 public sealed class JobInfo
 {
     public string Id { get; set; } = string.Empty;

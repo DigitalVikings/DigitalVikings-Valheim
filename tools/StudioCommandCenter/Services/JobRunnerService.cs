@@ -152,6 +152,36 @@ public sealed class JobRunnerService
         return state.ToInfo(includeLines: false);
     }
 
+    public JobInfo StartCustomJob(string title, Func<Action<string>, Task<int>> runner)
+    {
+        var state = new JobState { Title = title };
+        _jobs[state.Id] = state;
+        _jobOrder.Enqueue(state.Id);
+        while (_jobOrder.Count > 40 && _jobOrder.TryDequeue(out var oldId))
+        {
+            _jobs.TryRemove(oldId, out _);
+        }
+
+        _ = Task.Run(async () =>
+        {
+            state.AppendLine($"=== {title} ===");
+            int exitCode;
+            try
+            {
+                exitCode = await runner(state.AppendLine);
+            }
+            catch (Exception ex)
+            {
+                state.AppendLine($"[EXCEPTION] {ex.Message}");
+                exitCode = -1;
+            }
+            state.AppendLine(exitCode == 0 ? "=== COMPLETED SUCCESSFULLY ===" : $"=== FAILED (exit {exitCode}) ===");
+            state.Complete(exitCode);
+        });
+
+        return state.ToInfo(includeLines: false);
+    }
+
     public List<JobInfo> ListJobs()
     {
         return _jobs.Values
