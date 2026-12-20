@@ -11,10 +11,12 @@ import numpy as np
 from PIL import Image, ImageFont, ImageDraw, ImageFilter
 from scipy.ndimage import distance_transform_edt, gaussian_filter
 
+DEFAULT_FONT_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "fonts", "norse", "Norsebold.otf")
+
 def create_chiseled_typography(
     prefix_text="VIKING",
     suffix_text="FOES",
-    font_path="assets/fonts/norse/Norsebold.otf",
+    font_path=DEFAULT_FONT_PATH,
     canvas_size=(256, 256),
     y_pos=195,
     prefix_color=(200, 240, 255),  # Cold frost silver / cyan

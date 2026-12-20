@@ -32,6 +32,8 @@ tools/AssetPipeline/.venv_2d/
 tools/AssetPipeline/.venv_3d/
 tools/AssetPipeline/Staging/
 tools/AssetPipeline/AI/.cache/
+tools/AssetPipeline/AI/momask-codes/
+tools/AssetPipeline/venv-setup.log
 tools/AssetPipeline/UnityProject/Library/
 tools/AssetPipeline/UnityProject/Temp/
 tools/AssetPipeline/UnityProject/Obj/
