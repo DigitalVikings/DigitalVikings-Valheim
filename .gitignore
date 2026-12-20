@@ -1,5 +1,6 @@
 # Local environment & IDE
 Environment.props
+.studio-profiles.json
 .vs/
 *.user
 *.suo

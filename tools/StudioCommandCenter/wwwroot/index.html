@@ -47,8 +47,10 @@
         </div>
         <div class="toolbar">
           <input type="search" id="overview-search" class="input" placeholder="Filter mods…" />
-          <button class="btn" id="btn-build-solution">Build Solution</button>
-          <button class="btn btn-danger-outline" id="btn-remove-all-local">Remove All Local Dev</button>
+          <button class="btn btn-ghost" id="btn-ov-all-on">All ON</button>
+          <button class="btn btn-ghost" id="btn-ov-all-off">All OFF</button>
+          <button class="btn" id="btn-ov-rebuild">Rebuild Enabled</button>
+          <button class="btn btn-gold" id="btn-ov-apply">Apply &amp; Build Profile</button>
         </div>
       </div>
 
@@ -61,8 +63,9 @@
               <th>Dependencies</th>
               <th>Local</th>
               <th>Thunderstore</th>
-              <th>Gale Status</th>
-              <th class="right">Actions</th>
+              <th>Status</th>
+              <th>Deploy</th>
+              <th class="right">Open</th>
             </tr>
           </thead>
           <tbody id="overview-tbody"></tbody>
@@ -75,44 +78,84 @@
       <div class="panel-header">
         <div>
           <h1>Release Suite</h1>
-          <p class="muted">Stepped, guarded multi-mod releases in dependency order. Each gate is explicit.</p>
+          <p class="muted" id="release-meta">Loading git branch and Thunderstore status…</p>
         </div>
         <div class="toolbar">
           <button class="btn" id="btn-release-select-changed">Select Changed</button>
-          <button class="btn btn-ghost" id="btn-release-clear">Clear</button>
-          <label class="checkbox-label">
-            <input type="checkbox" id="chk-update-pins" checked />
-            Auto-update downstream pins
-          </label>
+          <button class="btn btn-ghost" id="btn-release-clear">Clear Selection</button>
         </div>
       </div>
-
-      <div class="release-steps-bar card">
-        <button class="btn" id="btn-step-dryrun">1. Dry-Run Pre-Flight</button>
-        <button class="btn" id="btn-step-promote">2. Promote &amp; Bump</button>
-        <button class="btn" id="btn-step-build">3. Build, Audit &amp; Package</button>
-        <button class="btn btn-warn" id="btn-step-git">4. Git Commit, Tag &amp; Push</button>
-        <button class="btn btn-gold" id="btn-step-publish">5. Publish to Thunderstore</button>
-      </div>
-
-      <div id="dryrun-results" class="card hidden"></div>
 
       <div class="release-grid">
         <div class="card release-list-card">
-          <div class="card-title">Mods (Canonical Dependency Order)</div>
+          <div class="card-title">Mods</div>
           <div id="release-mod-list" class="release-mod-list"></div>
         </div>
 
-        <div class="card release-editor-card">
-          <div class="card-title-row">
-            <div>
-              <div class="card-title" id="rel-editor-title">Select a mod to inspect changes</div>
-              <div class="muted small" id="rel-editor-meta"></div>
+        <div class="release-right-col">
+          <!-- Stage A: Prepare notes for focused mod -->
+          <div class="card">
+            <div class="card-title-row">
+              <div>
+                <div class="card-title" id="rel-editor-title">A. Prepare Release Notes</div>
+                <div class="muted small" id="rel-editor-meta">Click any mod on the left to review changes and edit <code>changelogs/unreleased.md</code>.</div>
+              </div>
+              <button class="btn btn-gold hidden" id="btn-save-unreleased">Save Notes</button>
             </div>
-            <button class="btn btn-gold hidden" id="btn-save-unreleased">Save unreleased.md</button>
+            <div id="rel-editor-body" class="rel-editor-body">
+              <p class="muted small">No mod focused yet.</p>
+            </div>
           </div>
-          <div id="rel-editor-body" class="rel-editor-body">
-            <p class="muted">Click any mod on the left to review commits/files since its last release tag and edit <code>changelogs/unreleased.md</code>.</p>
+
+          <!-- Stage B: Release Summary -->
+          <div class="card">
+            <div class="card-title-row">
+              <div class="card-title">B. Selected Release Summary</div>
+              <label class="checkbox-label">
+                <input type="checkbox" id="chk-update-pins" checked />
+                Auto-update downstream pins
+              </label>
+            </div>
+            <div id="rel-summary-pills" class="rel-summary-pills">
+              <span class="muted small">Check one or more mods on the left to include them in this release.</span>
+            </div>
+            <div class="rel-commit-row">
+              <label class="small muted" for="rel-commit-msg">Optional Git commit message (Step 4):</label>
+              <input type="text" id="rel-commit-msg" class="input" placeholder="Leave blank for default: Release: ModA v1.0.1, ..." />
+            </div>
+          </div>
+
+          <!-- Stage C: 5 Explicit Step Cards -->
+          <div class="card">
+            <div class="card-title">C. Release Pipeline</div>
+            <div class="pipeline-steps">
+              <button class="step-card" id="btn-step-dryrun">
+                <div class="step-num">1 <span class="step-done" id="done-dryrun"></span></div>
+                <div class="step-name">Check Ready</div>
+                <div class="step-desc">Validate notes, icons, pins &amp; token</div>
+              </button>
+              <button class="step-card" id="btn-step-promote">
+                <div class="step-num">2 <span class="step-done" id="done-promote"></span></div>
+                <div class="step-name">Bump &amp; Write Notes</div>
+                <div class="step-desc">Update manifest &amp; promote unreleased</div>
+              </button>
+              <button class="step-card" id="btn-step-build">
+                <div class="step-num">3 <span class="step-done" id="done-build"></span></div>
+                <div class="step-name">Build &amp; Zip</div>
+                <div class="step-desc">Release build, audit &amp; dist/*.zip</div>
+              </button>
+              <button class="step-card step-warn" id="btn-step-git">
+                <div class="step-num">4 <span class="step-done" id="done-git"></span></div>
+                <div class="step-name">Commit, Tag &amp; Push</div>
+                <div class="step-desc">Commit repo &amp; push Mod/v* tags</div>
+              </button>
+              <button class="step-card step-gold" id="btn-step-publish">
+                <div class="step-num">5 <span class="step-done" id="done-publish"></span></div>
+                <div class="step-name">Upload Thunderstore</div>
+                <div class="step-desc">Publish zips via tcli in dep order</div>
+              </button>
+            </div>
+            <div id="dryrun-results" class="dryrun-inline hidden"></div>
           </div>
         </div>
       </div>
@@ -132,7 +175,7 @@
             <button class="seg" data-mode="unreleased">Pending Unreleased</button>
           </div>
           <select id="cl-mod-filter" class="input"></select>
-          <input type="search" id="cl-search" class="input" placeholder="Search notes…" />
+          <input type="search" id="cl-search" class="input" placeholder="Search &amp; highlight…" />
         </div>
       </div>
       <div id="changelogs-container" class="changelog-feed"></div>
@@ -171,26 +214,62 @@
       <div id="cfg-sections-container" class="cfg-sections"></div>
     </section>
 
-    <!-- TAB 5: ROADMAPS -->
+    <!-- TAB 5: ROADMAPS & BACKLOG (DUAL PANE) -->
     <section class="panel" id="tab-roadmaps">
       <div class="panel-header">
         <div>
           <h1>Roadmaps &amp; Backlog</h1>
-          <p class="muted" id="rm-meta">Select Studio or any mod to preview or edit its Markdown document.</p>
+          <p class="muted" id="rm-meta">Select Studio or any mod to manage active Roadmap (left) and Backlog (right).</p>
         </div>
         <div class="toolbar">
           <select id="rm-select" class="input"></select>
-          <div class="segmented" id="rm-mode">
-            <button class="seg active" data-mode="preview">Preview</button>
-            <button class="seg" data-mode="raw">Raw Editor</button>
-          </div>
-          <button class="btn btn-gold" id="btn-rm-save">Save</button>
+          <button class="btn btn-gold" id="btn-rm-save-both" disabled>Save Both (0)</button>
         </div>
       </div>
 
-      <div class="card roadmap-card">
-        <div id="rm-preview" class="md-body"></div>
-        <textarea id="rm-editor" class="code-editor hidden" spellcheck="false"></textarea>
+      <div class="planning-grid">
+        <!-- Left: Roadmap -->
+        <div class="card planning-pane">
+          <div class="planning-pane-head">
+            <div class="planning-pane-title">
+              <span id="rm-icon-slot"></span>
+              <strong>Roadmap</strong>
+              <span class="muted mono small" id="rm-path">ROADMAP.md</span>
+              <span class="pill pill-amber hidden" id="rm-missing-pill">File not created yet</span>
+            </div>
+            <div class="toolbar">
+              <div class="segmented" id="rm-mode">
+                <button class="seg active" data-mode="preview">Preview</button>
+                <button class="seg" data-mode="raw">Raw</button>
+              </div>
+              <button class="btn btn-sm" id="btn-move-to-backlog" title="Move highlighted text into Backlog">Move → Backlog</button>
+              <button class="btn btn-sm btn-gold" id="btn-rm-save">Save</button>
+            </div>
+          </div>
+          <div id="rm-preview" class="md-body planning-body"></div>
+          <textarea id="rm-editor" class="code-editor planning-editor hidden" spellcheck="false"></textarea>
+        </div>
+
+        <!-- Right: Backlog -->
+        <div class="card planning-pane">
+          <div class="planning-pane-head">
+            <div class="planning-pane-title">
+              <strong>Backlog</strong>
+              <span class="muted mono small" id="bl-path">BACKLOG.md</span>
+              <span class="pill pill-amber hidden" id="bl-missing-pill">File not created yet</span>
+            </div>
+            <div class="toolbar">
+              <div class="segmented" id="bl-mode">
+                <button class="seg active" data-mode="preview">Preview</button>
+                <button class="seg" data-mode="raw">Raw</button>
+              </div>
+              <button class="btn btn-sm" id="btn-move-to-roadmap" title="Move highlighted text into Roadmap">← Move to Roadmap</button>
+              <button class="btn btn-sm btn-gold" id="btn-bl-save">Save</button>
+            </div>
+          </div>
+          <div id="bl-preview" class="md-body planning-body"></div>
+          <textarea id="bl-editor" class="code-editor planning-editor hidden" spellcheck="false"></textarea>
+        </div>
       </div>
     </section>
 
@@ -202,6 +281,8 @@
           <p class="muted">Repeatable previewers, simulation dashboards, and headless verification. Outputs open in full browser tabs.</p>
         </div>
         <div class="toolbar">
+          <select id="tools-mod-filter" class="input"></select>
+          <input type="search" id="tools-search" class="input" placeholder="Filter tools…" />
           <button class="btn btn-ghost" id="btn-tools-refresh">↻ Refresh Status</button>
         </div>
       </div>

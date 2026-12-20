@@ -121,6 +121,10 @@ public sealed class SuiteStateService
         var cfgDir = Path.Combine(profileDir, "BepInEx", "config");
 
         var dependentsMap = ComputeDependents(suite);
+        var savedDesired = _locator.LoadProfileDesiredMods(profile);
+        var desiredSet = savedDesired != null
+            ? new HashSet<string>(savedDesired, StringComparer.OrdinalIgnoreCase)
+            : null;
         var items = new List<ModOverviewItem>();
 
         for (int i = 0; i < suite.Mods.Count; i++)
@@ -143,6 +147,15 @@ public sealed class SuiteStateService
             var hasTs = Directory.Exists(tsPluginDir);
 
             DateTime? dllWriteUtc = hasLocal ? File.GetLastWriteTimeUtc(localDllPath) : null;
+            var deployStatus = "NotDeployed";
+            if (hasLocal)
+            {
+                var newestSourceUtc = GetNewestSourceWriteUtc(modDir);
+                deployStatus = (dllWriteUtc.HasValue && newestSourceUtc > dllWriteUtc.Value.AddSeconds(2))
+                    ? "DeployedStale"
+                    : "Deployed";
+            }
+
             var deployState = DeploymentState.NotDeployed;
             if (hasLocal && hasTs)
             {
@@ -150,8 +163,7 @@ public sealed class SuiteStateService
             }
             else if (hasLocal)
             {
-                var newestSourceUtc = GetNewestSourceWriteUtc(modDir);
-                deployState = (dllWriteUtc.HasValue && newestSourceUtc > dllWriteUtc.Value.AddSeconds(2))
+                deployState = deployStatus == "DeployedStale"
                     ? DeploymentState.LocalDevStale
                     : DeploymentState.LocalDevCurrent;
             }
@@ -179,6 +191,10 @@ public sealed class SuiteStateService
                 SoftDeps = mod.SoftDeps,
                 Dependents = dependentsMap.TryGetValue(mod.Name, out var deps) ? deps : new List<string>(),
                 DeploymentState = deployState,
+                DeploymentStatus = deployStatus,
+                HasThunderstoreCopy = hasTs,
+                DesiredDeployed = desiredSet != null ? desiredSet.Contains(mod.Name) : hasLocal,
+                HasIcon = File.Exists(Path.Combine(modDir, "icon.png")),
                 HasLocalDevFolder = hasLocal,
                 HasThunderstoreFolder = hasTs,
                 LocalDllWriteTimeUtc = dllWriteUtc,
@@ -196,6 +212,72 @@ public sealed class SuiteStateService
             ThunderstoreOffline = _tsOffline,
             Profiles = _locator.ListProfiles(),
             Mods = items
+        };
+    }
+
+    public ApplyProfileResponse ApplyProfilePlan(string profile, List<string> desiredMods, bool rebuild, JobRunnerService jobs)
+    {
+        var suite = _locator.LoadSuite();
+        var modMap = suite.Mods.ToDictionary(m => m.Name, m => m, StringComparer.OrdinalIgnoreCase);
+
+        // Expand transitive hard dependencies so enabled mods always stay valid
+        var expanded = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var queue = new Queue<string>(desiredMods.Where(m => modMap.ContainsKey(m)));
+        while (queue.Count > 0)
+        {
+            var cur = queue.Dequeue();
+            if (!expanded.Add(cur)) continue;
+            foreach (var dep in modMap[cur].HardDeps)
+            {
+                if (modMap.ContainsKey(dep)) queue.Enqueue(dep);
+            }
+        }
+
+        var orderedBuild = suite.Mods
+            .Where(m => expanded.Contains(m.Name))
+            .Select(m => m.Name)
+            .ToList();
+
+        _locator.SetActiveProfile(profile);
+        _locator.SaveProfileDesiredMods(profile, orderedBuild);
+
+        var removed = new List<string>();
+        foreach (var mod in suite.Mods)
+        {
+            if (!expanded.Contains(mod.Name) && RemoveLocalDeployment(mod.Name, profile))
+            {
+                removed.Add(mod.Name);
+            }
+        }
+
+        JobInfo? buildJob = null;
+        if (orderedBuild.Count > 0)
+        {
+            var rebuildFlag = rebuild ? " -Rebuild" : "";
+            var cmds = orderedBuild.Select(name =>
+            {
+                var modDir = _locator.GetModDir(name);
+                return new JobCommand
+                {
+                    Label = $"{(rebuild ? "Rebuild" : "Build")} & Deploy {name} -> {profile}",
+                    FileName = "powershell.exe",
+                    Arguments = $"-NoProfile -ExecutionPolicy Bypass -File \"{Path.Combine(modDir, "build.ps1")}\" -Configuration Debug{rebuildFlag}",
+                    WorkingDirectory = modDir
+                };
+            }).ToList();
+
+            var title = rebuild
+                ? $"Rebuild Profile {profile} ({orderedBuild.Count} mod(s))"
+                : $"Apply & Build Profile {profile} ({orderedBuild.Count} mod(s))";
+            buildJob = jobs.StartJob(title, cmds);
+        }
+
+        return new ApplyProfileResponse
+        {
+            Profile = profile,
+            RemovedMods = removed,
+            BuildOrder = orderedBuild,
+            BuildJob = buildJob
         };
     }
 

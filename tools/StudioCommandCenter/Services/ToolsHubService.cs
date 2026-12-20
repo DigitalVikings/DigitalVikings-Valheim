@@ -41,7 +41,8 @@ public sealed class ToolsHubService
                 LastGeneratedUtc = itemExists ? File.GetLastWriteTimeUtc(ItemExplorerHtmlPath) : null,
                 OutputSummary = itemExists
                     ? $"{new FileInfo(ItemExplorerHtmlPath).Length / (1024.0 * 1024.0):F1} MB preview.html"
-                    : "Not generated yet"
+                    : "Not generated yet",
+                RelatedMods = new List<string> { "VikingLib", "VikingWeapons", "VikingClimate", "VikingNutrition", "VikingSkills" }
             },
             new()
             {
@@ -52,7 +53,8 @@ public sealed class ToolsHubService
                 ActionLabel = "Run Tests & Regenerate",
                 HasOutput = climateExists,
                 LastGeneratedUtc = climateExists ? File.GetLastWriteTimeUtc(ClimateDashboardHtmlPath) : null,
-                OutputSummary = climateExists ? "dashboard.html ready" : "Not generated yet"
+                OutputSummary = climateExists ? "dashboard.html ready" : "Not generated yet",
+                RelatedMods = new List<string> { "VikingClimate" }
             },
             new()
             {
@@ -63,7 +65,8 @@ public sealed class ToolsHubService
                 ActionLabel = "Regenerate Preview",
                 HasOutput = hubPngs.Count > 0,
                 LastGeneratedUtc = hubPngs.Count > 0 ? hubPngs.Max(File.GetLastWriteTimeUtc) : null,
-                OutputSummary = hubPngs.Count > 0 ? $"{hubPngs.Count} PNG render(s)" : "Not generated yet"
+                OutputSummary = hubPngs.Count > 0 ? $"{hubPngs.Count} PNG render(s)" : "Not generated yet",
+                RelatedMods = new List<string> { "VikingLib" }
             },
             new()
             {
@@ -74,7 +77,8 @@ public sealed class ToolsHubService
                 ActionLabel = "Run Smoke Test",
                 HasOutput = false,
                 LastGeneratedUtc = null,
-                OutputSummary = "Output streams directly to Console"
+                OutputSummary = "Output streams directly to Console",
+                RelatedMods = new List<string> { "All Mods" }
             }
         };
     }

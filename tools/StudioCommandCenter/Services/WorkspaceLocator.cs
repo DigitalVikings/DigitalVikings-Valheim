@@ -15,6 +15,7 @@ public sealed class WorkspaceLocator
     public string SuiteJsonPath => Path.Combine(WorkspaceRoot, "suite.json");
     public string ModsRoot => Path.Combine(WorkspaceRoot, "mods");
     public string EnvPropsPath => Path.Combine(WorkspaceRoot, "Environment.props");
+    public string ProfileIntentPath => Path.Combine(WorkspaceRoot, ".studio-profiles.json");
     public string DotnetExe { get; }
     public string GhExe { get; }
     public string TcliExe { get; }
@@ -181,6 +182,51 @@ public sealed class WorkspaceLocator
                 return true;
         }
         return false;
+    }
+
+    public List<string>? LoadProfileDesiredMods(string profile)
+    {
+        if (!File.Exists(ProfileIntentPath)) return null;
+        try
+        {
+            var raw = File.ReadAllText(ProfileIntentPath);
+            var map = JsonSerializer.Deserialize<Dictionary<string, List<string>>>(raw, JsonOpts);
+            if (map == null) return null;
+            foreach (var kv in map)
+            {
+                if (string.Equals(kv.Key, profile, StringComparison.OrdinalIgnoreCase))
+                {
+                    return kv.Value;
+                }
+            }
+            return null;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    public void SaveProfileDesiredMods(string profile, IEnumerable<string> mods)
+    {
+        Dictionary<string, List<string>> map = new(StringComparer.OrdinalIgnoreCase);
+        if (File.Exists(ProfileIntentPath))
+        {
+            try
+            {
+                var raw = File.ReadAllText(ProfileIntentPath);
+                var existing = JsonSerializer.Deserialize<Dictionary<string, List<string>>>(raw, JsonOpts);
+                if (existing != null)
+                {
+                    foreach (var kv in existing) map[kv.Key] = kv.Value;
+                }
+            }
+            catch { }
+        }
+
+        map[profile] = mods.Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(m => m, StringComparer.OrdinalIgnoreCase).ToList();
+        var json = JsonSerializer.Serialize(map, new JsonSerializerOptions { WriteIndented = true });
+        File.WriteAllText(ProfileIntentPath, json + "\n", new System.Text.UTF8Encoding(false));
     }
 
     public void ApplyDotnetEnv(System.Diagnostics.ProcessStartInfo psi)

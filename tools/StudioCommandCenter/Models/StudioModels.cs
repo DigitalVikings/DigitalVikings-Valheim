@@ -87,11 +87,36 @@ public sealed class ModOverviewItem
     public List<string> SoftDeps { get; set; } = new();
     public List<string> Dependents { get; set; } = new();
     public DeploymentState DeploymentState { get; set; }
+    public string DeploymentStatus { get; set; } = "NotDeployed"; // NotDeployed, DeployedStale, Deployed
+    public bool HasThunderstoreCopy { get; set; }
+    public bool DesiredDeployed { get; set; }
+    public bool HasIcon { get; set; }
     public bool HasLocalDevFolder { get; set; }
     public bool HasThunderstoreFolder { get; set; }
     public DateTime? LocalDllWriteTimeUtc { get; set; }
     public bool HasCfgFile { get; set; }
     public bool HasRoadmap { get; set; }
+}
+
+public sealed class ProfileIntentRequest
+{
+    public string Profile { get; set; } = string.Empty;
+    public List<string> DesiredMods { get; set; } = new();
+}
+
+public sealed class ApplyProfileRequest
+{
+    public string Profile { get; set; } = string.Empty;
+    public List<string> DesiredMods { get; set; } = new();
+    public bool Rebuild { get; set; }
+}
+
+public sealed class ApplyProfileResponse
+{
+    public string Profile { get; set; } = string.Empty;
+    public List<string> RemovedMods { get; set; } = new();
+    public List<string> BuildOrder { get; set; } = new();
+    public JobInfo? BuildJob { get; set; }
 }
 
 public sealed class ConfigWorkbenchResponse
@@ -157,6 +182,13 @@ public sealed class SaveConfigResult
     public int CfgUpdated { get; set; }
     public List<string> Errors { get; set; } = new();
     public List<string> ModifiedFiles { get; set; } = new();
+}
+
+public sealed class ReleaseOverviewResponse
+{
+    public string CurrentBranch { get; set; } = "main";
+    public bool HasTcliToken { get; set; }
+    public List<ReleaseCandidateDto> Candidates { get; set; } = new();
 }
 
 public sealed class ReleaseCandidateDto
@@ -262,6 +294,35 @@ public sealed class SaveRoadmapRequest
     public string Markdown { get; set; } = string.Empty;
 }
 
+public sealed class PlanningTargetItemDto
+{
+    public string Id { get; set; } = string.Empty;
+    public string Label { get; set; } = string.Empty;
+    public string Group { get; set; } = "Mod"; // Studio, Mod
+    public bool HasIcon { get; set; }
+    public bool HasRoadmap { get; set; }
+    public bool HasBacklog { get; set; }
+}
+
+public sealed class PlanningPairResponse
+{
+    public string Id { get; set; } = string.Empty;
+    public string Label { get; set; } = string.Empty;
+    public bool HasIcon { get; set; }
+    public string RoadmapPath { get; set; } = string.Empty;
+    public bool RoadmapExists { get; set; }
+    public string RoadmapMarkdown { get; set; } = string.Empty;
+    public string BacklogPath { get; set; } = string.Empty;
+    public bool BacklogExists { get; set; }
+    public string BacklogMarkdown { get; set; } = string.Empty;
+}
+
+public sealed class SavePlanningRequest
+{
+    public string? RoadmapMarkdown { get; set; }
+    public string? BacklogMarkdown { get; set; }
+}
+
 public sealed class ToolCardDto
 {
     public string Id { get; set; } = string.Empty;
@@ -272,6 +333,7 @@ public sealed class ToolCardDto
     public bool HasOutput { get; set; }
     public DateTime? LastGeneratedUtc { get; set; }
     public string? OutputSummary { get; set; }
+    public List<string> RelatedMods { get; set; } = new();
 }
 
 public sealed class JobInfo

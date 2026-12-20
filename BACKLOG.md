@@ -21,6 +21,8 @@ Persistent backlog of parked tools, blocked PC setup items, and planned major pi
 ---
 
 ## 3. Parked Backlog (Medium / Deferred Priority)
+- **Standardize `ROADMAP.md` & `BACKLOG.md` Formatting**
+  - **Why**: Define a shared lightweight structure separating active sprint items (`ROADMAP.md`) from parked ideas (`BACKLOG.md`) before populating all 16 mods.
 - **Custom Studio UI System ("Native-Plus" HUD & VikingLib Dossier UI)**
   - **Why**: High-polish UI tailored cleanly to our taste, specifically solving compatibility/layout clashes between `VikingLib` dossiers (and downstream HUD/panel widgets) and third-party UI overhauls without replacing Valheim's core screens.
   - **Approach**: Responsive normalized-anchor panels using `Norsebold`, rendered `128×128` asset icons, clean `Esc`/gamepad focus handling, and minimal progressive disclosure (wait until core gameplay/PC visual pass).

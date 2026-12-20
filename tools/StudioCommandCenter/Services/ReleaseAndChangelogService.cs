@@ -68,6 +68,10 @@ public sealed class ReleaseAndChangelogService
                 {
                     date = headerMatch.Groups[1].Value;
                 }
+                else
+                {
+                    date = File.GetLastWriteTime(file).ToString("yyyy-MM-dd");
+                }
 
                 entries.Add(new ChangelogEntryDto
                 {
@@ -89,7 +93,7 @@ public sealed class ReleaseAndChangelogService
             .ToList();
     }
 
-    public async Task<List<ReleaseCandidateDto>> GetReleaseCandidatesAsync()
+    public async Task<ReleaseOverviewResponse> GetReleaseCandidatesAsync()
     {
         await _suiteState.RefreshThunderstoreCacheAsync(force: false);
         var suite = _locator.LoadSuite();
@@ -157,7 +161,15 @@ public sealed class ReleaseAndChangelogService
             });
         }
 
-        return result;
+        var branch = _suiteState.RunGit("branch --show-current").FirstOrDefault()?.Trim();
+        if (string.IsNullOrWhiteSpace(branch)) branch = "main";
+
+        return new ReleaseOverviewResponse
+        {
+            CurrentBranch = branch,
+            HasTcliToken = _locator.HasThunderstoreToken(),
+            Candidates = result
+        };
     }
 
     public void SaveUnreleased(string modName, string markdown)

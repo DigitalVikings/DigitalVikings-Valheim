@@ -26,9 +26,32 @@ var app = builder.Build();
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
+// --- Mod Cover Icons ---
+app.MapGet("/api/mods/{modName}/icon", (string modName, WorkspaceLocator locator) =>
+{
+    var iconPath = Path.Combine(locator.GetModDir(modName), "icon.png");
+    if (!File.Exists(iconPath)) return Results.NotFound();
+    return Results.File(iconPath, "image/png");
+});
+
 // --- Overview & Profile Management ---
 app.MapGet("/api/overview", async (string? profile, bool? refresh, SuiteStateService suite) =>
     Results.Ok(await suite.GetOverviewAsync(profile, refresh ?? false)));
+
+app.MapPut("/api/profile/desired", (ProfileIntentRequest req, WorkspaceLocator locator) =>
+{
+    if (string.IsNullOrWhiteSpace(req.Profile))
+        return Results.BadRequest(new { error = "Missing 'profile'." });
+    locator.SaveProfileDesiredMods(req.Profile, req.DesiredMods);
+    return Results.Ok(new { saved = true, profile = req.Profile, count = req.DesiredMods.Count });
+});
+
+app.MapPost("/api/profile/apply", (ApplyProfileRequest req, WorkspaceLocator locator, SuiteStateService suite, JobRunnerService jobs) =>
+{
+    var (_, active) = locator.ReadEnvironmentProps();
+    var targetProfile = string.IsNullOrWhiteSpace(req.Profile) ? active : req.Profile;
+    return Results.Ok(suite.ApplyProfilePlan(targetProfile, req.DesiredMods, req.Rebuild, jobs));
+});
 
 app.MapPost("/api/profile/active", (Dictionary<string, string> body, WorkspaceLocator locator) =>
 {
@@ -183,19 +206,19 @@ app.MapPost("/api/release/publish", (ReleaseStepRequest req, ReleaseAndChangelog
 app.MapGet("/api/changelogs", (string? mod, ReleaseAndChangelogService rel) =>
     Results.Ok(rel.GetChangelogs(mod)));
 
-// --- Roadmaps & Backlog ---
-app.MapGet("/api/roadmaps", (RoadmapService rm) =>
-    Results.Ok(rm.ListItems()));
+// --- Planning: Paired Roadmap + Backlog ---
+app.MapGet("/api/planning", (RoadmapService rm) =>
+    Results.Ok(rm.ListTargets()));
 
-app.MapGet("/api/roadmaps/{id}", (string id, RoadmapService rm) =>
+app.MapGet("/api/planning/{targetId}", (string targetId, RoadmapService rm) =>
 {
-    try { return Results.Ok(rm.GetDocument(id)); }
+    try { return Results.Ok(rm.GetPair(targetId)); }
     catch (KeyNotFoundException ex) { return Results.NotFound(new { error = ex.Message }); }
 });
 
-app.MapPut("/api/roadmaps/{id}", (string id, SaveRoadmapRequest req, RoadmapService rm) =>
+app.MapPut("/api/planning/{targetId}", (string targetId, SavePlanningRequest req, RoadmapService rm) =>
 {
-    try { return Results.Ok(rm.SaveDocument(id, req.Markdown)); }
+    try { return Results.Ok(rm.SavePair(targetId, req)); }
     catch (KeyNotFoundException ex) { return Results.NotFound(new { error = ex.Message }); }
 });
 
