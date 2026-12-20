@@ -11,6 +11,8 @@
     releaseFocusMod: null,
     releaseRunPoll: null,
     lastReleaseErrorText: '',
+    relUnreleasedBaseline: '',
+    relSaveTimer: null,
     // Changelogs
     changelogs: [],
     clMode: 'chronological',
@@ -32,6 +34,10 @@
     blCards: [],
     editingCard: null, // { pane, id }
     dragCard: null,    // { pane, id }
+    planBaseline: { rm: '', bl: '' },
+    planHistory: [],
+    planHistoryIdx: -1,
+    planSaveTimers: { rm: null, bl: null },
     rmDirty: false,
     blDirty: false,
     // Tools
@@ -531,12 +537,43 @@
     }
   });
 
+  function setRelSaveStatus(text, kind = 'muted') {
+    const el = $('#rel-save-status');
+    if (!el) return;
+    el.classList.remove('hidden', 'pill-muted', 'pill-amber', 'pill-green', 'pill-red');
+    el.classList.add(`pill-${kind}`);
+    el.textContent = text;
+  }
+
+  async function saveReleaseUnreleased(modName, text) {
+    setRelSaveStatus('Saving…', 'amber');
+    try {
+      await api(`/api/release/${modName}/unreleased`, { method: 'PUT', body: JSON.stringify({ markdown: text }) });
+      const c = state.candidates.find(x => x.name === modName);
+      if (c) {
+        c.unreleasedMarkdown = text;
+        c.hasChangesSinceRelease = c.dirtyFiles > 0 || c.commitsSinceTag > 0 || text.trim().length > 0;
+      }
+      renderReleaseList();
+      setRelSaveStatus('Saved ✓', 'green');
+    } catch (err) {
+      setRelSaveStatus('Save failed', 'red');
+      toast(err.message, 'err');
+    }
+  }
+
   function renderReleaseEditor(modName) {
     const c = state.candidates.find(x => x.name === modName);
     if (!c) return;
+    if (state.relSaveTimer) { clearTimeout(state.relSaveTimer); state.relSaveTimer = null; }
+    state.relUnreleasedBaseline = c.unreleasedMarkdown || '';
+
     $('#rel-editor-title').textContent = `A. Prepare Release Notes — ${c.name} (v${c.localVersion})`;
     $('#rel-editor-meta').textContent = `Last tag: ${c.lastGitTag || 'none'} · ${c.commitsSinceTag} commit(s) since tag · ${c.dirtyFiles} dirty file(s)`;
-    $('#btn-save-unreleased').classList.remove('hidden');
+    setRelSaveStatus('Saved', 'muted');
+    const revBtn = $('#btn-rel-revert');
+    revBtn.classList.remove('hidden');
+    revBtn.disabled = true;
 
     const commitsHtml = c.recentCommits.length
       ? c.recentCommits.map(l => `<li>${esc(l)}</li>`).join('')
@@ -548,7 +585,7 @@
     $('#rel-editor-body').innerHTML = `
       <div class="rel-split">
         <div>
-          <label class="small muted" style="display:block;margin-bottom:4px">changelogs/unreleased.md</label>
+          <label class="small muted" style="display:block;margin-bottom:4px">changelogs/unreleased.md (auto-saves)</label>
           <textarea id="rel-unreleased-ta" class="code-editor" spellcheck="false" placeholder="### Added\n- Concise player-facing summary...">${esc(c.unreleasedMarkdown)}</textarea>
         </div>
         <div>
@@ -561,17 +598,27 @@
           </div>
         </div>
       </div>`;
+
+    const ta = $('#rel-unreleased-ta');
+    ta.addEventListener('input', () => {
+      revBtn.disabled = ta.value === state.relUnreleasedBaseline;
+      setRelSaveStatus('Saving…', 'amber');
+      if (state.relSaveTimer) clearTimeout(state.relSaveTimer);
+      state.relSaveTimer = setTimeout(() => {
+        state.relSaveTimer = null;
+        saveReleaseUnreleased(modName, ta.value);
+      }, 450);
+    });
   }
 
-  $('#btn-save-unreleased').addEventListener('click', async () => {
+  $('#btn-rel-revert').addEventListener('click', () => {
     const mod = state.releaseFocusMod;
     const ta = $('#rel-unreleased-ta');
     if (!mod || !ta) return;
-    try {
-      await api(`/api/release/${mod}/unreleased`, { method: 'PUT', body: JSON.stringify({ markdown: ta.value }) });
-      toast(`Saved changelogs/unreleased.md for ${mod}`, 'ok');
-      loadReleaseCandidates();
-    } catch (err) { toast(err.message, 'err'); }
+    if (state.relSaveTimer) { clearTimeout(state.relSaveTimer); state.relSaveTimer = null; }
+    ta.value = state.relUnreleasedBaseline;
+    $('#btn-rel-revert').disabled = true;
+    saveReleaseUnreleased(mod, ta.value);
   });
 
   $('#btn-release-select-changed').addEventListener('click', () => {
@@ -1058,11 +1105,98 @@
     else { state.blPreamble = parsed.preamble; state.blCards = parsed.cards; }
   }
 
+  function setPlanSaveStatus(text, kind = 'muted') {
+    const el = $('#plan-save-status');
+    if (!el) return;
+    el.classList.remove('pill-muted', 'pill-amber', 'pill-green', 'pill-red');
+    el.classList.add(`pill-${kind}`);
+    el.textContent = text;
+  }
+
+  function snapshotPlanning() {
+    return {
+      rm: $('#rm-editor').value,
+      bl: $('#bl-editor').value
+    };
+  }
+
   function updatePlanningDirtyUi() {
-    const n = (state.rmDirty ? 1 : 0) + (state.blDirty ? 1 : 0);
-    const btn = $('#btn-rm-save-both');
-    btn.disabled = n === 0;
-    btn.textContent = `Save Both (${n})`;
+    const cur = snapshotPlanning();
+    const differsFromBaseline = cur.rm !== state.planBaseline.rm || cur.bl !== state.planBaseline.bl;
+    $('#btn-plan-undo').disabled = state.planHistoryIdx <= 0;
+    $('#btn-plan-redo').disabled = state.planHistoryIdx >= state.planHistory.length - 1;
+    $('#btn-plan-revert').disabled = !differsFromBaseline;
+  }
+
+  function pushPlanHistory() {
+    const snap = snapshotPlanning();
+    const prev = state.planHistory[state.planHistoryIdx];
+    if (prev && prev.rm === snap.rm && prev.bl === snap.bl) {
+      updatePlanningDirtyUi();
+      return;
+    }
+    if (state.planHistoryIdx < state.planHistory.length - 1) {
+      state.planHistory = state.planHistory.slice(0, state.planHistoryIdx + 1);
+    }
+    state.planHistory.push(snap);
+    if (state.planHistory.length > 50) {
+      state.planHistory.shift();
+    }
+    state.planHistoryIdx = state.planHistory.length - 1;
+    updatePlanningDirtyUi();
+  }
+
+  function applyPlanSnapshot(snap, saveNow = true) {
+    $('#rm-editor').value = snap.rm;
+    $('#bl-editor').value = snap.bl;
+    state.editingCard = null;
+    syncCardsFromEditor('rm');
+    syncCardsFromEditor('bl');
+    renderCardsPane('rm');
+    renderCardsPane('bl');
+    updatePlanningDirtyUi();
+    if (saveNow) {
+      autoSavePlanning(true, true, true);
+    }
+  }
+
+  function autoSavePlanning(saveRm, saveBl, immediate = false) {
+    if (!state.planningId) return;
+    setPlanSaveStatus('Saving…', 'amber');
+
+    const runSave = async (doRm, doBl) => {
+      try {
+        const req = {
+          roadmapMarkdown: doRm ? $('#rm-editor').value : null,
+          backlogMarkdown: doBl ? $('#bl-editor').value : null
+        };
+        const pair = await api(`/api/planning/${encodeURIComponent(state.planningId)}`, { method: 'PUT', body: JSON.stringify(req) });
+        state.planningPair = pair;
+        if (doRm) $('#rm-missing-pill').classList.toggle('hidden', pair.roadmapExists);
+        if (doBl) $('#bl-missing-pill').classList.toggle('hidden', pair.backlogExists);
+        setPlanSaveStatus('Saved ✓', 'green');
+        updatePlanningDirtyUi();
+      } catch (err) {
+        setPlanSaveStatus('Save failed', 'red');
+        toast(err.message, 'err');
+      }
+    };
+
+    if (immediate) {
+      if (saveRm && state.planSaveTimers.rm) { clearTimeout(state.planSaveTimers.rm); state.planSaveTimers.rm = null; }
+      if (saveBl && state.planSaveTimers.bl) { clearTimeout(state.planSaveTimers.bl); state.planSaveTimers.bl = null; }
+      runSave(saveRm, saveBl);
+      return;
+    }
+
+    if (saveRm) {
+      if (state.planSaveTimers.rm) clearTimeout(state.planSaveTimers.rm);
+      state.planSaveTimers.rm = setTimeout(() => { state.planSaveTimers.rm = null; runSave(true, false); }, 450);
+    }
+    if (saveBl) {
+      if (state.planSaveTimers.bl) clearTimeout(state.planSaveTimers.bl);
+      state.planSaveTimers.bl = setTimeout(() => { state.planSaveTimers.bl = null; runSave(false, true); }, 450);
+    }
   }
 
   function renderCardsPane(pane) {
@@ -1143,10 +1277,15 @@
     $('#bl-missing-pill').classList.toggle('hidden', pair.backlogExists);
     $('#rm-editor').value = pair.roadmapMarkdown;
     $('#bl-editor').value = pair.backlogMarkdown;
+    state.planBaseline = { rm: pair.roadmapMarkdown, bl: pair.backlogMarkdown };
+    state.planHistory = [{ rm: pair.roadmapMarkdown, bl: pair.backlogMarkdown }];
+    state.planHistoryIdx = 0;
+    setPlanSaveStatus('Saved', 'muted');
     syncCardsFromEditor('rm');
     syncCardsFromEditor('bl');
     renderCardsPane('rm');
     renderCardsPane('bl');
+    updatePlanningDirtyUi();
   }
 
   function setPaneMode(pane, mode) {
@@ -1182,11 +1321,10 @@
 
     syncEditorFromCards(srcPane);
     syncEditorFromCards(dstPane);
-    if (srcPane === 'rm' || dstPane === 'rm') state.rmDirty = true;
-    if (srcPane === 'bl' || dstPane === 'bl') state.blDirty = true;
-    updatePlanningDirtyUi();
+    pushPlanHistory();
     renderCardsPane('rm');
     renderCardsPane('bl');
+    autoSavePlanning(srcPane === 'rm' || dstPane === 'rm', srcPane === 'bl' || dstPane === 'bl', true);
   }
 
   function bindPlanningPane(pane) {
@@ -1212,8 +1350,8 @@
           c.title = cardEl.querySelector('[data-edit-title]').value.trim() || 'Untitled';
           c.body = cardEl.querySelector('[data-edit-body]').value.trim();
           syncEditorFromCards(pane);
-          if (pane === 'rm') state.rmDirty = true; else state.blDirty = true;
-          updatePlanningDirtyUi();
+          pushPlanHistory();
+          autoSavePlanning(pane === 'rm', pane === 'bl', true);
         }
         state.editingCard = null;
         renderCardsPane(pane);
@@ -1224,9 +1362,9 @@
         if (idx !== -1) {
           list.splice(idx, 1);
           syncEditorFromCards(pane);
-          if (pane === 'rm') state.rmDirty = true; else state.blDirty = true;
-          updatePlanningDirtyUi();
+          pushPlanHistory();
           renderCardsPane(pane);
+          autoSavePlanning(pane === 'rm', pane === 'bl', true);
         }
       }
     });
@@ -1277,28 +1415,24 @@
     const newCard = { id: `c${cardSeq++}`, title: 'New Item', body: '- ' };
     list.unshift(newCard);
     state.editingCard = { pane, id: newCard.id };
-    if (pane === 'rm') { state.rmDirty = true; if (state.rmMode !== 'cards') setPaneMode('rm', 'cards'); }
-    else { state.blDirty = true; if (state.blMode !== 'cards') setPaneMode('bl', 'cards'); }
+    if (pane === 'rm' && state.rmMode !== 'cards') setPaneMode('rm', 'cards');
+    if (pane === 'bl' && state.blMode !== 'cards') setPaneMode('bl', 'cards');
     syncEditorFromCards(pane);
-    updatePlanningDirtyUi();
+    pushPlanHistory();
     renderCardsPane(pane);
+    autoSavePlanning(pane === 'rm', pane === 'bl', true);
   }
 
-  async function savePlanning(saveRm, saveBl) {
-    try {
-      if (saveRm && state.rmMode === 'cards') syncEditorFromCards('rm');
-      if (saveBl && state.blMode === 'cards') syncEditorFromCards('bl');
-      const req = {
-        roadmapMarkdown: saveRm ? $('#rm-editor').value : null,
-        backlogMarkdown: saveBl ? $('#bl-editor').value : null
-      };
-      const pair = await api(`/api/planning/${encodeURIComponent(state.planningId)}`, { method: 'PUT', body: JSON.stringify(req) });
-      state.planningPair = pair;
-      if (saveRm) { state.rmDirty = false; $('#rm-missing-pill').classList.toggle('hidden', pair.roadmapExists); syncCardsFromEditor('rm'); renderCardsPane('rm'); }
-      if (saveBl) { state.blDirty = false; $('#bl-missing-pill').classList.toggle('hidden', pair.backlogExists); syncCardsFromEditor('bl'); renderCardsPane('bl'); }
-      updatePlanningDirtyUi();
-      toast(`Saved ${saveRm && saveBl ? 'Roadmap & Backlog' : (saveRm ? 'Roadmap' : 'Backlog')} for ${pair.label}`, 'ok');
-    } catch (err) { toast(err.message, 'err'); }
+  function undoPlan() {
+    if (state.planHistoryIdx <= 0) return;
+    state.planHistoryIdx--;
+    applyPlanSnapshot(state.planHistory[state.planHistoryIdx], true);
+  }
+
+  function redoPlan() {
+    if (state.planHistoryIdx >= state.planHistory.length - 1) return;
+    state.planHistoryIdx++;
+    applyPlanSnapshot(state.planHistory[state.planHistoryIdx], true);
   }
 
   bindPlanningPane('rm');
@@ -1306,13 +1440,32 @@
   $('#rm-select').addEventListener('change', (e) => loadPlanningPair(e.target.value));
   $$('#rm-mode .seg').forEach(b => b.addEventListener('click', () => setPaneMode('rm', b.dataset.mode)));
   $$('#bl-mode .seg').forEach(b => b.addEventListener('click', () => setPaneMode('bl', b.dataset.mode)));
-  $('#rm-editor').addEventListener('input', () => { state.rmDirty = true; updatePlanningDirtyUi(); });
-  $('#bl-editor').addEventListener('input', () => { state.blDirty = true; updatePlanningDirtyUi(); });
+  $('#rm-editor').addEventListener('input', () => { pushPlanHistory(); autoSavePlanning(true, false, false); });
+  $('#bl-editor').addEventListener('input', () => { pushPlanHistory(); autoSavePlanning(false, true, false); });
   $('#btn-rm-add').addEventListener('click', () => addNewCard('rm'));
   $('#btn-bl-add').addEventListener('click', () => addNewCard('bl'));
-  $('#btn-rm-save').addEventListener('click', () => savePlanning(true, false));
-  $('#btn-bl-save').addEventListener('click', () => savePlanning(false, true));
-  $('#btn-rm-save-both').addEventListener('click', () => savePlanning(true, true));
+  $('#btn-plan-undo').addEventListener('click', undoPlan);
+  $('#btn-plan-redo').addEventListener('click', redoPlan);
+  $('#btn-plan-revert').addEventListener('click', () => {
+    $('#rm-editor').value = state.planBaseline.rm;
+    $('#bl-editor').value = state.planBaseline.bl;
+    pushPlanHistory();
+    applyPlanSnapshot(state.planBaseline, true);
+    toast('Reverted Roadmap & Backlog to loaded snapshot', 'ok');
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (state.activeTab !== 'roadmaps') return;
+    const tag = (document.activeElement?.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea') return;
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
+      e.preventDefault();
+      undoPlan();
+    } else if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z'))) {
+      e.preventDefault();
+      redoPlan();
+    }
+  });
 
   // --- TAB 6: TOOLS ---
   async function loadTools() {

@@ -76,17 +76,31 @@ public sealed class RoadmapService
         if (req.RoadmapMarkdown != null)
         {
             var rmFull = Path.Combine(_locator.WorkspaceRoot, roadmapRel.Replace('/', Path.DirectorySeparatorChar));
-            var dir = Path.GetDirectoryName(rmFull);
-            if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
-            File.WriteAllText(rmFull, req.RoadmapMarkdown, utf8);
+            if (string.IsNullOrWhiteSpace(req.RoadmapMarkdown))
+            {
+                if (File.Exists(rmFull)) File.Delete(rmFull);
+            }
+            else
+            {
+                var dir = Path.GetDirectoryName(rmFull);
+                if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+                File.WriteAllText(rmFull, req.RoadmapMarkdown, utf8);
+            }
         }
 
         if (req.BacklogMarkdown != null)
         {
             var blFull = Path.Combine(_locator.WorkspaceRoot, backlogRel.Replace('/', Path.DirectorySeparatorChar));
-            var dir = Path.GetDirectoryName(blFull);
-            if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
-            File.WriteAllText(blFull, req.BacklogMarkdown, utf8);
+            if (string.IsNullOrWhiteSpace(req.BacklogMarkdown))
+            {
+                if (File.Exists(blFull)) File.Delete(blFull);
+            }
+            else
+            {
+                var dir = Path.GetDirectoryName(blFull);
+                if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+                File.WriteAllText(blFull, req.BacklogMarkdown, utf8);
+            }
         }
 
         return GetPair(targetId);

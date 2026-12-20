@@ -100,7 +100,10 @@
                 <div class="card-title" id="rel-editor-title">A. Prepare Release Notes</div>
                 <div class="muted small" id="rel-editor-meta">Click any mod on the left to review changes and edit <code>changelogs/unreleased.md</code>.</div>
               </div>
-              <button class="btn btn-gold hidden" id="btn-save-unreleased">Save Notes</button>
+              <div class="toolbar">
+                <span class="pill pill-muted hidden" id="rel-save-status">Saved</span>
+                <button class="btn btn-sm btn-ghost hidden" id="btn-rel-revert" disabled>Revert</button>
+              </div>
             </div>
             <div id="rel-editor-body" class="rel-editor-body">
               <p class="muted small">No mod focused yet.</p>
@@ -239,7 +242,10 @@
         </div>
         <div class="toolbar">
           <select id="rm-select" class="input"></select>
-          <button class="btn btn-gold" id="btn-rm-save-both" disabled>Save Both (0)</button>
+          <span class="pill pill-muted" id="plan-save-status">Saved</span>
+          <button class="btn btn-sm btn-ghost" id="btn-plan-undo" title="Undo (Ctrl+Z)" disabled>↶ Undo</button>
+          <button class="btn btn-sm btn-ghost" id="btn-plan-redo" title="Redo (Ctrl+Y)" disabled>↷ Redo</button>
+          <button class="btn btn-sm btn-ghost" id="btn-plan-revert" title="Revert both panes to snapshot loaded when opening this target" disabled>Revert</button>
         </div>
       </div>
 
@@ -259,7 +265,6 @@
                 <button class="seg" data-mode="raw">Raw</button>
               </div>
               <button class="btn btn-sm" id="btn-rm-add">+ Add Item</button>
-              <button class="btn btn-sm btn-gold" id="btn-rm-save">Save</button>
             </div>
           </div>
           <div id="rm-cards" class="cards-dropzone" data-drop-pane="rm"></div>
@@ -280,7 +285,6 @@
                 <button class="seg" data-mode="raw">Raw</button>
               </div>
               <button class="btn btn-sm" id="btn-bl-add">+ Add Item</button>
-              <button class="btn btn-sm btn-gold" id="btn-bl-save">Save</button>
             </div>
           </div>
           <div id="bl-cards" class="cards-dropzone" data-drop-pane="bl"></div>
