@@ -1,0 +1,10 @@
+id: DV_FiddleheadBed
+name: Primeval Fern Patch
+biome: Primeval Wilds
+category: Flora
+kind: Pickable / Clutter
+in_game: false
+archived: false
+description: Pickable / Clutter — Vanilla Reuse (Ashlands Fiddlehead + giant ferns!)
+drops_html: <strong><code>Fiddlehead x2–3</code></strong> <em>(natural dinosaur-era
+  vanilla vegetable!)</em>

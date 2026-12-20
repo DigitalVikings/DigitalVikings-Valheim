@@ -1,0 +1,46 @@
+id: DV_Boss_KrakenMonarch
+name: The Sunken Kraken
+biome: Coral Reef
+category: Boss
+in_game: false
+archived: false
+fantasy:
+  summary: colossal Valheim Forsaken biome boss sunken coral-reef Kraken monarch with
+    armored violet-and-obsidian barnacle-crowned squid mantle, broken Viking longship
+    prow tangled across its back, glaring glowing golden eyes, eight massive barbed
+    tentacles fanned out cleanly
+  ecology_role: Hostile boss of Coral Reef
+ai:
+  temperament: Hostile
+  faction: Boss
+  ai_type: MonsterAI
+  pack_behavior: Boss
+  tameable: false
+  alert_range_m: 40.0
+stats:
+  health: 3120
+  walk_speed: 2.2
+  run_speed: 5.2
+  size_class: Boss
+combat:
+  attacks:
+  - name: Primary Strike
+    damage_types:
+    - Blunt
+    notes: Placeholder combat profile pending Phase 3 tuning.
+  weaknesses: []
+  resistances: []
+spawning:
+  time_of_day: Altar
+  max_spawned: 1
+  group_min: 1
+  group_max: 1
+  altitude_min_m: -8.0
+  altitude_max_m: -0.5
+drops:
+  trophy_prefab: TrophyKrakenMonarch
+  items:
+  - prefab: Coins
+    min: 50
+    max: 100
+    chance: 1.0

@@ -1,0 +1,50 @@
+id: DV_CarnoBull
+name: Horned Carnotaurus
+biome: Primeval Wilds
+category: Creature
+in_game: false
+archived: false
+fantasy:
+  summary: fierce prehistoric Carnotaurus bull-predator dinosaur standing on two long
+    muscular bipedal legs with deep blunt fanged snout, unmistakable pair of thick
+    curved bull horns above amber eyes, dark crimson-and-obsidian scaly hide, tiny
+    vestigial arms, long balancing tail
+  ecology_role: Hostile creature of Primeval Wilds
+ai:
+  temperament: Hostile
+  faction: AshlandsMonsters
+  ai_type: MonsterAI
+  pack_behavior: Solitary
+  tameable: false
+  alert_range_m: 22.0
+stats:
+  health: 900
+  walk_speed: 2.2
+  run_speed: 5.2
+  size_class: Medium
+combat:
+  attacks:
+  - name: Primary Strike
+    damage_types:
+    - Slash
+    notes: Placeholder combat profile pending Phase 3 tuning.
+  weaknesses: []
+  resistances: []
+spawning:
+  time_of_day: Always
+  max_spawned: 4
+  group_min: 1
+  group_max: 3
+  altitude_min_m: 1.0
+  altitude_max_m: 120.0
+drops:
+  trophy_prefab: TrophyCarnoBull
+  items:
+  - prefab: AsksvinPelt
+    min: 1
+    max: 3
+    chance: 1.0
+  - prefab: AsksvinMeat
+    min: 1
+    max: 3
+    chance: 1.0

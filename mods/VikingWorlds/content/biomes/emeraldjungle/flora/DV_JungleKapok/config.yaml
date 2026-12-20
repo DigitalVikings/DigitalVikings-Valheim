@@ -1,0 +1,10 @@
+id: DV_JungleKapok
+name: Kapok Buttress Tree
+biome: Emerald Jungle
+category: Flora
+kind: Tree (Large)
+in_game: false
+archived: false
+description: Tree (Large) — Built 3D Mesh (assets/emeraldjungle/)
+drops_html: <code>Wood x10–14</code>, <code>FineWood x3–5</code>, <code>ElderBark
+  x2–4</code>, <code>Resin x1–3</code>

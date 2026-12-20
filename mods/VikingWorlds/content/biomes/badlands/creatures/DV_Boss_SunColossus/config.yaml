@@ -1,0 +1,47 @@
+id: DV_Boss_SunColossus
+name: Sol-Jotun Mesa Titan
+biome: Badlands (Red Canyon)
+category: Boss
+in_game: false
+archived: false
+fantasy:
+  summary: colossal Valheim Forsaken biome boss Sol-Jotun crowned desert mesa titan
+    formed from fractured red terracotta canyon pillars and molten golden amber crystal
+    core, towering horned sandstone skull crown, floating rune rings around huge clawed
+    stone arms
+  ecology_role: Hostile boss of Badlands (Red Canyon)
+ai:
+  temperament: Hostile
+  faction: Boss
+  ai_type: MonsterAI
+  pack_behavior: Boss
+  tameable: false
+  alert_range_m: 40.0
+stats:
+  health: 5040
+  walk_speed: 2.2
+  run_speed: 5.2
+  size_class: Boss
+combat:
+  attacks:
+  - name: Primary Strike
+    damage_types:
+    - Blunt
+    notes: Placeholder combat profile pending Phase 3 tuning.
+  weaknesses:
+  - Frost
+  resistances: []
+spawning:
+  time_of_day: Altar
+  max_spawned: 1
+  group_min: 1
+  group_max: 1
+  altitude_min_m: 1.0
+  altitude_max_m: 120.0
+drops:
+  trophy_prefab: TrophySunColossus
+  items:
+  - prefab: Coins
+    min: 50
+    max: 100
+    chance: 1.0

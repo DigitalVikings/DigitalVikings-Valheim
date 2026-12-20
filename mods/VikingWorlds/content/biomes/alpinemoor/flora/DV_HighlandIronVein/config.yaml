@@ -1,0 +1,11 @@
+id: DV_HighlandIronVein
+name: Buried Highland Iron Vein
+biome: Alpine Moor
+category: Flora
+kind: Ore (Underground Seam)
+in_game: false
+archived: false
+description: Ore (Underground Seam) — Vanilla Variant (retextured SilverVein buried
+  underground)
+drops_html: Rich <strong><code>IronOre</code> / <code>IronScrap</code></strong> yield
+  <em>(strictly <code>Wishbone</code>-gated; zero <code>SilverOre</code>)</em>

@@ -1,0 +1,9 @@
+id: DV_TundraBoulder
+name: Ordinary Tundra Erratic
+biome: Permafrost Tundra
+category: Flora
+kind: Rock (Abundant)
+in_game: false
+archived: false
+description: Rock (Abundant) — Vanilla Variant (ordinary frosted granite boulder)
+drops_html: <code>Stone x8–12</code>, <code>Flint x1–2</code> (<code>25%</code>)

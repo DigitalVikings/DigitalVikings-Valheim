@@ -1,0 +1,9 @@
+id: DV_JungleBerry
+name: Wild Jungle Berry
+biome: Emerald Jungle
+category: Flora
+kind: Pickable
+in_game: false
+archived: false
+description: Pickable — Vanilla Variant (Blueberry warm tint)
+drops_html: <code>Blueberry x2–3</code>

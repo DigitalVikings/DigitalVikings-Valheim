@@ -1,0 +1,11 @@
+{
+    "name":  "VikingUpgrades",
+    "version_number":  "0.1.0",
+    "website_url":  "https://github.com/DigitalVikings/DigitalVikings-Valheim/tree/main/mods/VikingUpgrades",
+    "description":  "Class-driven RPG equipment upgrades: replace flat per-level scaling with meaningful trait choices and station reforging.",
+    "dependencies":  [
+                         "denikson-BepInExPack_Valheim-5.4.2202",
+                         "ValheimModding-Jotunn-2.20.1",
+                         "DigitalVikings-VikingLib-0.5.0"
+                     ]
+}

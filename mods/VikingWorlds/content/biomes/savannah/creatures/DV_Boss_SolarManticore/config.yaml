@@ -1,0 +1,46 @@
+id: DV_Boss_SolarManticore
+name: Sun-Mane Manticore
+biome: Savannah
+category: Boss
+in_game: false
+archived: false
+fantasy:
+  summary: colossal Valheim Forsaken biome boss Savannah Solar Manticore with massive
+    golden-armored lion body, blazing dark-crimson and molten-gold radiant mane, huge
+    bat-like obsidian-and-ochre dragon wings spread high, arching giant armored scorpion
+    venom stinger tail, four clawed legs separated
+  ecology_role: Hostile boss of Savannah
+ai:
+  temperament: Hostile
+  faction: Boss
+  ai_type: MonsterAI
+  pack_behavior: Boss
+  tameable: false
+  alert_range_m: 40.0
+stats:
+  health: 10800
+  walk_speed: 2.2
+  run_speed: 5.2
+  size_class: Boss
+combat:
+  attacks:
+  - name: Primary Strike
+    damage_types:
+    - Blunt
+    notes: Placeholder combat profile pending Phase 3 tuning.
+  weaknesses: []
+  resistances: []
+spawning:
+  time_of_day: Altar
+  max_spawned: 1
+  group_min: 1
+  group_max: 1
+  altitude_min_m: 1.0
+  altitude_max_m: 120.0
+drops:
+  trophy_prefab: TrophySolarManticore
+  items:
+  - prefab: Coins
+    min: 50
+    max: 100
+    chance: 1.0

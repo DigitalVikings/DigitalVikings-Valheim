@@ -1,0 +1,10 @@
+id: DV_BasaltAmberOutcrop
+name: Amber-Shot Stone Outcrop
+biome: Primeval Wilds
+category: Flora
+kind: Rock / Ore
+in_game: false
+archived: false
+description: Rock / Ore — Vanilla Variant (mossy dark stone w/ golden streaks)
+drops_html: <code>Stone x8–14</code>, <code>BlackMarble x2–4</code>, <code>FlametalOre
+  x2–4</code> (<code>30%</code> deep core veins)

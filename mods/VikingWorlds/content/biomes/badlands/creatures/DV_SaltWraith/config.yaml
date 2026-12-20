@@ -1,0 +1,42 @@
+id: DV_SaltWraith
+name: Crystalline Salt-Wraith
+biome: Badlands (Red Canyon)
+category: Creature
+in_game: false
+archived: false
+fantasy:
+  summary: haunting floating desert salt-flat wraith spirit made of jagged translucent
+    white salt crystals and swirling ochre dust rags, hollow glowing golden eyes,
+    sharp crystalline clawed arms
+  ecology_role: Hostile creature of Badlands (Red Canyon)
+ai:
+  temperament: Hostile
+  faction: PlainsMonsters
+  ai_type: MonsterAI
+  pack_behavior: Solitary
+  tameable: false
+  alert_range_m: 22.0
+stats:
+  health: 420
+  walk_speed: 2.2
+  run_speed: 5.2
+  size_class: Medium
+combat:
+  attacks:
+  - name: Primary Strike
+    damage_types:
+    - Slash
+  weaknesses: []
+  resistances:
+  - Pierce
+  - Slash
+spawning:
+  time_of_day: Always
+  max_spawned: 4
+  group_min: 1
+  group_max: 3
+  altitude_min_m: 1.0
+  altitude_max_m: 120.0
+drops:
+  trophy_prefab: TrophySaltWraith
+  items: []

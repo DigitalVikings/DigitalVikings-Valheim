@@ -1,0 +1,48 @@
+id: DV_Boss_PeatHulk
+name: The Sunken Root-Mother
+biome: Boreal Peat Fen
+category: Boss
+in_game: false
+archived: false
+fantasy:
+  summary: colossal Valheim Forsaken biome boss ancient sunken peat-fen monstrosity
+    towering on gnarled weeping-willow root legs, broad torso of wet black peat and
+    tangled elk skeletons with a glowing eerie green marsh-gas heart cage and massive
+    cathedral of moss-draped antlers
+  ecology_role: Hostile boss of Boreal Peat Fen
+ai:
+  temperament: Hostile
+  faction: Boss
+  ai_type: MonsterAI
+  pack_behavior: Boss
+  tameable: false
+  alert_range_m: 40.0
+stats:
+  health: 1680
+  walk_speed: 2.2
+  run_speed: 5.2
+  size_class: Boss
+combat:
+  attacks:
+  - name: Primary Strike
+    damage_types:
+    - Blunt
+    notes: Placeholder combat profile pending Phase 3 tuning.
+  weaknesses:
+  - Fire
+  resistances:
+  - Poison
+spawning:
+  time_of_day: Altar
+  max_spawned: 1
+  group_min: 1
+  group_max: 1
+  altitude_min_m: 1.0
+  altitude_max_m: 120.0
+drops:
+  trophy_prefab: TrophyPeatHulk
+  items:
+  - prefab: Coins
+    min: 50
+    max: 100
+    chance: 1.0

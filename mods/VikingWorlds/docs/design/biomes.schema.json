@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://digitalvikings.dev/schemas/vikingworlds-biome.schema.json",
+  "title": "VikingWorlds Biome Definition",
+  "description": "Canonical biome metadata schema used to render VikingWorlds Wiki biome pages.",
+  "type": "object",
+  "required": [
+    "key",
+    "slug",
+    "folder",
+    "concept_folder",
+    "dossier",
+    "name",
+    "accent_color",
+    "difficulty_score",
+    "difficulty_label",
+    "summary",
+    "fantasy",
+    "terrain_palette",
+    "atmosphere",
+    "progression_gate",
+    "faction_race"
+  ],
+  "properties": {
+    "key": { "type": "string", "pattern": "^0[1-8]_[A-Za-z]+$" },
+    "slug": { "type": "string", "pattern": "^[a-z]+$" },
+    "folder": { "type": "string" },
+    "concept_folder": { "type": "string" },
+    "dossier": { "type": "string" },
+    "name": { "type": "string", "minLength": 2 },
+    "accent_color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+    "difficulty_score": {
+      "type": "number",
+      "minimum": 1.0,
+      "maximum": 8.0,
+      "description": "Position on the 1..8 vanilla progression timeline (1=Meadows, 2=Black Forest, 3=Swamp, 4=Mountain, 5=Plains, 6=Mistlands, 7=Ashlands, 8=Deep North)."
+    },
+    "difficulty_label": { "type": "string" },
+    "summary": { "type": "string", "minLength": 10 },
+    "fantasy": { "type": "string", "minLength": 10 },
+    "terrain_palette": { "type": "string", "minLength": 10 },
+    "atmosphere": { "type": "string", "minLength": 10 },
+    "progression_gate": { "type": "string", "minLength": 3 },
+    "faction_race": { "type": "string", "minLength": 3 }
+  },
+  "additionalProperties": false
+}

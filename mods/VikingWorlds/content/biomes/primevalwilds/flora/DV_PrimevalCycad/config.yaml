@@ -1,0 +1,9 @@
+id: DV_PrimevalCycad
+name: Giant Tree-Fern / Cycad
+biome: Primeval Wilds
+category: Flora
+kind: Tree (Medium-Large)
+in_game: false
+archived: false
+description: Tree (Medium-Large) — Built 3D Mesh (assets/primevalwilds/)
+drops_html: <code>Wood x8–12</code>, <code>FineWood x3–5</code>, <code>Resin x2–3</code>

@@ -1,0 +1,19 @@
+key: 02_BorealFen
+slug: borealfen
+folder: borealfen
+concept_folder: BorealFen
+dossier: Dossier_BorealFen.md
+name: Boreal Peat Fen
+accent_color: '#7da36b'
+difficulty_score: 3.0
+difficulty_label: Swamp Alternative
+summary: Mirror-still glacial kettle lakes, autumn dwarf-birch islands, and spongy
+  copper-brown peat fens.
+fantasy: An open, brightly lit northern wetland foil to gloomy Swamp while keeping
+  Crypt Iron strictly SwampKey-gated.
+terrain_palette: Rusty autumn-sedge golds, dark wet peat soil, pale silver dwarf-birch
+  bark, and reflective slate-blue lakes.
+atmosphere: Crisp pale northern sunlight, drifting morning lake fog, rustling reeds,
+  and ambient waterbirds.
+progression_gate: Bronze gear entering; Sunken Bog Barrows require SwampKey for Iron.
+faction_race: Root-Woven Peat-Wights

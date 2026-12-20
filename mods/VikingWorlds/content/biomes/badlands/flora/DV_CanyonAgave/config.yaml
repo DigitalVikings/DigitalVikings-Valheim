@@ -1,0 +1,10 @@
+id: DV_CanyonAgave
+name: Canyon Agave / Prickly Pear
+biome: Badlands (Red Canyon)
+category: Flora
+kind: Bush / Pickable
+in_game: true
+archived: false
+description: Bush / Pickable — Vanilla Variant / Simple Prop
+drops_html: <code>Wood x1–2</code>, <code>Resin x1</code> (<code>40%</code>), <code>Cloudberry
+  x1–2</code> (<code>35%</code>)

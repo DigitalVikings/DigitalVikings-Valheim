@@ -1,0 +1,10 @@
+id: DV_JungleBoulder
+name: Mossy River Boulder
+biome: Emerald Jungle
+category: Flora
+kind: Rock
+in_game: false
+archived: false
+description: Rock — Vanilla Variant (Swamp mossy rock)
+drops_html: <code>Stone x5–9</code>, <code>Flint x1–2</code> (<code>45%</code> near
+  rivers)

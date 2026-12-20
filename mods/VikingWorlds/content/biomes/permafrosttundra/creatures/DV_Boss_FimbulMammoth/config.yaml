@@ -1,0 +1,47 @@
+id: DV_Boss_FimbulMammoth
+name: Frost-Crowned Elder Mammoth
+biome: Permafrost Tundra
+category: Boss
+in_game: false
+archived: false
+fantasy:
+  summary: colossal Valheim Forsaken biome boss ancient Fimbul-Mammoth frost titan
+    covered in matted frost-blue shaggy fur and jagged glacier-ice armor plates growing
+    from its back, enormous rune-carved crystalline ice-sheathed tusks, glowing azure
+    eyes, four colossal pillar legs separated
+  ecology_role: Hostile boss of Permafrost Tundra
+ai:
+  temperament: Hostile
+  faction: Boss
+  ai_type: MonsterAI
+  pack_behavior: Boss
+  tameable: false
+  alert_range_m: 40.0
+stats:
+  health: 7800
+  walk_speed: 2.2
+  run_speed: 5.2
+  size_class: Boss
+combat:
+  attacks:
+  - name: Primary Strike
+    damage_types:
+    - Blunt
+    notes: Placeholder combat profile pending Phase 3 tuning.
+  weaknesses:
+  - Fire
+  resistances: []
+spawning:
+  time_of_day: Altar
+  max_spawned: 1
+  group_min: 1
+  group_max: 1
+  altitude_min_m: 1.0
+  altitude_max_m: 120.0
+drops:
+  trophy_prefab: TrophyFimbulMammoth
+  items:
+  - prefab: Coins
+    min: 50
+    max: 100
+    chance: 1.0

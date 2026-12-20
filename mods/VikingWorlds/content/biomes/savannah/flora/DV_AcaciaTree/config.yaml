@@ -1,0 +1,9 @@
+id: DV_AcaciaTree
+name: Umbrella Acacia
+biome: Savannah
+category: Flora
+kind: Tree (Large/Flat)
+in_game: false
+archived: false
+description: Tree (Large/Flat) — Built 3D Mesh (assets/savannah/)
+drops_html: <code>Wood x8–12</code>, <code>FineWood x5–8</code>, <code>Resin x2–3</code>

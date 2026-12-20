@@ -1,0 +1,9 @@
+id: DV_JungleFern
+name: Giant Fern & Brush
+biome: Emerald Jungle
+category: Flora
+kind: Clutter / Bush
+in_game: false
+archived: false
+description: Clutter / Bush — Vanilla Variant (tinted Swamp fern)
+drops_html: <code>Wood x1</code> (<code>60%</code>), <code>Resin x1</code> (<code>20%</code>)

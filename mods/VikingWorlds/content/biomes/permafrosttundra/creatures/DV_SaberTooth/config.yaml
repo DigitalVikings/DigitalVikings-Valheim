@@ -1,0 +1,54 @@
+id: DV_SaberTooth
+name: Saber-Tooth Tiger
+biome: Permafrost Tundra
+category: Creature
+in_game: false
+archived: false
+fantasy:
+  summary: Medium — Mistlands-tuned apex ambush cat stalking frozen scree (verified
+    0 overlap w/ Deep North)
+  ecology_role: Medium — Mistlands-tuned apex ambush cat stalking frozen scree (verified
+    0 overlap w/ Deep North)
+ai:
+  temperament: Hostile
+  faction: MistlandsMonsters
+  ai_type: MonsterAI
+  pack_behavior: Solitary
+  tameable: false
+  alert_range_m: 22.0
+stats:
+  health: 650
+  walk_speed: 2.2
+  run_speed: 5.2
+  size_class: Medium
+combat:
+  attacks:
+  - name: Primary Strike
+    damage_types:
+    - Slash
+    notes: Placeholder combat profile pending Phase 3 tuning.
+  weaknesses:
+  - Fire
+  resistances: []
+spawning:
+  time_of_day: Always
+  max_spawned: 4
+  group_min: 1
+  group_max: 3
+  altitude_min_m: 1.0
+  altitude_max_m: 120.0
+drops:
+  trophy_prefab: TrophySaberTooth
+  items:
+  - prefab: WolfPelt
+    min: 2
+    max: 2
+    chance: 1.0
+  - prefab: WolfFang
+    min: 2
+    max: 3
+    chance: 1.0
+  - prefab: FreezeGland
+    min: 1
+    max: 1
+    chance: 0.4

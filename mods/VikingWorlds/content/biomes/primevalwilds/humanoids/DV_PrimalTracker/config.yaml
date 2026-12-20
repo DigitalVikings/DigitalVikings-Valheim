@@ -1,0 +1,53 @@
+id: DV_PrimalTracker
+name: Primal Ape-Kin Stalker
+biome: Primeval Wilds
+category: Humanoid
+in_game: false
+archived: false
+fantasy:
+  summary: hunched powerful prehistoric Primeval Wilds ape-kin proto-troll hunter
+    with a heavy-browed dark-furred prehistoric gorilla-like ape head, wide flattened
+    nose, protruding fanged jaw, fierce amber eyes, strictly NOT a human face, coarse
+    charcoal-brown shaggy ape fur streaked with wet black tar and glowing amber war-stripes,
+    long muscular simian arms, rugged bare clawed ape feet, wearing a tattered feathered
+    raptor-hide shoulder wrap and gripping a flint-headed bone atlatl spear
+  ecology_role: Hostile humanoid of Primeval Wilds
+ai:
+  temperament: Hostile
+  faction: AshlandsMonsters
+  ai_type: MonsterAI
+  pack_behavior: Pack
+  tameable: false
+  alert_range_m: 22.0
+stats:
+  health: 900
+  walk_speed: 2.2
+  run_speed: 5.2
+  size_class: Medium
+combat:
+  attacks:
+  - name: Primary Strike
+    damage_types:
+    - Slash
+    notes: Placeholder combat profile pending Phase 3 tuning.
+  weaknesses: []
+  resistances: []
+spawning:
+  time_of_day: POI
+  max_spawned: 4
+  group_min: 2
+  group_max: 4
+  altitude_min_m: 1.0
+  altitude_max_m: 120.0
+drops:
+  trophy_prefab: null
+  items:
+  - prefab: Coins
+    min: 12
+    max: 24
+    chance: 0.8
+  - prefab: FlametalOre
+    min: 1
+    max: 2
+    chance: 0.25
+loadouts: []

@@ -1,0 +1,47 @@
+id: DV_Boss_FeatheredSerpent
+name: Jade Plumed World-Serpent
+biome: Emerald Jungle
+category: Boss
+in_game: false
+archived: false
+fantasy:
+  summary: colossal Valheim Forsaken biome boss mythical emerald feathered serpent
+    dragon gliding horizontally facing right with gleaming jade-and-gold armored dragon
+    scales, glorious sweeping crimson-and-emerald plumed crest and wing-frills, fanged
+    glowing golden-eyed head
+  ecology_role: Hostile boss of Emerald Jungle
+ai:
+  temperament: Hostile
+  faction: Boss
+  ai_type: MonsterAI
+  pack_behavior: Boss
+  tameable: false
+  alert_range_m: 40.0
+stats:
+  health: 1800
+  walk_speed: 2.2
+  run_speed: 5.2
+  size_class: Boss
+combat:
+  attacks:
+  - name: Primary Strike
+    damage_types:
+    - Blunt
+    notes: Placeholder combat profile pending Phase 3 tuning.
+  weaknesses: []
+  resistances:
+  - Poison
+spawning:
+  time_of_day: Altar
+  max_spawned: 1
+  group_min: 1
+  group_max: 1
+  altitude_min_m: 1.0
+  altitude_max_m: 120.0
+drops:
+  trophy_prefab: TrophyFeatheredSerpent
+  items:
+  - prefab: Coins
+    min: 50
+    max: 100
+    chance: 1.0

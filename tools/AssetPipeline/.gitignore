@@ -1,0 +1,18 @@
+# Unity Editor generated caches & build artifacts
+UnityProject/Library/
+UnityProject/Temp/
+UnityProject/Obj/
+UnityProject/Logs/
+UnityProject/BuildOutput/
+UnityProject/UserSettings/
+UnityProject/Assets/_Staging/
+UnityProject/Assets/_Staging.meta
+UnityProject/*.csproj
+UnityProject/*.sln
+
+# Ephemeral staging outputs
+Staging/
+.venv_3d/
+.venv_2d/
+AI/.cache/
+*.log

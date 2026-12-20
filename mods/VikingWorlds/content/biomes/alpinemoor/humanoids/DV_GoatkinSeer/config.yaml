@@ -1,0 +1,53 @@
+id: DV_GoatkinSeer
+name: Goatkin Rune-Seer
+biome: Alpine Moor
+category: Humanoid
+in_game: false
+archived: false
+fantasy:
+  summary: elder mystical Alpine Moor caprine goatkin beastman shaman with a weathered
+    pale grey-white shaggy goat head, furry goat snout, glowing pale storm-blue horizontal-slit
+    goat eyes, wide spiral ribbed goat horns hung with carved granite rune charms,
+    strictly NOT a human face, furred digitigrade goat legs with cloven hooves, draped
+    in muted heather-plum ragged wool robes, gripping a gnarled storm-rune rowanwood
+    staff
+  ecology_role: Hostile humanoid of Alpine Moor
+ai:
+  temperament: Hostile
+  faction: MountainMonsters
+  ai_type: MonsterAI
+  pack_behavior: Pack
+  tameable: false
+  alert_range_m: 22.0
+stats:
+  health: 220
+  walk_speed: 2.2
+  run_speed: 5.2
+  size_class: Medium
+combat:
+  attacks:
+  - name: Primary Strike
+    damage_types:
+    - Slash
+    notes: Placeholder combat profile pending Phase 3 tuning.
+  weaknesses: []
+  resistances: []
+spawning:
+  time_of_day: POI
+  max_spawned: 4
+  group_min: 2
+  group_max: 4
+  altitude_min_m: 1.0
+  altitude_max_m: 120.0
+drops:
+  trophy_prefab: null
+  items:
+  - prefab: Coins
+    min: 4
+    max: 10
+    chance: 0.6
+  - prefab: IronScrap
+    min: 1
+    max: 2
+    chance: 0.35
+loadouts: []

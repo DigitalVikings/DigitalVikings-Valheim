@@ -1,0 +1,10 @@
+id: DV_AmberTarPool
+name: Primordial Tar Seep
+biome: Primeval Wilds
+category: Flora
+kind: Deposit (POI/Hazard)
+in_game: false
+archived: false
+description: Deposit (POI/Hazard) — Vanilla Reuse (Tar Pit variant)
+drops_html: <code>Tar</code>, <code>BoneFragments</code>, <code>Amber x1–2</code>
+  (<code>35%</code>)

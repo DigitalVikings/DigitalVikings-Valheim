@@ -1,0 +1,10 @@
+{
+    "name":  "VikingWorlds",
+    "version_number":  "0.1.0",
+    "website_url":  "https://github.com/DigitalVikings/DigitalVikings-Valheim/tree/main/mods/VikingWorlds",
+    "description":  "Archipelago-preserving world generation overhaul featuring inland lakes, meandering rivers, continuous climate/difficulty fields, and 8 custom progression-balanced biomes.",
+    "dependencies":  [
+                         "denikson-BepInExPack_Valheim-5.4.2202",
+                         "ValheimModding-Jotunn-2.20.1"
+                     ]
+}

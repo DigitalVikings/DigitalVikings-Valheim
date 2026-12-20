@@ -1,0 +1,20 @@
+key: 08_Savannah
+slug: savannah
+folder: savannah
+concept_folder: Savannah
+dossier: Dossier_Savannah.md
+name: Savannah
+accent_color: '#e0a94f'
+difficulty_score: 7.0
+difficulty_label: Ashlands Endgame
+summary: Blistering eastern acacia plains broken by sweeping cream-gold sand dune
+  basins and palm oases.
+fantasy: An endgame Far-East frontier ruled by pride lions, bull rhinos, Gnoll-Kin
+  kraals, and Giant Dune Scorpions.
+terrain_palette: Sun-parched ochre earth, tall golden grass, broad sand-dune pockets,
+  red laterite kopjes, and emerald oases.
+atmosphere: Blinding white-gold eastern sunlight and horizon mirage alternating with
+  fierce red dust squalls.
+progression_gate: Endgame (Mistlands/Ashlands gear); yields Vineberry, BlackMarble,
+  Chitin, and oasis FlametalOre.
+faction_race: Savannah Gnoll-Kin

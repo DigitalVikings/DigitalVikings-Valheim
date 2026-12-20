@@ -1,0 +1,9 @@
+id: DV_RedMesaPillar
+name: Stratified Sandstone Crag
+biome: Badlands (Red Canyon)
+category: Flora
+kind: Rock
+in_game: true
+archived: false
+description: Rock — Vanilla Variant (tall red-striped monolith)
+drops_html: <code>Stone x8–14</code>, <strong><code>BlackMarble x2–4</code></strong>

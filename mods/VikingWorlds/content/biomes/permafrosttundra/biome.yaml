@@ -1,0 +1,20 @@
+key: 06_PermafrostTundra
+slug: permafrosttundra
+folder: permafrosttundra
+concept_folder: PermafrostTundra
+dossier: Dossier_PermafrostTundra.md
+name: Permafrost Tundra
+accent_color: '#7cb8e8'
+difficulty_score: 6.0
+difficulty_label: Mistlands Frontier
+summary: Bleak Ice-Age tundra steppe of towering prehistoric megafauna and steaming
+  geothermal basalt springs.
+fantasy: A barren sub-arctic frontier with zero berry forage, relying on mammoth hunting
+  and volcanic hot-spring POIs.
+terrain_palette: Pale frost-scree and grey granite erratics broken by charcoal hex-basalt
+  pillars and azure thermal pools.
+atmosphere: Stark pale winter light pierced by geyser steam plumes, alternating with
+  biting snow gales.
+progression_gate: Plains / Black Metal gear entering; geothermal POIs yield BlackMarble,
+  Obsidian, and multi-tier ores.
+faction_race: Hoarfrost Jotun-Kin

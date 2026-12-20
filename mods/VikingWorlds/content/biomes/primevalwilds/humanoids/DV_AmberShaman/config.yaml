@@ -1,0 +1,53 @@
+id: DV_AmberShaman
+name: Primal Ape-Kin Tar-Shaman
+biome: Primeval Wilds
+category: Humanoid
+in_game: false
+archived: false
+fantasy:
+  summary: gaunt hunched elder prehistoric Primeval Wilds ape-kin proto-troll shaman
+    with a weathered grey-streaked dark-furred gorilla-like ape head, heavy brow ridge,
+    fanged simian muzzle, glowing amber eyes, strictly NOT a human face, shaggy charcoal
+    fur matted with tar and hung with raw glowing amber chunks and prehistoric teeth,
+    bare clawed ape feet, wearing woven fern-and-hide shoulder mantle, holding a smoking
+    fossil-bone torch staff blazing with golden tar-resin fire
+  ecology_role: Hostile humanoid of Primeval Wilds
+ai:
+  temperament: Hostile
+  faction: AshlandsMonsters
+  ai_type: MonsterAI
+  pack_behavior: Pack
+  tameable: false
+  alert_range_m: 22.0
+stats:
+  health: 900
+  walk_speed: 2.2
+  run_speed: 5.2
+  size_class: Medium
+combat:
+  attacks:
+  - name: Primary Strike
+    damage_types:
+    - Slash
+    notes: Placeholder combat profile pending Phase 3 tuning.
+  weaknesses: []
+  resistances: []
+spawning:
+  time_of_day: POI
+  max_spawned: 4
+  group_min: 2
+  group_max: 4
+  altitude_min_m: 1.0
+  altitude_max_m: 120.0
+drops:
+  trophy_prefab: null
+  items:
+  - prefab: Coins
+    min: 12
+    max: 24
+    chance: 0.8
+  - prefab: FlametalOre
+    min: 1
+    max: 2
+    chance: 0.25
+loadouts: []

@@ -1,0 +1,53 @@
+id: DV_GoatkinBerserker
+name: Goatkin Crag-Berserker
+biome: Alpine Moor
+category: Humanoid
+in_game: false
+archived: false
+fantasy:
+  summary: hulking muscular Alpine Moor caprine goatkin beastman berserker with a
+    fierce shaggy mountain billy-goat head, prominent furry goat muzzle, braided goat
+    chin-tuft, yellow horizontal-slit goat eyes, heavy ridged curved ram horns, strictly
+    NOT a human face, thick coarse charcoal-grey furred torso streaked with faded
+    blue woad war paint, furred digitigrade goat legs with black cloven hooves, studded
+    iron bracers, wielding twin notched highland iron battle-axes
+  ecology_role: Hostile humanoid of Alpine Moor
+ai:
+  temperament: Hostile
+  faction: MountainMonsters
+  ai_type: MonsterAI
+  pack_behavior: Pack
+  tameable: false
+  alert_range_m: 22.0
+stats:
+  health: 220
+  walk_speed: 2.2
+  run_speed: 5.2
+  size_class: Medium
+combat:
+  attacks:
+  - name: Primary Strike
+    damage_types:
+    - Slash
+    notes: Placeholder combat profile pending Phase 3 tuning.
+  weaknesses: []
+  resistances: []
+spawning:
+  time_of_day: POI
+  max_spawned: 4
+  group_min: 2
+  group_max: 4
+  altitude_min_m: 1.0
+  altitude_max_m: 120.0
+drops:
+  trophy_prefab: null
+  items:
+  - prefab: Coins
+    min: 4
+    max: 10
+    chance: 0.6
+  - prefab: IronScrap
+    min: 1
+    max: 2
+    chance: 0.35
+loadouts: []

@@ -1,0 +1,10 @@
+id: DV_SavannahBerry
+name: Sun-Berry / Oasis Shrub
+biome: Savannah
+category: Flora
+kind: Pickable
+in_game: false
+archived: false
+description: Pickable — Vanilla Variant (Vineberry / Cloudberry tint)
+drops_html: <code>Vineberry x2–3</code> <em>(or <code>Cloudberry x2–3</code> near
+  oases)</em>

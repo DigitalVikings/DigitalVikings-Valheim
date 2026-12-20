@@ -1,0 +1,20 @@
+key: 05_CoralReef
+slug: coralreef
+folder: coralreef
+concept_folder: CoralReef
+dossier: Dossier_CoralReef.md
+name: Coral Reef
+accent_color: '#3ab7c9'
+difficulty_score: 4.0
+difficulty_label: Mountain (Maritime)
+summary: Expansive crystal-clear turquoise coral shelves, white-shell tidal sandbars,
+  and sunken shipwrecks.
+fantasy: Sailing Longships directly over navigable underwater seabed gardens, sea-arches,
+  and Gill-Kin reef wrecks.
+terrain_palette: Pale sand seabed, turquoise-to-emerald water refraction, pastel and
+  volcanic coral spires, and shell bars.
+atmosphere: Sunlit coastal clarity grading into outer ocean swells, rolling surf over
+  shoals, and sea mist.
+progression_gate: Longship & Iron/Silver-tier readiness; yields Chitin, SerpentScale,
+  and salvaged Silver.
+faction_race: Abyssal Gill-Kin

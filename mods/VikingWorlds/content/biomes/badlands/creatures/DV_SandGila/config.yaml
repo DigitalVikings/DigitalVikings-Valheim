@@ -1,0 +1,45 @@
+id: DV_SandGila
+name: Beaded Sand Gila
+biome: Badlands (Red Canyon)
+category: Creature
+in_game: false
+archived: false
+fantasy:
+  summary: heavy armored giant desert Gila monster lizard with beaded charcoal-black
+    and burnt-orange banded scales, stout low body, blunt powerful jaws, thick banded
+    tail, four sturdy clawed legs clearly separated
+  ecology_role: Hostile creature of Badlands (Red Canyon)
+ai:
+  temperament: Hostile
+  faction: PlainsMonsters
+  ai_type: MonsterAI
+  pack_behavior: Pack
+  tameable: false
+  alert_range_m: 22.0
+stats:
+  health: 300
+  walk_speed: 2.2
+  run_speed: 5.2
+  size_class: Small
+combat:
+  attacks:
+  - name: Primary Strike
+    damage_types:
+    - Slash
+  weaknesses:
+  - Frost
+  resistances: []
+spawning:
+  time_of_day: Always
+  max_spawned: 4
+  group_min: 1
+  group_max: 3
+  altitude_min_m: 1.0
+  altitude_max_m: 120.0
+drops:
+  trophy_prefab: TrophySandGila
+  items:
+  - prefab: NeckTail
+    min: 1
+    max: 2
+    chance: 1.0

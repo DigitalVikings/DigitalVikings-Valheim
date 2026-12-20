@@ -1,0 +1,9 @@
+id: DV_BadlandsTarPool
+name: Canyon Tar Seep
+biome: Badlands (Red Canyon)
+category: Flora
+kind: Deposit (Rare)
+in_game: false
+archived: false
+description: Deposit (Rare) — Vanilla Reuse (Plains Tar Pit)
+drops_html: Vanilla <code>Tar</code> + <code>BoneFragments</code>

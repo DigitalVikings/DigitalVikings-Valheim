@@ -1,0 +1,151 @@
+{
+  "team": "DigitalVikings",
+  "repo": "https://github.com/DigitalVikings/DigitalVikings-Valheim",
+  "defaultBranch": "main",
+  "mods": [
+    {
+      "name": "VikingLib",
+      "guid": "com.digitalvikings.vikinglib",
+      "path": "mods/VikingLib",
+      "tier": "foundation",
+      "hardDeps": [],
+      "softDeps": [],
+      "thunderstoreCategories": ["libraries", "ai-generated", "mods"]
+    },
+    {
+      "name": "VikingAI",
+      "guid": "com.digitalvikings.vikingai",
+      "path": "mods/VikingAI",
+      "tier": "foundation",
+      "hardDeps": [],
+      "softDeps": [],
+      "thunderstoreCategories": ["libraries", "ai-generated", "mods"]
+    },
+    {
+      "name": "VikingQoL",
+      "guid": "com.digitalvikings.vikingqol",
+      "path": "mods/VikingQoL",
+      "tier": "foundation",
+      "hardDeps": [],
+      "softDeps": [],
+      "thunderstoreCategories": ["tweaks", "ai-generated"]
+    },
+    {
+      "name": "VikingHomage",
+      "guid": "com.digitalvikings.vikinghomage",
+      "path": "mods/VikingHomage",
+      "tier": "core",
+      "hardDeps": ["VikingLib"],
+      "softDeps": [],
+      "thunderstoreCategories": ["tweaks", "ai-generated"]
+    },
+    {
+      "name": "RestedRites",
+      "guid": "com.digitalvikings.restedrites",
+      "path": "mods/RestedRites",
+      "tier": "core",
+      "hardDeps": ["VikingLib"],
+      "softDeps": [],
+      "thunderstoreCategories": ["tweaks", "ai-generated"]
+    },
+    {
+      "name": "VikingClimate",
+      "guid": "com.digitalvikings.vikingclimate",
+      "path": "mods/VikingClimate",
+      "tier": "core",
+      "hardDeps": ["VikingLib"],
+      "softDeps": [],
+      "thunderstoreCategories": ["tweaks", "ai-generated"]
+    },
+    {
+      "name": "VikingFactions",
+      "guid": "com.digitalvikings.vikingfactions",
+      "path": "mods/VikingFactions",
+      "tier": "world",
+      "hardDeps": ["VikingAI"],
+      "softDeps": [],
+      "thunderstoreCategories": ["tweaks", "ai-generated"]
+    },
+    {
+      "name": "VikingFoes",
+      "guid": "com.digitalvikings.vikingfoes",
+      "path": "mods/VikingFoes",
+      "tier": "core",
+      "hardDeps": ["VikingLib"],
+      "softDeps": [],
+      "thunderstoreCategories": ["tweaks", "ai-generated"]
+    },
+    {
+      "name": "VikingHusbandry",
+      "guid": "com.digitalvikings.vikinghusbandry",
+      "path": "mods/VikingHusbandry",
+      "tier": "standalone",
+      "hardDeps": [],
+      "softDeps": [],
+      "thunderstoreCategories": ["tweaks", "ai-generated"]
+    },
+    {
+      "name": "VikingNutrition",
+      "guid": "com.digitalvikings.vikingnutrition",
+      "path": "mods/VikingNutrition",
+      "tier": "core",
+      "hardDeps": ["VikingLib"],
+      "softDeps": [],
+      "thunderstoreCategories": ["tweaks", "ai-generated"]
+    },
+    {
+      "name": "VikingSkills",
+      "guid": "com.digitalvikings.vikingskills",
+      "path": "mods/VikingSkills",
+      "tier": "core",
+      "hardDeps": ["VikingLib"],
+      "softDeps": [],
+      "thunderstoreCategories": ["tweaks", "ai-generated"]
+    },
+    {
+      "name": "VikingUpgrades",
+      "guid": "com.digitalvikings.vikingupgrades",
+      "path": "mods/VikingUpgrades",
+      "tier": "core",
+      "hardDeps": ["VikingLib"],
+      "softDeps": [],
+      "thunderstoreCategories": ["tweaks", "ai-generated"]
+    },
+    {
+      "name": "VikingWards",
+      "guid": "com.digitalvikings.vikingwards",
+      "path": "mods/VikingWards",
+      "tier": "core",
+      "hardDeps": ["VikingLib", "VikingHomage"],
+      "softDeps": ["VikingQoL", "XpandedPortal"],
+      "thunderstoreCategories": ["tweaks", "ai-generated"]
+    },
+    {
+      "name": "VikingWeapons",
+      "guid": "com.digitalvikings.vikingweapons",
+      "path": "mods/VikingWeapons",
+      "tier": "core",
+      "hardDeps": ["VikingLib"],
+      "softDeps": [],
+      "thunderstoreCategories": ["tweaks", "ai-generated", "gear"]
+    },
+    {
+      "name": "VikingWorlds",
+      "guid": "com.digitalvikings.vikingworlds",
+      "path": "mods/VikingWorlds",
+      "tier": "standalone",
+      "hardDeps": [],
+      "softDeps": [],
+      "thunderstoreCategories": ["tweaks", "ai-generated"]
+    },
+    {
+      "name": "XpandedPortal",
+      "guid": "com.digitalvikings.xpandedportal",
+      "path": "mods/XpandedPortal",
+      "tier": "standalone",
+      "hardDeps": [],
+      "softDeps": [],
+      "thunderstoreCategories": ["tweaks", "ai-generated"]
+    }
+  ]
+}

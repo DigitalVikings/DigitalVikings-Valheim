@@ -1,0 +1,20 @@
+key: 03_AlpineMoor
+slug: alpinemoor
+folder: alpinemoor
+concept_folder: AlpineMoor
+dossier: Dossier_AlpineMoor.md
+name: Alpine Moor
+accent_color: '#9b7ec8'
+difficulty_score: 3.6
+difficulty_label: Swamp → Mountain Bridge
+summary: Windswept purple-heather plateaus, weathered granite tors, and rocky ridges
+  below the snowline.
+fantasy: Highland goat-herding crags bridging Iron-age Swamp into Mountain with deep
+  buried Wishbone Iron seams.
+terrain_palette: Muted heather-violet, olive highland grass, slate-grey granite outcrops,
+  and crystal-clear mountain tarns.
+atmosphere: Brisk high-altitude sunlight mixed with rolling ridge mist, mountain winds,
+  and distant clan horns.
+progression_gate: Iron gear entering; buried Highland Iron veins are strictly Wishbone-gated
+  (zero SilverOre).
+faction_race: Highland Goatkin Clan

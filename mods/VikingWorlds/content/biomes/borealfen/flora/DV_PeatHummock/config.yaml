@@ -1,0 +1,9 @@
+id: DV_PeatHummock
+name: Dried Peat Mound
+biome: Boreal Peat Fen
+category: Flora
+kind: Destructible
+in_game: false
+archived: false
+description: Destructible — New Simple Mound (dark fibrous turf lump)
+drops_html: <code>Coal x3–6</code>, <code>Wood x1–2</code>

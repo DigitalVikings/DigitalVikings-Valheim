@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Version>0.3.1</Version>
+    <Description>Weapon archetype overhauls, custom cleave calibrations, animation refinements, and tactical secondary attacks for Valheim and VikingLib.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\VikingLib\VikingLib.csproj">
+      <Private>false</Private>
+    </ProjectReference>
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,46 @@
+id: DV_SteppeTarpan
+name: Wild Ice-Age Tarpan
+biome: Permafrost Tundra
+category: Creature
+in_game: false
+archived: false
+fantasy:
+  summary: stocky wild prehistoric Ice Age steppe tarpan horse with thick frosted
+    mouse-dun winter coat, stiff upright dark charcoal mane, pale frosted muzzle,
+    faint dark leg bars, thick dark tail, four sturdy separated hoofed legs
+  ecology_role: Shy creature of Permafrost Tundra
+ai:
+  temperament: Shy
+  faction: MistlandsMonsters
+  ai_type: AnimalAI
+  pack_behavior: Herd
+  tameable: false
+  alert_range_m: 14.0
+stats:
+  health: 650
+  walk_speed: 2.2
+  run_speed: 6.5
+  size_class: Medium
+combat:
+  attacks: []
+  weaknesses:
+  - Fire
+  resistances: []
+spawning:
+  time_of_day: Always
+  max_spawned: 6
+  group_min: 1
+  group_max: 3
+  altitude_min_m: 1.0
+  altitude_max_m: 120.0
+drops:
+  trophy_prefab: TrophySteppeTarpan
+  items:
+  - prefab: AsksvinPelt
+    min: 1
+    max: 3
+    chance: 1.0
+  - prefab: AsksvinMeat
+    min: 1
+    max: 3
+    chance: 1.0

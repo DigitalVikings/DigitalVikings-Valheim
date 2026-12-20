@@ -1,0 +1,50 @@
+id: DV_ReefLeviathan
+name: Coral Sea-Dragon (Miniboss)
+biome: Coral Reef
+category: Creature
+in_game: false
+archived: false
+fantasy:
+  summary: colossal mythic coral-reef sea dragon serpent leviathan swimming horizontally
+    facing right with thick turquoise-and-obsidian armored scales encrusted with branching
+    crimson and violet coral antlers along its horned head and spine crest, glowing
+    golden eyes, fierce fanged jaws
+  ecology_role: Hostile creature of Coral Reef
+ai:
+  temperament: Hostile
+  faction: SeaMonsters
+  ai_type: MonsterAI
+  pack_behavior: Solitary
+  tameable: false
+  alert_range_m: 22.0
+stats:
+  health: 260
+  walk_speed: 2.2
+  run_speed: 5.2
+  size_class: Medium
+combat:
+  attacks:
+  - name: Primary Strike
+    damage_types:
+    - Slash
+    notes: Placeholder combat profile pending Phase 3 tuning.
+  weaknesses: []
+  resistances: []
+spawning:
+  time_of_day: Always
+  max_spawned: 4
+  group_min: 1
+  group_max: 3
+  altitude_min_m: -8.0
+  altitude_max_m: -0.5
+drops:
+  trophy_prefab: TrophyReefLeviathan
+  items:
+  - prefab: LoxPelt
+    min: 1
+    max: 2
+    chance: 0.8
+  - prefab: LoxMeat
+    min: 1
+    max: 2
+    chance: 1.0

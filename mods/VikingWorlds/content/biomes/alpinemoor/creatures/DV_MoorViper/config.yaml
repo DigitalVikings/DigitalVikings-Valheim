@@ -1,0 +1,49 @@
+id: DV_MoorViper
+name: Highland Bog Adder
+biome: Alpine Moor
+category: Creature
+in_game: false
+archived: false
+fantasy:
+  summary: thick northern highland moorland adder viper snake stretched horizontally
+    in slight S-curve with pale silver-heather scales marked by a bold jet-black dorsal
+    zigzag stripe, triangular viper head with bright copper-amber eyes
+  ecology_role: Hostile creature of Alpine Moor
+ai:
+  temperament: Hostile
+  faction: MountainMonsters
+  ai_type: MonsterAI
+  pack_behavior: Solitary
+  tameable: false
+  alert_range_m: 22.0
+stats:
+  health: 220
+  walk_speed: 2.2
+  run_speed: 5.2
+  size_class: Medium
+combat:
+  attacks:
+  - name: Primary Strike
+    damage_types:
+    - Slash
+    notes: Placeholder combat profile pending Phase 3 tuning.
+  weaknesses: []
+  resistances: []
+spawning:
+  time_of_day: Always
+  max_spawned: 4
+  group_min: 1
+  group_max: 3
+  altitude_min_m: 1.0
+  altitude_max_m: 120.0
+drops:
+  trophy_prefab: TrophyMoorViper
+  items:
+  - prefab: LeatherScraps
+    min: 2
+    max: 4
+    chance: 1.0
+  - prefab: RawMeat
+    min: 1
+    max: 2
+    chance: 1.0

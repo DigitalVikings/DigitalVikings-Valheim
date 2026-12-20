@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Boreal Peat Fen — VikingWorlds Wiki</title>
+<style>
+:root {
+  --bg: #0f1216;
+  --surface: #171b22;
+  --surface-2: #1f252f;
+  --border: #2c3442;
+  --text: #e6dfd1;
+  --muted: #9aa3b2;
+  --gold: #e0b354;
+  --live: #3fb950;
+  --staged: #58a6ff;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  background: var(--bg); color: var(--text); line-height: 1.55;
+}
+a { color: var(--gold); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.topbar {
+  background: #0b0d11; border-bottom: 1px solid var(--border);
+  padding: 14px 28px; display: flex; justify-content: space-between; align-items: center;
+  position: sticky; top: 0; z-index: 20;
+}
+.brand { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.04em; color: var(--gold); }
+.nav { display: flex; gap: 18px; font-size: 0.92rem; flex-wrap: wrap; }
+.container { max-width: 1320px; margin: 0 auto; padding: 28px 24px 64px; }
+.hero {
+  background: linear-gradient(135deg, #181d26 0%, #12161d 100%);
+  border: 1px solid var(--border); border-radius: 14px; padding: 24px 28px; margin-bottom: 24px;
+}
+.hero-split {
+  display: grid; grid-template-columns: minmax(260px, 400px) 1fr; gap: 24px; align-items: center;
+}
+.hero-art {
+  border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: #1c2026;
+}
+.hero-art img { width: 100%; display: block; object-fit: cover; aspect-ratio: 16 / 9; }
+.hero h1 { margin: 0 0 8px; font-size: 2rem; color: #f6efe0; }
+.hero p { margin: 0; color: var(--muted); max-width: 860px; }
+.readme-kv {
+  display: grid; grid-template-columns: 140px 1fr; gap: 6px 14px; margin-top: 12px; font-size: 0.9rem;
+}
+.readme-kv dt { color: var(--gold); font-weight: 600; }
+.readme-kv dd { margin: 0; color: var(--muted); }
+.timeline-wrap {
+  margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border);
+}
+.timeline-header {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 0.84rem; color: var(--muted); margin-bottom: 12px;
+}
+.timeline-track {
+  position: relative; height: 8px; background: var(--surface-2);
+  border-radius: 999px; border: 1px solid var(--border); margin: 18px 54px 40px;
+}
+.timeline-tick {
+  position: absolute; top: 50%; transform: translate(-50%, -50%);
+  width: 10px; height: 10px; border-radius: 50%; background: #465063; border: 2px solid #171b22;
+}
+.timeline-tick-label {
+  position: absolute; top: 15px; left: 50%; transform: translateX(-50%);
+  white-space: nowrap; font-size: 0.72rem; color: var(--muted); text-align: center;
+}
+.timeline-marker {
+  position: absolute; top: 50%; transform: translate(-50%, -50%);
+  width: 18px; height: 18px; border-radius: 50%; background: var(--gold);
+  border: 3px solid #12151a; box-shadow: 0 0 0 3px rgba(224,179,84,0.32); z-index: 2;
+}
+@media (max-width: 820px) {
+  .hero-split { grid-template-columns: 1fr; }
+  .readme-kv { grid-template-columns: 1fr; gap: 2px; }
+  .timeline-track { margin: 18px 16px 38px; }
+}
+.stat-pill {
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: 999px; padding: 5px 13px; font-size: 0.84rem; color: var(--text);
+}
+.badge {
+  display: inline-block; padding: 2px 9px; border-radius: 999px;
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+}
+.badge-boss { background: rgba(217,119,66,0.18); color: #f09760; border: 1px solid rgba(217,119,66,0.45); }
+.badge-hostile { background: rgba(229,83,75,0.16); color: #f47067; border: 1px solid rgba(229,83,75,0.42); }
+.badge-neutral { background: rgba(88,166,255,0.14); color: #79c0ff; border: 1px solid rgba(88,166,255,0.38); }
+.badge-shy { background: rgba(63,185,80,0.14); color: #56d364; border: 1px solid rgba(63,185,80,0.38); }
+.badge-archived { background: rgba(154,163,178,0.16); color: #b5bcc9; border: 1px solid rgba(154,163,178,0.4); }
+
+.tier-matrix { display: flex; flex-direction: column; gap: 20px; }
+.tier-row {
+  display: grid; grid-template-columns: 240px 1fr; gap: 18px; align-items: stretch;
+  padding-bottom: 20px; border-bottom: 1px solid rgba(44,52,66,0.55);
+}
+.tier-row:last-child { border-bottom: none; padding-bottom: 0; }
+.vanilla-card {
+  background: #12151b; border: 1px dashed #323b4a; border-radius: 12px;
+  padding: 16px 18px; display: flex; flex-direction: column; justify-content: center; gap: 6px;
+  pointer-events: none; user-select: none; opacity: 0.88;
+}
+.vanilla-card h2 { margin: 0; font-size: 1.15rem; color: #cfd6e3; }
+.vanilla-badge {
+  display: inline-block; width: fit-content; padding: 2px 9px; border-radius: 999px;
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  background: rgba(154,163,178,0.12); color: var(--muted); border: 1px solid rgba(154,163,178,0.3);
+}
+.tier-custom-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 18px; }
+.tier-empty {
+  display: flex; align-items: center; padding: 14px 18px; border-radius: 12px;
+  border: 1px dashed rgba(44,52,66,0.45); color: #566070; font-size: 0.88rem;
+}
+@media (max-width: 820px) { .tier-row { grid-template-columns: 1fr; } }
+
+.biome-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  overflow: hidden; display: flex; flex-direction: column; transition: transform .15s, border-color .15s;
+}
+.biome-card:hover { transform: translateY(-3px); border-color: var(--gold); text-decoration: none; }
+.biome-card img { width: 100%; height: 190px; object-fit: cover; background: #1e2126; display: block; }
+.biome-card-body { padding: 16px 18px; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.biome-card h2 { margin: 0; font-size: 1.18rem; color: #f6efe0; }
+.biome-meta { font-size: 0.84rem; color: var(--muted); }
+.concept-note { font-size: 0.82rem; color: var(--muted); }
+
+.section-title {
+  margin: 34px 0 14px; font-size: 1.4rem; color: #f4ebd8;
+  border-bottom: 1px solid var(--border); padding-bottom: 8px;
+  display: flex; justify-content: space-between; align-items: baseline;
+}
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+.faction-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+.item-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  overflow: hidden; display: flex; flex-direction: column; transition: transform .13s, border-color .13s;
+}
+.item-card:hover { transform: translateY(-2px); border-color: var(--gold); text-decoration: none; }
+.item-card img { width: 100%; height: 170px; object-fit: contain; background: #22252a; display: block; }
+.item-placeholder {
+  width: 100%; height: 170px; background: #1c2026; display: flex;
+  align-items: center; justify-content: center; color: #6e7785; font-size: 0.85rem;
+}
+.item-body { padding: 11px 13px; display: flex; flex-direction: column; gap: 5px; }
+.item-title { font-weight: 600; font-size: 0.94rem; color: #f0e8d6; }
+.item-drops { font-size: 0.8rem; color: var(--muted); }
+.item-drops code { background: var(--surface-2); padding: 1px 5px; border-radius: 4px; color: #dcd4c4; }
+
+.detail-layout {
+  display: grid; grid-template-columns: minmax(280px, 480px) 1fr; gap: 28px; align-items: start;
+}
+@media (max-width: 880px) { .detail-layout { grid-template-columns: 1fr; } }
+.detail-panel {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px 24px;
+}
+.detail-media {
+  background: #22252a; border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+}
+.detail-media img { width: 100%; display: block; object-fit: contain; max-height: 460px; }
+code { background: var(--surface-2); padding: 2px 6px; border-radius: 5px; font-size: 0.85em; }
+.model-grid { display: grid; grid-template-columns: repeat(2, minmax(220px, 1fr)); gap: 14px; margin-top: 18px; }
+@media (max-width: 680px) { .model-grid { grid-template-columns: 1fr; } }
+.model-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+.model-box h3 { margin: 0 0 8px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--gold); }
+.model-kv { display: grid; grid-template-columns: 110px 1fr; gap: 5px 10px; margin: 0; font-size: 0.85rem; }
+.model-kv dt { color: var(--muted); }
+.model-kv dd { margin: 0; color: #ece4d4; overflow-wrap: anywhere; }
+.chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.chip { background: rgba(255,255,255,0.06); border: 1px solid var(--border); border-radius: 6px; padding: 2px 8px; font-size: 0.78rem; color: #dcd4c4; }
+
+.archive-btn {
+  margin-top: 6px; width: fit-content; padding: 3px 9px; border-radius: 6px;
+  font-size: 0.74rem; font-weight: 600; cursor: pointer;
+  background: rgba(229,83,75,0.10); color: #e68a84; border: 1px solid rgba(229,83,75,0.32);
+  transition: background .12s, border-color .12s;
+}
+.archive-btn:hover { background: rgba(229,83,75,0.22); border-color: rgba(229,83,75,0.6); }
+.archive-btn.restore {
+  background: rgba(63,185,80,0.10); color: #7ee787; border: 1px solid rgba(63,185,80,0.32);
+}
+.archive-btn.restore:hover { background: rgba(63,185,80,0.22); border-color: rgba(63,185,80,0.6); }
+.archive-details { margin-top: 38px; border: 1px dashed var(--border); border-radius: 10px; padding: 14px 18px; background: #14171c; }
+.archive-details summary { cursor: pointer; color: var(--muted); font-weight: 600; font-size: 1rem; }
+.archive-details[open] summary { margin-bottom: 16px; color: #dcd4c4; }
+.tool-btn {
+  padding: 5px 11px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+  background: var(--surface-2); color: #dcd4c4; border: 1px solid var(--border);
+}
+.tool-btn:hover { border-color: var(--gold); color: #f6efe0; }
+.tool-btn.active { background: rgba(217,119,66,0.2); border-color: #f09760; color: #f6efe0; }
+.tool-btn.primary { background: rgba(63,185,80,0.16); border-color: rgba(63,185,80,0.48); color: #7ee787; }
+.tool-btn.primary:hover { background: rgba(63,185,80,0.28); }
+.edit-form { display: none; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
+.edit-form.open { display: block; }
+.edit-grid { display: grid; grid-template-columns: repeat(2, minmax(180px, 1fr)); gap: 10px 14px; }
+@media (max-width: 680px) { .edit-grid { grid-template-columns: 1fr; } }
+.edit-field { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; color: var(--muted); }
+.edit-field.full { grid-column: 1 / -1; }
+.edit-field input, .edit-field select, .edit-field textarea {
+  background: #14171c; color: #f0e8d6; border: 1px solid var(--border); border-radius: 6px;
+  padding: 6px 8px; font-family: inherit; font-size: 0.84rem;
+}
+.edit-field textarea { min-height: 62px; resize: vertical; }
+.inpaint-panel { display: none; margin-top: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+.inpaint-panel.open { display: block; }
+.inpaint-stage { position: relative; display: inline-block; width: 100%; }
+.inpaint-stage img { width: 100%; display: block; user-select: none; }
+#inpaint-canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
+.inpaint-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
+.inpaint-status { margin-top: 8px; font-size: 0.8rem; color: var(--muted); white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../index.html">⚔ VikingWorlds — Biome Atlas</a>
+  <nav class="nav"><a href="../index.html">Atlas</a><a href="../biomes/badlands.html">Badlands</a><a href="../biomes/borealfen.html">Boreal Peat Fen</a><a href="../biomes/alpinemoor.html">Alpine Moor</a><a href="../biomes/emeraldjungle.html">Emerald Jungle</a><a href="../biomes/coralreef.html">Coral Reef</a><a href="../biomes/permafrosttundra.html">Permafrost Tundra</a><a href="../biomes/primevalwilds.html">Primeval Wilds</a><a href="../biomes/savannah.html">Savannah</a></nav>
+</header>
+<main class="container">
+  <section class="hero" style="border-left: 5px solid #7da36b;">
+    <div class="hero-split">
+      <div class="hero-art"><a href="../../../content/biomes/borealfen/banner.png?v=1795362734" target="_blank"><img src="../../../content/biomes/borealfen/banner.png?v=1795362734" alt="Boreal Peat Fen"></a></div>
+      <div>
+        <h1>Boreal Peat Fen</h1>
+        <p>Mirror-still glacial kettle lakes, autumn dwarf-birch islands, and spongy copper-brown peat fens.</p>
+        <dl class="readme-kv">
+          <dt>Core Fantasy</dt><dd>An open, brightly lit northern wetland foil to gloomy Swamp while keeping Crypt Iron strictly SwampKey-gated.</dd>
+          <dt>Terrain</dt><dd>Rusty autumn-sedge golds, dark wet peat soil, pale silver dwarf-birch bark, and reflective slate-blue lakes.</dd>
+          <dt>Atmosphere</dt><dd>Crisp pale northern sunlight, drifting morning lake fog, rustling reeds, and ambient waterbirds.</dd>
+          <dt>Progression</dt><dd>Bronze gear entering; Sunken Bog Barrows require SwampKey for Iron.</dd>
+        </dl>
+      </div>
+    </div>
+    <div class="timeline-wrap">
+      <div class="timeline-header">
+        <strong>Difficulty Timeline</strong>
+        <span>3.0 / 8.0 — Swamp Alternative</span>
+      </div>
+      <div class="timeline-track">
+        <div class="timeline-tick" style="left:0.00%;"><div class="timeline-tick-label">1 · Meadows</div></div><div class="timeline-tick" style="left:14.29%;"><div class="timeline-tick-label">2 · Black Forest</div></div><div class="timeline-tick" style="left:28.57%;"><div class="timeline-tick-label">3 · Swamp</div></div><div class="timeline-tick" style="left:42.86%;"><div class="timeline-tick-label">4 · Mountain</div></div><div class="timeline-tick" style="left:57.14%;"><div class="timeline-tick-label">5 · Plains</div></div><div class="timeline-tick" style="left:71.43%;"><div class="timeline-tick-label">6 · Mistlands</div></div><div class="timeline-tick" style="left:85.71%;"><div class="timeline-tick-label">7 · Ashlands</div></div><div class="timeline-tick" style="left:100.00%;"><div class="timeline-tick-label">8 · Deep North</div></div>
+        <div class="timeline-marker" style="left:28.57%;" title="Boreal Peat Fen (3.0/8.0)"></div>
+      </div>
+    </div>
+  </section>
+
+  <h2 class="section-title"><span>Creatures (21)</span></h2>
+  <div class="card-grid"><a class="item-card" href="../items/borealfen_DV_Boss_PeatHulk.html"><img loading="lazy" src="../../../content/biomes/borealfen/creatures/DV_Boss_PeatHulk/concept/concept.png?v=1795070796" alt="The Sunken Root-Mother"><div class="item-body"><div class="item-title">The Sunken Root-Mother</div><div><span class="badge badge-boss">Forsaken Boss</span> <span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('borealfen','creatures','DV_Boss_PeatHulk',true);">Archive</button></div></a><a class="item-card" href="../items/borealfen_DV_BogStalker.html"><img loading="lazy" src="../../../content/biomes/borealfen/creatures/DV_BogStalker/concept/concept.png?v=1795067414" alt="Antlered Bog Leshen (Miniboss)"><div class="item-body"><div class="item-title">Antlered Bog Leshen (Miniboss)</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('borealfen','creatures','DV_BogStalker',true);">Archive</button></div></a><a class="item-card" href="../items/borealfen_DV_FenLynx.html"><img loading="lazy" src="../../../content/biomes/borealfen/creatures/DV_FenLynx/concept/concept.png?v=1795090120" alt="Autumn Fen Lynx"><div class="item-body"><div class="item-title">Autumn Fen Lynx</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('borealfen','creatures','DV_FenLynx',true);">Archive</button></div></a><a class="item-card" href="../items/borealfen_DV_MireToad.html"><img loading="lazy" src="../../../content/biomes/borealfen/creatures/DV_MireToad/concept/concept.png?v=1795090115" alt="Bloated Mire Toad"><div class="item-body"><div class="item-title">Bloated Mire Toad</div><div><span class="badge badge-neutral">Neutral</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('borealfen','creatures','DV_MireToad',true);">Archive</button></div></a><a class="item-card" href="../items/borealfen_DV_FenCapercaillie.html"><img loading="lazy" src="../../../content/biomes/borealfen/creatures/DV_FenCapercaillie/concept/concept.png?v=1795090139" alt="Boreal Capercaillie"><div class="item-body"><div class="item-title">Boreal Capercaillie</div><div><span class="badge badge-shy">Shy</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('borealfen','creatures','DV_FenCapercaillie',true);">Archive</button></div></a><a class="item-card" href="../items/borealfen_DV_BogNewt.html"><img loading="lazy" src="../../../content/biomes/borealfen/creatures/DV_BogNewt/concept/concept.png?v=1795090144" alt="Crested Peat Newt"><div class="item-body"><div class="item-title">Crested Peat Newt</div><div><span class="badge badge-neutral">Neutral</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('borealfen','creatures','DV_BogNewt',true);">Archive</button></div></a><a class="item-card" href="../items/borealfen_DV_PeatCrane.html"><img loading="lazy" src="../../../content/biomes/borealfen/creatures/DV_PeatCrane/concept/concept.png?v=1795090148" alt="Crowned Moor Crane"><div class="item-body"><div class="item-title">Crowned Moor Crane</div><div><span class="badge badge-shy">Shy</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('borealfen','creatures','DV_PeatCrane',true);">Archive</button></div></a><a class="item-card" href="../items/borealfen_DV_FenKelpie.html"><img loading="lazy" src="../../../content/biomes/borealfen/creatures/DV_FenKelpie/concept/concept.png?v=1795070800" alt="Drowned Peat-Kelpie"><div class="item-body"><div class="item-title">Drowned Peat-Kelpie</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('borealfen','creatures','DV_FenKelpie',true);">Archive</button></div></a><a class="item-card" href="../items/borealfen_DV_MireWeaver.html"><img loading="lazy" src="../../../content/biomes/borealfen/creatures/DV_MireWeaver/concept/concept.png?v=1795090134" alt="Fen Raft-Spider"><div class="item-body"><div class="item-title">Fen Raft-Spider</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('borealfen','creatures','DV_MireWeaver',true);">Archive</button></div></a><a class="item-card" href="../items/borealfen_DV_FenDarter.html"><img loading="lazy" src="../../../content/biomes/borealfen/creatures/DV_FenDarter/concept/concept.png?v=1795070259" alt="Giant Bog Dragonfly"><div class="item-body"><div class="item-title">Giant Bog Dragonfly</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('borealfen','creatures','DV_FenDarter',true);">Archive</button></div></a><a class="item-card" href="../items/borealfen_DV_MireHorror.html"><img loading="lazy" src="../../../content/biomes/borealfen/creatures/DV_MireHorror/concept/concept.png?v=1795090154" alt="Giant Bog-Leech Abomination"><div class="item-body"><div class="item-title">Giant Bog-Leech Abomination</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('borealfen','creatures','DV_MireHorror',true);">Archive</button></div></a><a class="item-card" href="../items/borealfen_DV_FenBeaver.html"><img loading="lazy" src="../../../content/biomes/borealfen/creatures/DV_FenBeaver/concept/concept.png?v=1795090129" alt="Giant Fen Beaver"><div class="item-body"><div class="item-title">Giant Fen Beaver</div><div><span class="badge badge-shy">Shy</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('borealfen','creatures','DV_FenBeaver',true);">Archive</button></div></a><a class="item-card" href="../items/borealfen_DV_FenMuskrat.html"><img loading="lazy" src="../../../content/biomes/borealfen/creatures/DV_FenMuskrat/concept/concept.png?v=1795070279" alt="Giant Mire Muskrat"><div class="item-body"><div class="item-title">Giant Mire Muskrat</div><div><span class="badge badge-shy">Shy</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('borealfen','creatures','DV_FenMuskrat',true);">Archive</button></div></a><a class="item-card" href="../items/borealfen_DV_PeatOtter.html"><img loading="lazy" src="../../../content/biomes/borealfen/creatures/DV_PeatOtter/concept/concept.png?v=1795090124" alt="Giant Peat Otter"><div class="item-body"><div class="item-title">Giant Peat Otter</div><div><span class="badge badge-shy">Shy</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('borealfen','creatures','DV_PeatOtter',true);">Archive</button></div></a><a class="item-card" href="../items/borealfen_DV_PeatBoar.html"><img loading="lazy" src="../../../content/biomes/borealfen/creatures/DV_PeatBoar/concept/concept.png?v=1795065507" alt="Giant Peat Razorback"><div class="item-body"><div class="item-title">Giant Peat Razorback</div><div><span class="badge badge-neutral">Neutral</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('borealfen','creatures','DV_PeatBoar',true);">Archive</button></div></a><a class="item-card" href="../items/borealfen_DV_BogHeron.html"><img loading="lazy" src="../../../content/biomes/borealfen/creatures/DV_BogHeron/concept/concept.png?v=1795090110" alt="Great Bog Heron"><div class="item-body"><div class="item-title">Great Bog Heron</div><div><span class="badge badge-shy">Shy</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('borealfen','creatures','DV_BogHeron',true);">Archive</button></div></a><a class="item-card" href="../items/borealfen_DV_WispWeaver.html"><img loading="lazy" src="../../../content/biomes/borealfen/creatures/DV_WispWeaver/concept/concept.png?v=1795070815" alt="Lantern Bog-Crawler"><div class="item-body"><div class="item-title">Lantern Bog-Crawler</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('borealfen','creatures','DV_WispWeaver',true);">Archive</button></div></a><a class="item-card" href="../items/borealfen_DV_FenElk.html"><img loading="lazy" src="../../../content/biomes/borealfen/creatures/DV_FenElk/concept/concept.png?v=1795065502" alt="Moss-Antlered Fen Elk"><div class="item-body"><div class="item-title">Moss-Antlered Fen Elk</div><div><span class="badge badge-shy">Shy</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('borealfen','creatures','DV_FenElk',true);">Archive</button></div></a><a class="item-card" href="../items/borealfen_DV_MireMoth.html"><img loading="lazy" src="../../../content/biomes/borealfen/creatures/DV_MireMoth/concept/concept.png?v=1795067428" alt="Pale Death-Moth"><div class="item-body"><div class="item-title">Pale Death-Moth</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('borealfen','creatures','DV_MireMoth',true);">Archive</button></div></a><a class="item-card" href="../items/borealfen_DV_MossBanshee.html"><img loading="lazy" src="../../../content/biomes/borealfen/creatures/DV_MossBanshee/concept/concept.png?v=1795070805" alt="Sedge-Mist Hulder"><div class="item-body"><div class="item-title">Sedge-Mist Hulder</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('borealfen','creatures','DV_MossBanshee',true);">Archive</button></div></a><a class="item-card" href="../items/borealfen_DV_BogTurtle.html"><img loading="lazy" src="../../../content/biomes/borealfen/creatures/DV_BogTurtle/concept/concept.png?v=1795067433" alt="Spiked Snapping Turtle"><div class="item-body"><div class="item-title">Spiked Snapping Turtle</div><div><span class="badge badge-neutral">Neutral</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('borealfen','creatures','DV_BogTurtle',true);">Archive</button></div></a></div>
+
+  <h2 class="section-title"><span>Humanoids — Root-Woven Peat-Wights (5)</span></h2>
+  <div class="faction-grid"><a class="item-card" href="../items/borealfen_DV_BogLanternShade.html"><img loading="lazy" src="../../../content/biomes/borealfen/humanoids/DV_BogLanternShade/concept/concept.png?v=1795089877" alt="Peat-Wight Lantern-Warden"><div class="item-body"><div class="item-title">Peat-Wight Lantern-Warden</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('borealfen','humanoids','DV_BogLanternShade',true);">Archive</button></div></a><a class="item-card" href="../items/borealfen_DV_FenKingWight.html"><img loading="lazy" src="../../../content/biomes/borealfen/humanoids/DV_FenKingWight/concept/concept.png?v=1795089882" alt="Peat-Wight Bog-King"><div class="item-body"><div class="item-title">Peat-Wight Bog-King</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('borealfen','humanoids','DV_FenKingWight',true);">Archive</button></div></a><a class="item-card" href="../items/borealfen_DV_FenStalker.html"><img loading="lazy" src="../../../content/biomes/borealfen/humanoids/DV_FenStalker/concept/concept.png?v=1795089862" alt="Peat-Wight Sickle-Stalker"><div class="item-body"><div class="item-title">Peat-Wight Sickle-Stalker</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('borealfen','humanoids','DV_FenStalker',true);">Archive</button></div></a><a class="item-card" href="../items/borealfen_DV_FenWitch.html"><img loading="lazy" src="../../../content/biomes/borealfen/humanoids/DV_FenWitch/concept/concept.png?v=1795089867" alt="Peat-Wight Root-Crone"><div class="item-body"><div class="item-title">Peat-Wight Root-Crone</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('borealfen','humanoids','DV_FenWitch',true);">Archive</button></div></a><a class="item-card" href="../items/borealfen_DV_WillowHusk.html"><img loading="lazy" src="../../../content/biomes/borealfen/humanoids/DV_WillowHusk/concept/concept.png?v=1795089872" alt="Peat-Wight Timber-Hulk"><div class="item-body"><div class="item-title">Peat-Wight Timber-Hulk</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('borealfen','humanoids','DV_WillowHusk',true);">Archive</button></div></a></div>
+
+  <h2 class="section-title"><span>Points of Interest (10)</span></h2>
+  <div class="card-grid"><a class="item-card" href="../items/borealfen_POI_BorealFen_AntlerTotem.html"><img loading="lazy" src="../../../content/biomes/borealfen/pois/POI_BorealFen_AntlerTotem/concept/concept.png?v=1795071461" alt="Bog-Spirit Totem Shrine"><div class="item-body"><div class="item-title">Bog-Spirit Totem Shrine</div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('borealfen','pois','POI_BorealFen_AntlerTotem',true);">Archive</button></div></a><a class="item-card" href="../items/borealfen_POI_BorealFen_Boardwalk.html"><img loading="lazy" src="../../../content/biomes/borealfen/pois/POI_BorealFen_Boardwalk/concept/concept.png?v=1795071451" alt="Sunken Peat Causeway"><div class="item-body"><div class="item-title">Sunken Peat Causeway</div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('borealfen','pois','POI_BorealFen_Boardwalk',true);">Archive</button></div></a><a class="item-card" href="../items/borealfen_POI_BorealFen_BogIronPit.html"><img loading="lazy" src="../../../content/biomes/borealfen/pois/POI_BorealFen_BogIronPit/concept/concept.png?v=1795071060" alt="Bog-Iron Extraction Mound"><div class="item-body"><div class="item-title">Bog-Iron Extraction Mound</div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('borealfen','pois','POI_BorealFen_BogIronPit',true);">Archive</button></div></a><a class="item-card" href="../items/borealfen_POI_BorealFen_GlowMushrooms.html"><img loading="lazy" src="../../../content/biomes/borealfen/pois/POI_BorealFen_GlowMushrooms/concept/concept.png?v=1795071069" alt="Giant Bog-Cap Cluster"><div class="item-body"><div class="item-title">Giant Bog-Cap Cluster</div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('borealfen','pois','POI_BorealFen_GlowMushrooms',true);">Archive</button></div></a><a class="item-card" href="../items/borealfen_POI_BorealFen_HunterCamp.html"><img loading="lazy" src="../../../content/biomes/borealfen/pois/POI_BorealFen_HunterCamp/concept/concept.png?v=1795071466" alt="Abandoned Trapper Lean-To"><div class="item-body"><div class="item-title">Abandoned Trapper Lean-To</div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('borealfen','pois','POI_BorealFen_HunterCamp',true);">Archive</button></div></a><a class="item-card" href="../items/borealfen_POI_BorealFen_KettlePier.html"><img loading="lazy" src="../../../content/biomes/borealfen/pois/POI_BorealFen_KettlePier/concept/concept.png?v=1795071456" alt="Kettle-Pond Fishing Pier"><div class="item-body"><div class="item-title">Kettle-Pond Fishing Pier</div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('borealfen','pois','POI_BorealFen_KettlePier',true);">Archive</button></div></a><a class="item-card" href="../items/borealfen_POI_BorealFen_LongboatWreck.html"><img loading="lazy" src="../../../content/biomes/borealfen/pois/POI_BorealFen_LongboatWreck/concept/concept.png?v=1795071065" alt="Sunken Fen Longship"><div class="item-body"><div class="item-title">Sunken Fen Longship</div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('borealfen','pois','POI_BorealFen_LongboatWreck',true);">Archive</button></div></a><a class="item-card" href="../items/borealfen_POI_BorealFen_PeatBarrow.html"><img loading="lazy" src="../../../content/biomes/borealfen/pois/POI_BorealFen_PeatBarrow/concept/concept.png?v=1795071049" alt="Sunken Bog Barrow"><div class="item-body"><div class="item-title">Sunken Bog Barrow</div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('borealfen','pois','POI_BorealFen_PeatBarrow',true);">Archive</button></div></a><a class="item-card" href="../items/borealfen_POI_BorealFen_RootAltar.html"><img loading="lazy" src="../../../content/biomes/borealfen/pois/POI_BorealFen_RootAltar/concept/concept.png?v=1795071044" alt="Sunken Root-Mother Altar"><div class="item-body"><div class="item-title">Sunken Root-Mother Altar</div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('borealfen','pois','POI_BorealFen_RootAltar',true);">Archive</button></div></a><a class="item-card" href="../items/borealfen_POI_BorealFen_StiltHut.html"><img loading="lazy" src="../../../content/biomes/borealfen/pois/POI_BorealFen_StiltHut/concept/concept.png?v=1795071054" alt="Fen-Witch Stilt Cabin"><div class="item-body"><div class="item-title">Fen-Witch Stilt Cabin</div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('borealfen','pois','POI_BorealFen_StiltHut',true);">Archive</button></div></a></div>
+
+  <h2 class="section-title"><span>Flora &amp; Minerals (5)</span></h2>
+  <div class="card-grid"><a class="item-card" href="../items/borealfen_DV_BogReeds.html"><img loading="lazy" src="../../../content/biomes/borealfen/flora/DV_BogReeds/concept/concept.png?v=1794952409" alt="Fen Sedge &amp; Cranberry"><div class="item-body"><div class="item-title">Fen Sedge &amp; Cranberry</div><div class="item-drops"><code>Blueberry x2–3</code></div></div></a><a class="item-card" href="../items/borealfen_DV_BogWillow.html"><img loading="lazy" src="../../../content/biomes/borealfen/flora/DV_BogWillow/concept/concept.png?v=1794952407" alt="Kneeling Bog Willow"><div class="item-body"><div class="item-title">Kneeling Bog Willow</div><div class="item-drops"><code>Wood x7–10</code>, <code>ElderBark x2–3</code></div></div></a><a class="item-card" href="../items/borealfen_DV_DwarfBirch.html"><div class="item-placeholder">3D Asset</div><div class="item-body"><div class="item-title">Northern Bog Birch</div><div class="item-drops"><code>Wood x5–8</code>, <code>FineWood x3–4</code>, <code>ElderBark x1–2</code> (<code>50%</code>)</div></div></a><a class="item-card" href="../items/borealfen_DV_KettleRock.html"><img loading="lazy" src="../../../content/biomes/borealfen/flora/DV_KettleRock/concept/concept.png?v=1794952410" alt="Mossy Fen Boulder"><div class="item-body"><div class="item-title">Mossy Fen Boulder</div><div class="item-drops"><code>Stone x6–9</code>, <code>Flint x1–2</code> (<code>35%</code>)</div></div></a><a class="item-card" href="../items/borealfen_DV_PeatHummock.html"><img loading="lazy" src="../../../content/biomes/borealfen/flora/DV_PeatHummock/concept/concept.png?v=1794952408" alt="Dried Peat Mound"><div class="item-body"><div class="item-title">Dried Peat Mound</div><div class="item-drops"><code>Coal x3–6</code>, <code>Wood x1–2</code></div></div></a></div>
+
+  <h2 class="section-title"><span>Props (4)</span></h2>
+  <div class="card-grid"><a class="item-card" href="../items/borealfen_DV_BogWillow_Log.html"><div class="item-placeholder">3D Asset</div><div class="item-body"><div class="item-title">DV_BogWillow_Log</div></div></a><a class="item-card" href="../items/borealfen_DV_BogWillow_Stub.html"><div class="item-placeholder">3D Asset</div><div class="item-body"><div class="item-title">DV_BogWillow_Stub</div></div></a><a class="item-card" href="../items/borealfen_TrophyFenGreydwarf.html"><img loading="lazy" src="../../../content/biomes/borealfen/props/TrophyFenGreydwarf/concept/concept.png?v=1794952417" alt="TrophyFenGreydwarf"><div class="item-body"><div class="item-title">TrophyFenGreydwarf</div></div></a><a class="item-card" href="../items/borealfen_TrophyMireHound.html"><img loading="lazy" src="../../../content/biomes/borealfen/props/TrophyMireHound/concept/concept.png?v=1794952414" alt="TrophyMireHound"><div class="item-body"><div class="item-title">TrophyMireHound</div></div></a></div>
+  <details class="archive-details"><summary>Archived Concepts (1)</summary><div class="card-grid"><a class="item-card" href="../items/borealfen_DV_MireHound.html"><div class="item-placeholder">3D Asset</div><div class="item-body"><div class="item-title">DV_MireHound</div><div><span class="badge badge-archived">Archived</span></div></div></a></div></details>
+</main>
+<script>
+async function toggleArchive(biomeSlug, bucket, itemId, archiveState) {
+  try {
+    const res = await fetch('/api/archive', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ biome: biomeSlug, bucket, id: itemId, archived: archiveState })
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    location.reload();
+  } catch (err) {
+    console.error('Archival update failed:', err);
+  }
+}
+</script>
+</body>
+</html>

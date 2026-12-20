@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Badlands (Red Canyon) — VikingWorlds Wiki</title>
+<style>
+:root {
+  --bg: #0f1216;
+  --surface: #171b22;
+  --surface-2: #1f252f;
+  --border: #2c3442;
+  --text: #e6dfd1;
+  --muted: #9aa3b2;
+  --gold: #e0b354;
+  --live: #3fb950;
+  --staged: #58a6ff;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  background: var(--bg); color: var(--text); line-height: 1.55;
+}
+a { color: var(--gold); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.topbar {
+  background: #0b0d11; border-bottom: 1px solid var(--border);
+  padding: 14px 28px; display: flex; justify-content: space-between; align-items: center;
+  position: sticky; top: 0; z-index: 20;
+}
+.brand { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.04em; color: var(--gold); }
+.nav { display: flex; gap: 18px; font-size: 0.92rem; flex-wrap: wrap; }
+.container { max-width: 1320px; margin: 0 auto; padding: 28px 24px 64px; }
+.hero {
+  background: linear-gradient(135deg, #181d26 0%, #12161d 100%);
+  border: 1px solid var(--border); border-radius: 14px; padding: 24px 28px; margin-bottom: 24px;
+}
+.hero-split {
+  display: grid; grid-template-columns: minmax(260px, 400px) 1fr; gap: 24px; align-items: center;
+}
+.hero-art {
+  border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: #1c2026;
+}
+.hero-art img { width: 100%; display: block; object-fit: cover; aspect-ratio: 16 / 9; }
+.hero h1 { margin: 0 0 8px; font-size: 2rem; color: #f6efe0; }
+.hero p { margin: 0; color: var(--muted); max-width: 860px; }
+.readme-kv {
+  display: grid; grid-template-columns: 140px 1fr; gap: 6px 14px; margin-top: 12px; font-size: 0.9rem;
+}
+.readme-kv dt { color: var(--gold); font-weight: 600; }
+.readme-kv dd { margin: 0; color: var(--muted); }
+.timeline-wrap {
+  margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border);
+}
+.timeline-header {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 0.84rem; color: var(--muted); margin-bottom: 12px;
+}
+.timeline-track {
+  position: relative; height: 8px; background: var(--surface-2);
+  border-radius: 999px; border: 1px solid var(--border); margin: 18px 54px 40px;
+}
+.timeline-tick {
+  position: absolute; top: 50%; transform: translate(-50%, -50%);
+  width: 10px; height: 10px; border-radius: 50%; background: #465063; border: 2px solid #171b22;
+}
+.timeline-tick-label {
+  position: absolute; top: 15px; left: 50%; transform: translateX(-50%);
+  white-space: nowrap; font-size: 0.72rem; color: var(--muted); text-align: center;
+}
+.timeline-marker {
+  position: absolute; top: 50%; transform: translate(-50%, -50%);
+  width: 18px; height: 18px; border-radius: 50%; background: var(--gold);
+  border: 3px solid #12151a; box-shadow: 0 0 0 3px rgba(224,179,84,0.32); z-index: 2;
+}
+@media (max-width: 820px) {
+  .hero-split { grid-template-columns: 1fr; }
+  .readme-kv { grid-template-columns: 1fr; gap: 2px; }
+  .timeline-track { margin: 18px 16px 38px; }
+}
+.stat-pill {
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: 999px; padding: 5px 13px; font-size: 0.84rem; color: var(--text);
+}
+.badge {
+  display: inline-block; padding: 2px 9px; border-radius: 999px;
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+}
+.badge-boss { background: rgba(217,119,66,0.18); color: #f09760; border: 1px solid rgba(217,119,66,0.45); }
+.badge-hostile { background: rgba(229,83,75,0.16); color: #f47067; border: 1px solid rgba(229,83,75,0.42); }
+.badge-neutral { background: rgba(88,166,255,0.14); color: #79c0ff; border: 1px solid rgba(88,166,255,0.38); }
+.badge-shy { background: rgba(63,185,80,0.14); color: #56d364; border: 1px solid rgba(63,185,80,0.38); }
+.badge-archived { background: rgba(154,163,178,0.16); color: #b5bcc9; border: 1px solid rgba(154,163,178,0.4); }
+
+.tier-matrix { display: flex; flex-direction: column; gap: 20px; }
+.tier-row {
+  display: grid; grid-template-columns: 240px 1fr; gap: 18px; align-items: stretch;
+  padding-bottom: 20px; border-bottom: 1px solid rgba(44,52,66,0.55);
+}
+.tier-row:last-child { border-bottom: none; padding-bottom: 0; }
+.vanilla-card {
+  background: #12151b; border: 1px dashed #323b4a; border-radius: 12px;
+  padding: 16px 18px; display: flex; flex-direction: column; justify-content: center; gap: 6px;
+  pointer-events: none; user-select: none; opacity: 0.88;
+}
+.vanilla-card h2 { margin: 0; font-size: 1.15rem; color: #cfd6e3; }
+.vanilla-badge {
+  display: inline-block; width: fit-content; padding: 2px 9px; border-radius: 999px;
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  background: rgba(154,163,178,0.12); color: var(--muted); border: 1px solid rgba(154,163,178,0.3);
+}
+.tier-custom-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 18px; }
+.tier-empty {
+  display: flex; align-items: center; padding: 14px 18px; border-radius: 12px;
+  border: 1px dashed rgba(44,52,66,0.45); color: #566070; font-size: 0.88rem;
+}
+@media (max-width: 820px) { .tier-row { grid-template-columns: 1fr; } }
+
+.biome-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  overflow: hidden; display: flex; flex-direction: column; transition: transform .15s, border-color .15s;
+}
+.biome-card:hover { transform: translateY(-3px); border-color: var(--gold); text-decoration: none; }
+.biome-card img { width: 100%; height: 190px; object-fit: cover; background: #1e2126; display: block; }
+.biome-card-body { padding: 16px 18px; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.biome-card h2 { margin: 0; font-size: 1.18rem; color: #f6efe0; }
+.biome-meta { font-size: 0.84rem; color: var(--muted); }
+.concept-note { font-size: 0.82rem; color: var(--muted); }
+
+.section-title {
+  margin: 34px 0 14px; font-size: 1.4rem; color: #f4ebd8;
+  border-bottom: 1px solid var(--border); padding-bottom: 8px;
+  display: flex; justify-content: space-between; align-items: baseline;
+}
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+.faction-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+.item-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  overflow: hidden; display: flex; flex-direction: column; transition: transform .13s, border-color .13s;
+}
+.item-card:hover { transform: translateY(-2px); border-color: var(--gold); text-decoration: none; }
+.item-card img { width: 100%; height: 170px; object-fit: contain; background: #22252a; display: block; }
+.item-placeholder {
+  width: 100%; height: 170px; background: #1c2026; display: flex;
+  align-items: center; justify-content: center; color: #6e7785; font-size: 0.85rem;
+}
+.item-body { padding: 11px 13px; display: flex; flex-direction: column; gap: 5px; }
+.item-title { font-weight: 600; font-size: 0.94rem; color: #f0e8d6; }
+.item-drops { font-size: 0.8rem; color: var(--muted); }
+.item-drops code { background: var(--surface-2); padding: 1px 5px; border-radius: 4px; color: #dcd4c4; }
+
+.detail-layout {
+  display: grid; grid-template-columns: minmax(280px, 480px) 1fr; gap: 28px; align-items: start;
+}
+@media (max-width: 880px) { .detail-layout { grid-template-columns: 1fr; } }
+.detail-panel {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px 24px;
+}
+.detail-media {
+  background: #22252a; border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+}
+.detail-media img { width: 100%; display: block; object-fit: contain; max-height: 460px; }
+code { background: var(--surface-2); padding: 2px 6px; border-radius: 5px; font-size: 0.85em; }
+.model-grid { display: grid; grid-template-columns: repeat(2, minmax(220px, 1fr)); gap: 14px; margin-top: 18px; }
+@media (max-width: 680px) { .model-grid { grid-template-columns: 1fr; } }
+.model-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+.model-box h3 { margin: 0 0 8px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--gold); }
+.model-kv { display: grid; grid-template-columns: 110px 1fr; gap: 5px 10px; margin: 0; font-size: 0.85rem; }
+.model-kv dt { color: var(--muted); }
+.model-kv dd { margin: 0; color: #ece4d4; overflow-wrap: anywhere; }
+.chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.chip { background: rgba(255,255,255,0.06); border: 1px solid var(--border); border-radius: 6px; padding: 2px 8px; font-size: 0.78rem; color: #dcd4c4; }
+
+.archive-btn {
+  margin-top: 6px; width: fit-content; padding: 3px 9px; border-radius: 6px;
+  font-size: 0.74rem; font-weight: 600; cursor: pointer;
+  background: rgba(229,83,75,0.10); color: #e68a84; border: 1px solid rgba(229,83,75,0.32);
+  transition: background .12s, border-color .12s;
+}
+.archive-btn:hover { background: rgba(229,83,75,0.22); border-color: rgba(229,83,75,0.6); }
+.archive-btn.restore {
+  background: rgba(63,185,80,0.10); color: #7ee787; border: 1px solid rgba(63,185,80,0.32);
+}
+.archive-btn.restore:hover { background: rgba(63,185,80,0.22); border-color: rgba(63,185,80,0.6); }
+.archive-details { margin-top: 38px; border: 1px dashed var(--border); border-radius: 10px; padding: 14px 18px; background: #14171c; }
+.archive-details summary { cursor: pointer; color: var(--muted); font-weight: 600; font-size: 1rem; }
+.archive-details[open] summary { margin-bottom: 16px; color: #dcd4c4; }
+.tool-btn {
+  padding: 5px 11px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+  background: var(--surface-2); color: #dcd4c4; border: 1px solid var(--border);
+}
+.tool-btn:hover { border-color: var(--gold); color: #f6efe0; }
+.tool-btn.active { background: rgba(217,119,66,0.2); border-color: #f09760; color: #f6efe0; }
+.tool-btn.primary { background: rgba(63,185,80,0.16); border-color: rgba(63,185,80,0.48); color: #7ee787; }
+.tool-btn.primary:hover { background: rgba(63,185,80,0.28); }
+.edit-form { display: none; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
+.edit-form.open { display: block; }
+.edit-grid { display: grid; grid-template-columns: repeat(2, minmax(180px, 1fr)); gap: 10px 14px; }
+@media (max-width: 680px) { .edit-grid { grid-template-columns: 1fr; } }
+.edit-field { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; color: var(--muted); }
+.edit-field.full { grid-column: 1 / -1; }
+.edit-field input, .edit-field select, .edit-field textarea {
+  background: #14171c; color: #f0e8d6; border: 1px solid var(--border); border-radius: 6px;
+  padding: 6px 8px; font-family: inherit; font-size: 0.84rem;
+}
+.edit-field textarea { min-height: 62px; resize: vertical; }
+.inpaint-panel { display: none; margin-top: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+.inpaint-panel.open { display: block; }
+.inpaint-stage { position: relative; display: inline-block; width: 100%; }
+.inpaint-stage img { width: 100%; display: block; user-select: none; }
+#inpaint-canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
+.inpaint-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
+.inpaint-status { margin-top: 8px; font-size: 0.8rem; color: var(--muted); white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../index.html">⚔ VikingWorlds — Biome Atlas</a>
+  <nav class="nav"><a href="../index.html">Atlas</a><a href="../biomes/badlands.html">Badlands</a><a href="../biomes/borealfen.html">Boreal Peat Fen</a><a href="../biomes/alpinemoor.html">Alpine Moor</a><a href="../biomes/emeraldjungle.html">Emerald Jungle</a><a href="../biomes/coralreef.html">Coral Reef</a><a href="../biomes/permafrosttundra.html">Permafrost Tundra</a><a href="../biomes/primevalwilds.html">Primeval Wilds</a><a href="../biomes/savannah.html">Savannah</a></nav>
+</header>
+<main class="container">
+  <section class="hero" style="border-left: 5px solid #d97742;">
+    <div class="hero-split">
+      <div class="hero-art"><a href="../../../content/biomes/badlands/banner.png?v=1795363543" target="_blank"><img src="../../../content/biomes/badlands/banner.png?v=1795363543" alt="Badlands (Red Canyon)"></a></div>
+      <div>
+        <h1>Badlands (Red Canyon)</h1>
+        <p>Towering stratified terracotta mesas, blinding white salt flats, and dry canyon gauntlets.</p>
+        <dl class="readme-kv">
+          <dt>Core Fantasy</dt><dd>Cliff-choked desert canyons and alkaline oasis basins bridging Plains/Black Metal gear toward Mistlands.</dd>
+          <dt>Terrain</dt><dd>Burnt terracotta rock striations, dusty rust-orange gravel, gnarled canyon junipers, and pale salt-crust pans.</dd>
+          <dt>Atmosphere</dt><dd>Harsh amber sunlight casting sharp canyon shadows, clear dry air, and brisk canyon crosswinds.</dd>
+          <dt>Progression</dt><dd>Plains / Black Metal gear entering; supplies BlackMarble, Tar, and BlackMetalScrap.</dd>
+        </dl>
+      </div>
+    </div>
+    <div class="timeline-wrap">
+      <div class="timeline-header">
+        <strong>Difficulty Timeline</strong>
+        <span>5.5 / 8.0 — Plains → Mistlands Bridge</span>
+      </div>
+      <div class="timeline-track">
+        <div class="timeline-tick" style="left:0.00%;"><div class="timeline-tick-label">1 · Meadows</div></div><div class="timeline-tick" style="left:14.29%;"><div class="timeline-tick-label">2 · Black Forest</div></div><div class="timeline-tick" style="left:28.57%;"><div class="timeline-tick-label">3 · Swamp</div></div><div class="timeline-tick" style="left:42.86%;"><div class="timeline-tick-label">4 · Mountain</div></div><div class="timeline-tick" style="left:57.14%;"><div class="timeline-tick-label">5 · Plains</div></div><div class="timeline-tick" style="left:71.43%;"><div class="timeline-tick-label">6 · Mistlands</div></div><div class="timeline-tick" style="left:85.71%;"><div class="timeline-tick-label">7 · Ashlands</div></div><div class="timeline-tick" style="left:100.00%;"><div class="timeline-tick-label">8 · Deep North</div></div>
+        <div class="timeline-marker" style="left:64.29%;" title="Badlands (Red Canyon) (5.5/8.0)"></div>
+      </div>
+    </div>
+  </section>
+
+  <h2 class="section-title"><span>Creatures (9)</span></h2>
+  <div class="card-grid"><a class="item-card" href="../items/badlands_DV_Boss_SunColossus.html"><img loading="lazy" src="../../../content/biomes/badlands/creatures/DV_Boss_SunColossus/concept/concept.png?v=1795070764" alt="Sol-Jotun Mesa Titan"><div class="item-body"><div class="item-title">Sol-Jotun Mesa Titan</div><div><span class="badge badge-boss">Forsaken Boss</span> <span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('badlands','creatures','DV_Boss_SunColossus',true);">Archive</button></div></a><a class="item-card" href="../items/badlands_DV_RockArmadillo.html"><img loading="lazy" src="../../../content/biomes/badlands/creatures/DV_RockArmadillo/concept/concept.png?v=1795409978" alt="Armored Canyon Lizard"><div class="item-body"><div class="item-title">Armored Canyon Lizard</div><div><span class="badge badge-neutral">Neutral</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('badlands','creatures','DV_RockArmadillo',true);">Archive</button></div></a><a class="item-card" href="../items/badlands_DV_SandGila.html"><img loading="lazy" src="../../../content/biomes/badlands/creatures/DV_SandGila/concept/concept.png?v=1795065498" alt="Beaded Sand Gila"><div class="item-body"><div class="item-title">Beaded Sand Gila</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('badlands','creatures','DV_SandGila',true);">Archive</button></div></a><a class="item-card" href="../items/badlands_DV_CanyonBighorn.html"><img loading="lazy" src="../../../content/biomes/badlands/creatures/DV_CanyonBighorn/concept/concept.png?v=1795065471" alt="Canyon Bighorn Ram"><div class="item-body"><div class="item-title">Canyon Bighorn Ram</div><div><span class="badge badge-neutral">Neutral</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('badlands','creatures','DV_CanyonBighorn',true);">Archive</button></div></a><a class="item-card" href="../items/badlands_DV_MesaChimera.html"><img loading="lazy" src="../../../content/biomes/badlands/creatures/DV_MesaChimera/concept/concept.png?v=1795090105" alt="Canyon Horned Chimera"><div class="item-body"><div class="item-title">Canyon Horned Chimera</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('badlands','creatures','DV_MesaChimera',true);">Archive</button></div></a><a class="item-card" href="../items/badlands_DV_SunVulture.html"><img loading="lazy" src="../../../content/biomes/badlands/creatures/DV_SunVulture/concept/concept.png?v=1795090071" alt="Canyon Sun-Vulture"><div class="item-body"><div class="item-title">Canyon Sun-Vulture</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('badlands','creatures','DV_SunVulture',true);">Archive</button></div></a><a class="item-card" href="../items/badlands_DV_SaltWraith.html"><img loading="lazy" src="../../../content/biomes/badlands/creatures/DV_SaltWraith/concept/concept.png?v=1795070773" alt="Crystalline Salt-Wraith"><div class="item-body"><div class="item-title">Crystalline Salt-Wraith</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('badlands','creatures','DV_SaltWraith',true);">Archive</button></div></a><a class="item-card" href="../items/badlands_DV_SandGolem.html"><img loading="lazy" src="../../../content/biomes/badlands/creatures/DV_SandGolem/concept/concept.png?v=1795090081" alt="Rune Sandstone Sentinel (Miniboss)"><div class="item-body"><div class="item-title">Rune Sandstone Sentinel (Miniboss)</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('badlands','creatures','DV_SandGolem',true);">Archive</button></div></a><a class="item-card" href="../items/badlands_DV_AmberScarabTitan.html"><img loading="lazy" src="../../../content/biomes/badlands/creatures/DV_AmberScarabTitan/concept/concept.png?v=1795070791" alt="Sun-Core Scarab"><div class="item-body"><div class="item-title">Sun-Core Scarab</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('badlands','creatures','DV_AmberScarabTitan',true);">Archive</button></div></a></div>
+
+  <h2 class="section-title"><span>Humanoids — Anubian Jackal-Kin (3)</span></h2>
+  <div class="faction-grid"><a class="item-card" href="../items/badlands_DV_CanyonBrute.html"><img loading="lazy" src="../../../content/biomes/badlands/humanoids/DV_CanyonBrute/concept/concept.png?v=1795089852" alt="Jackal-Kin Sandstone Mauler"><div class="item-body"><div class="item-title">Jackal-Kin Sandstone Mauler</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('badlands','humanoids','DV_CanyonBrute',true);">Archive</button></div></a><a class="item-card" href="../items/badlands_DV_CanyonRaider.html"><img loading="lazy" src="../../../content/biomes/badlands/humanoids/DV_CanyonRaider/concept/concept.png?v=1795089838" alt="Jackal-Kin Spear-Stalker"><div class="item-body"><div class="item-title">Jackal-Kin Spear-Stalker</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('badlands','humanoids','DV_CanyonRaider',true);">Archive</button></div></a><a class="item-card" href="../items/badlands_DV_CanyonShaman.html"><img loading="lazy" src="../../../content/biomes/badlands/humanoids/DV_CanyonShaman/concept/concept.png?v=1795089846" alt="Jackal-Kin Sun-Oracle"><div class="item-body"><div class="item-title">Jackal-Kin Sun-Oracle</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('badlands','humanoids','DV_CanyonShaman',true);">Archive</button></div></a></div>
+
+  <h2 class="section-title"><span>Points of Interest (10)</span></h2>
+  <div class="card-grid"><a class="item-card" href="../items/badlands_POI_Badlands_CanyonBridge.html"><img loading="lazy" src="../../../content/biomes/badlands/pois/POI_Badlands_CanyonBridge/concept/concept.png?v=1795071430" alt="Ruined Rope Canyon Bridge"><div class="item-body"><div class="item-title">Ruined Rope Canyon Bridge</div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('badlands','pois','POI_Badlands_CanyonBridge',true);">Archive</button></div></a><a class="item-card" href="../items/badlands_POI_Badlands_CliffCrypt.html"><img loading="lazy" src="../../../content/biomes/badlands/pois/POI_Badlands_CliffCrypt/concept/concept.png?v=1795071016" alt="Sandstone Canyon Tomb"><div class="item-body"><div class="item-title">Sandstone Canyon Tomb</div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('badlands','pois','POI_Badlands_CliffCrypt',true);">Archive</button></div></a><a class="item-card" href="../items/badlands_POI_Badlands_CopperSeam.html"><img loading="lazy" src="../../../content/biomes/badlands/pois/POI_Badlands_CopperSeam/concept/concept.png?v=1795071034" alt="Canyon Copper Spire"><div class="item-body"><div class="item-title">Canyon Copper Spire</div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('badlands','pois','POI_Badlands_CopperSeam',true);">Archive</button></div></a><a class="item-card" href="../items/badlands_POI_Badlands_DesertSpring.html"><img loading="lazy" src="../../../content/biomes/badlands/pois/POI_Badlands_DesertSpring/concept/concept.png?v=1795071435" alt="Red-Rock Canyon Oasis"><div class="item-body"><div class="item-title">Red-Rock Canyon Oasis</div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('badlands','pois','POI_Badlands_DesertSpring',true);">Archive</button></div></a><a class="item-card" href="../items/badlands_POI_Badlands_GiantCactus.html"><img loading="lazy" src="../../../content/biomes/badlands/pois/POI_Badlands_GiantCactus/concept/concept.png?v=1795071039" alt="Sun-Bloom Saguaro Grove"><div class="item-body"><div class="item-title">Sun-Bloom Saguaro Grove</div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('badlands','pois','POI_Badlands_GiantCactus',true);">Archive</button></div></a><a class="item-card" href="../items/badlands_POI_Badlands_NomadCamp.html"><img loading="lazy" src="../../../content/biomes/badlands/pois/POI_Badlands_NomadCamp/concept/concept.png?v=1795071024" alt="Bone-Tent Nomad Outpost"><div class="item-body"><div class="item-title">Bone-Tent Nomad Outpost</div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('badlands','pois','POI_Badlands_NomadCamp',true);">Archive</button></div></a><a class="item-card" href="../items/badlands_POI_Badlands_RunePillar.html"><img loading="lazy" src="../../../content/biomes/badlands/pois/POI_Badlands_RunePillar/concept/concept.png?v=1795071445" alt="Sun-Carved Waystone"><div class="item-body"><div class="item-title">Sun-Carved Waystone</div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('badlands','pois','POI_Badlands_RunePillar',true);">Archive</button></div></a><a class="item-card" href="../items/badlands_POI_Badlands_SaltArch.html"><img loading="lazy" src="../../../content/biomes/badlands/pois/POI_Badlands_SaltArch/concept/concept.png?v=1795071029" alt="Eroded Red-Rock Arch"><div class="item-body"><div class="item-title">Eroded Red-Rock Arch</div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('badlands','pois','POI_Badlands_SaltArch',true);">Archive</button></div></a><a class="item-card" href="../items/badlands_POI_Badlands_SunAltar.html"><img loading="lazy" src="../../../content/biomes/badlands/pois/POI_Badlands_SunAltar/concept/concept.png?v=1795071007" alt="Sol-Jotun Boss Altar"><div class="item-body"><div class="item-title">Sol-Jotun Boss Altar</div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('badlands','pois','POI_Badlands_SunAltar',true);">Archive</button></div></a><a class="item-card" href="../items/badlands_POI_Badlands_WagonWreck.html"><img loading="lazy" src="../../../content/biomes/badlands/pois/POI_Badlands_WagonWreck/concept/concept.png?v=1795071440" alt="Shattered Salt-Caravan"><div class="item-body"><div class="item-title">Shattered Salt-Caravan</div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('badlands','pois','POI_Badlands_WagonWreck',true);">Archive</button></div></a></div>
+
+  <h2 class="section-title"><span>Flora &amp; Minerals (4)</span></h2>
+  <div class="card-grid"><a class="item-card" href="../items/badlands_DV_BadlandsTarPool.html"><div class="item-placeholder">3D Asset</div><div class="item-body"><div class="item-title">Canyon Tar Seep</div><div class="item-drops">Vanilla <code>Tar</code> + <code>BoneFragments</code></div></div></a><a class="item-card" href="../items/badlands_DV_CanyonAgave.html"><img loading="lazy" src="../../../content/biomes/badlands/flora/DV_CanyonAgave/concept/concept.png?v=1794945953" alt="Canyon Agave / Prickly Pear"><div class="item-body"><div class="item-title">Canyon Agave / Prickly Pear</div><div class="item-drops"><code>Wood x1–2</code>, <code>Resin x1</code> (<code>40%</code>), <code>Cloudberry x1–2</code> (<code>35%</code>)</div></div></a><a class="item-card" href="../items/badlands_DV_CanyonJuniper.html"><img loading="lazy" src="../../../content/biomes/badlands/flora/DV_CanyonJuniper/concept/concept.png?v=1794945953" alt="Gnarled Canyon Juniper"><div class="item-body"><div class="item-title">Gnarled Canyon Juniper</div><div class="item-drops"><code>Wood x5–8</code>, <code>FineWood x2–3</code></div></div></a><a class="item-card" href="../items/badlands_DV_RedMesaPillar.html"><img loading="lazy" src="../../../content/biomes/badlands/flora/DV_RedMesaPillar/concept/concept.png?v=1794945954" alt="Stratified Sandstone Crag"><div class="item-body"><div class="item-title">Stratified Sandstone Crag</div><div class="item-drops"><code>Stone x8–14</code>, <strong><code>BlackMarble x2–4</code></strong></div></div></a></div>
+
+  <h2 class="section-title"><span>Props (2)</span></h2>
+  <div class="card-grid"><a class="item-card" href="../items/badlands_DV_CanyonJuniper_Log.html"><div class="item-placeholder">3D Asset</div><div class="item-body"><div class="item-title">DV_CanyonJuniper_Log</div></div></a><a class="item-card" href="../items/badlands_DV_CanyonJuniper_Stub.html"><div class="item-placeholder">3D Asset</div><div class="item-body"><div class="item-title">DV_CanyonJuniper_Stub</div></div></a></div>
+  <details class="archive-details"><summary>Archived Concepts (15)</summary><div class="card-grid"><a class="item-card" href="../items/badlands_DV_BadlandsCoyote.html"><img loading="lazy" src="../../../content/biomes/badlands/creatures/DV_BadlandsCoyote/concept/concept.png?v=1795090064" alt="Badlands Jackal"><div class="item-body"><div class="item-title">Badlands Jackal</div><div><span class="badge badge-hostile">Hostile</span> <span class="badge badge-archived">Archived</span></div><button type="button" class="archive-btn restore" onclick="event.preventDefault();event.stopPropagation();toggleArchive('badlands','creatures','DV_BadlandsCoyote',false);">Restore</button></div></a><a class="item-card" href="../items/badlands_DV_Roadrunner.html"><img loading="lazy" src="../../../content/biomes/badlands/creatures/DV_Roadrunner/concept/concept.png?v=1795090086" alt="Canyon Roadrunner"><div class="item-body"><div class="item-title">Canyon Roadrunner</div><div><span class="badge badge-shy">Shy</span> <span class="badge badge-archived">Archived</span></div><button type="button" class="archive-btn restore" onclick="event.preventDefault();event.stopPropagation();toggleArchive('badlands','creatures','DV_Roadrunner',false);">Restore</button></div></a><a class="item-card" href="../items/badlands_DV_FennecFox.html"><img loading="lazy" src="../../../content/biomes/badlands/creatures/DV_FennecFox/concept/concept.png?v=1795090100" alt="Dune Fennec Fox"><div class="item-body"><div class="item-title">Dune Fennec Fox</div><div><span class="badge badge-shy">Shy</span> <span class="badge badge-archived">Archived</span></div><button type="button" class="archive-btn restore" onclick="event.preventDefault();event.stopPropagation();toggleArchive('badlands','creatures','DV_FennecFox',false);">Restore</button></div></a><a class="item-card" href="../items/badlands_DV_SaltBasilisk.html"><img loading="lazy" src="../../../content/biomes/badlands/creatures/DV_SaltBasilisk/concept/concept.png?v=1795067398" alt="Frilled Salt Basilisk"><div class="item-body"><div class="item-title">Frilled Salt Basilisk</div><div><span class="badge badge-hostile">Hostile</span> <span class="badge badge-archived">Archived</span></div><button type="button" class="archive-btn restore" onclick="event.preventDefault();event.stopPropagation();toggleArchive('badlands','creatures','DV_SaltBasilisk',false);">Restore</button></div></a><a class="item-card" href="../items/badlands_DV_SunSpider.html"><img loading="lazy" src="../../../content/biomes/badlands/creatures/DV_SunSpider/concept/concept.png?v=1795070245" alt="Giant Desert Solifuge"><div class="item-body"><div class="item-title">Giant Desert Solifuge</div><div><span class="badge badge-hostile">Hostile</span> <span class="badge badge-archived">Archived</span></div><button type="button" class="archive-btn restore" onclick="event.preventDefault();event.stopPropagation();toggleArchive('badlands','creatures','DV_SunSpider',false);">Restore</button></div></a><a class="item-card" href="../items/badlands_DV_MesaRattler.html"><img loading="lazy" src="../../../content/biomes/badlands/creatures/DV_MesaRattler/concept/concept.png?v=1795090055" alt="Giant Mesa Rattler"><div class="item-body"><div class="item-title">Giant Mesa Rattler</div><div><span class="badge badge-hostile">Hostile</span> <span class="badge badge-archived">Archived</span></div><button type="button" class="archive-btn restore" onclick="event.preventDefault();event.stopPropagation();toggleArchive('badlands','creatures','DV_MesaRattler',false);">Restore</button></div></a><a class="item-card" href="../items/badlands_DV_MesaTarantula.html"><img loading="lazy" src="../../../content/biomes/badlands/creatures/DV_MesaTarantula/concept/concept.png?v=1795067394" alt="Giant Mesa Tarantula"><div class="item-body"><div class="item-title">Giant Mesa Tarantula</div><div><span class="badge badge-hostile">Hostile</span> <span class="badge badge-archived">Archived</span></div><button type="button" class="archive-btn restore" onclick="event.preventDefault();event.stopPropagation();toggleArchive('badlands','creatures','DV_MesaTarantula',false);">Restore</button></div></a><a class="item-card" href="../items/badlands_DV_HornedToad.html"><img loading="lazy" src="../../../content/biomes/badlands/creatures/DV_HornedToad/concept/concept.png?v=1795070240" alt="Giant Spiny Horned Lizard"><div class="item-body"><div class="item-title">Giant Spiny Horned Lizard</div><div><span class="badge badge-neutral">Neutral</span> <span class="badge badge-archived">Archived</span></div><button type="button" class="archive-btn restore" onclick="event.preventDefault();event.stopPropagation();toggleArchive('badlands','creatures','DV_HornedToad',false);">Restore</button></div></a><a class="item-card" href="../items/badlands_DV_MirageDjinn.html"><img loading="lazy" src="../../../content/biomes/badlands/creatures/DV_MirageDjinn/concept/concept.png?v=1795070780" alt="Heat-Mirage Elemental"><div class="item-body"><div class="item-title">Heat-Mirage Elemental</div><div><span class="badge badge-hostile">Hostile</span> <span class="badge badge-archived">Archived</span></div><button type="button" class="archive-btn restore" onclick="event.preventDefault();event.stopPropagation();toggleArchive('badlands','creatures','DV_MirageDjinn',false);">Restore</button></div></a><a class="item-card" href="../items/badlands_DV_CanyonOwl.html"><img loading="lazy" src="../../../content/biomes/badlands/creatures/DV_CanyonOwl/concept/concept.png?v=1795090095" alt="Mesa Burrowing Owl"><div class="item-body"><div class="item-title">Mesa Burrowing Owl</div><div><span class="badge badge-shy">Shy</span> <span class="badge badge-archived">Archived</span></div><button type="button" class="archive-btn restore" onclick="event.preventDefault();event.stopPropagation();toggleArchive('badlands','creatures','DV_CanyonOwl',false);">Restore</button></div></a><a class="item-card" href="../items/badlands_DV_DesertTortoise.html"><img loading="lazy" src="../../../content/biomes/badlands/creatures/DV_DesertTortoise/concept/concept.png?v=1795070235" alt="Mesa Giant Tortoise"><div class="item-body"><div class="item-title">Mesa Giant Tortoise</div><div><span class="badge badge-neutral">Neutral</span> <span class="badge badge-archived">Archived</span></div><button type="button" class="archive-btn restore" onclick="event.preventDefault();event.stopPropagation();toggleArchive('badlands','creatures','DV_DesertTortoise',false);">Restore</button></div></a><a class="item-card" href="../items/badlands_DV_Pronghorn.html"><img loading="lazy" src="../../../content/biomes/badlands/creatures/DV_Pronghorn/concept/concept.png?v=1795090091" alt="Red-Rock Pronghorn"><div class="item-body"><div class="item-title">Red-Rock Pronghorn</div><div><span class="badge badge-shy">Shy</span> <span class="badge badge-archived">Archived</span></div><button type="button" class="archive-btn restore" onclick="event.preventDefault();event.stopPropagation();toggleArchive('badlands','creatures','DV_Pronghorn',false);">Restore</button></div></a><a class="item-card" href="../items/badlands_DV_CanyonPuma.html"><img loading="lazy" src="../../../content/biomes/badlands/creatures/DV_CanyonPuma/concept/concept.png?v=1795090076" alt="Sandstone Cougar"><div class="item-body"><div class="item-title">Sandstone Cougar</div><div><span class="badge badge-hostile">Hostile</span> <span class="badge badge-archived">Archived</span></div><button type="button" class="archive-btn restore" onclick="event.preventDefault();event.stopPropagation();toggleArchive('badlands','creatures','DV_CanyonPuma',false);">Restore</button></div></a><a class="item-card" href="../items/badlands_DV_CanyonScout.html"><img loading="lazy" src="../../../content/biomes/badlands/humanoids/DV_CanyonScout/concept/concept.png?v=1795089830" alt="Jackal-Kin Dune Archer"><div class="item-body"><div class="item-title">Jackal-Kin Dune Archer</div><div><span class="badge badge-hostile">Hostile</span> <span class="badge badge-archived">Archived</span></div><button type="button" class="archive-btn restore" onclick="event.preventDefault();event.stopPropagation();toggleArchive('badlands','humanoids','DV_CanyonScout',false);">Restore</button></div></a><a class="item-card" href="../items/badlands_DV_CanyonWarlord.html"><img loading="lazy" src="../../../content/biomes/badlands/humanoids/DV_CanyonWarlord/concept/concept.png?v=1795089857" alt="Jackal-Kin Mesa Warlord"><div class="item-body"><div class="item-title">Jackal-Kin Mesa Warlord</div><div><span class="badge badge-hostile">Hostile</span> <span class="badge badge-archived">Archived</span></div><button type="button" class="archive-btn restore" onclick="event.preventDefault();event.stopPropagation();toggleArchive('badlands','humanoids','DV_CanyonWarlord',false);">Restore</button></div></a></div></details>
+</main>
+<script>
+async function toggleArchive(biomeSlug, bucket, itemId, archiveState) {
+  try {
+    const res = await fetch('/api/archive', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ biome: biomeSlug, bucket, id: itemId, archived: archiveState })
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    location.reload();
+  } catch (err) {
+    console.error('Archival update failed:', err);
+  }
+}
+</script>
+</body>
+</html>

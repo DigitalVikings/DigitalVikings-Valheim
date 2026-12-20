@@ -1,0 +1,11 @@
+{
+    "name":  "RestedRites",
+    "version_number":  "0.4.1",
+    "website_url":  "https://github.com/DigitalVikings/DigitalVikings-Valheim/tree/main/mods/RestedRites",
+    "description":  "Channel the spirits of fallen beasts through your hearth. Attune mounted trophies on item stands to gain Comfort-scaled rites and thematic set synergies while Rested.",
+    "dependencies":  [
+                         "denikson-BepInExPack_Valheim-5.4.2202",
+                         "ValheimModding-Jotunn-2.20.1",
+                         "DigitalVikings-VikingLib-0.5.0"
+                     ]
+}

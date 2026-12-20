@@ -1,0 +1,46 @@
+id: DV_EmeraldToucan
+name: Giant Jungle Hornbill
+biome: Emerald Jungle
+category: Creature
+in_game: false
+archived: false
+fantasy:
+  summary: vibrant giant tropical jungle toucan hornbill bird in side profile with
+    glossy deep emerald and obsidian feathers, bright golden throat, oversized curved
+    orange-and-amber crested toucan beak, two gripping bird legs clearly separated
+  ecology_role: Shy creature of Emerald Jungle
+ai:
+  temperament: Shy
+  faction: Undead
+  ai_type: AnimalAI
+  pack_behavior: Herd
+  tameable: false
+  alert_range_m: 14.0
+stats:
+  health: 150
+  walk_speed: 2.2
+  run_speed: 6.5
+  size_class: Medium
+combat:
+  attacks: []
+  weaknesses: []
+  resistances:
+  - Poison
+spawning:
+  time_of_day: Always
+  max_spawned: 6
+  group_min: 1
+  group_max: 3
+  altitude_min_m: 1.0
+  altitude_max_m: 120.0
+drops:
+  trophy_prefab: TrophyEmeraldToucan
+  items:
+  - prefab: LeatherScraps
+    min: 2
+    max: 4
+    chance: 1.0
+  - prefab: RawMeat
+    min: 1
+    max: 2
+    chance: 1.0

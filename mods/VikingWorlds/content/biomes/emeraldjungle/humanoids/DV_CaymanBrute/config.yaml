@@ -1,0 +1,54 @@
+id: DV_CaymanBrute
+name: Saurian Temple Brute
+biome: Emerald Jungle
+category: Humanoid
+in_game: false
+archived: false
+fantasy:
+  summary: hulking heavy-armored elder Emerald Jungle jade-scale saurian lizardfolk
+    brute with a broad thick-jawed reptilian lizard head, heavy bony brow ridges and
+    spiny dark-emerald head crest, slit amber reptile eyes, strictly NOT a human face,
+    massively muscular mossy dark-emerald ridged scaled torso, thick armored lizard
+    tail, heavy clawed digitigrade feet, wearing weathered carved temple-stone and
+    tarnished gold bracers, gripping a colossal carved jade-and-slate war hammer
+  ecology_role: Hostile humanoid of Emerald Jungle
+ai:
+  temperament: Hostile
+  faction: Undead
+  ai_type: MonsterAI
+  pack_behavior: Pack
+  tameable: false
+  alert_range_m: 22.0
+stats:
+  health: 225
+  walk_speed: 2.2
+  run_speed: 5.2
+  size_class: Medium
+combat:
+  attacks:
+  - name: Primary Strike
+    damage_types:
+    - Slash
+    notes: Placeholder combat profile pending Phase 3 tuning.
+  weaknesses: []
+  resistances:
+  - Poison
+spawning:
+  time_of_day: POI
+  max_spawned: 4
+  group_min: 2
+  group_max: 4
+  altitude_min_m: 1.0
+  altitude_max_m: 120.0
+drops:
+  trophy_prefab: null
+  items:
+  - prefab: Coins
+    min: 4
+    max: 10
+    chance: 0.6
+  - prefab: IronScrap
+    min: 1
+    max: 2
+    chance: 0.35
+loadouts: []

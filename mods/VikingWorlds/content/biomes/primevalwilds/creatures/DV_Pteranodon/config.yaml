@@ -1,0 +1,50 @@
+id: DV_Pteranodon
+name: Crested Pteranodon
+biome: Primeval Wilds
+category: Creature
+in_game: false
+archived: false
+fantasy:
+  summary: prehistoric crested Pteranodon pterosaur gliding in clear three-quarter
+    overhead-side view with wide ribbed leathery amber-and-olive bat-like wings fully
+    outstretched, long sweeping rust-red head crest, long sharp toothless ochre beak,
+    tucked clawed feet
+  ecology_role: Hostile creature of Primeval Wilds
+ai:
+  temperament: Hostile
+  faction: AshlandsMonsters
+  ai_type: MonsterAI
+  pack_behavior: Solitary
+  tameable: false
+  alert_range_m: 22.0
+stats:
+  health: 900
+  walk_speed: 2.2
+  run_speed: 5.2
+  size_class: Medium
+combat:
+  attacks:
+  - name: Primary Strike
+    damage_types:
+    - Slash
+    notes: Placeholder combat profile pending Phase 3 tuning.
+  weaknesses: []
+  resistances: []
+spawning:
+  time_of_day: Always
+  max_spawned: 4
+  group_min: 1
+  group_max: 3
+  altitude_min_m: 1.0
+  altitude_max_m: 120.0
+drops:
+  trophy_prefab: TrophyPteranodon
+  items:
+  - prefab: AsksvinPelt
+    min: 1
+    max: 3
+    chance: 1.0
+  - prefab: AsksvinMeat
+    min: 1
+    max: 3
+    chance: 1.0

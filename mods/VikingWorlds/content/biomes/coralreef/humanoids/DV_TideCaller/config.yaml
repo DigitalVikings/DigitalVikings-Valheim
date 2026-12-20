@@ -1,0 +1,53 @@
+id: DV_TideCaller
+name: Gill-Kin Tide-Shaman
+biome: Coral Reef
+category: Humanoid
+in_game: false
+archived: false
+fantasy:
+  summary: gaunt eerie amphibious Coral Reef abyssal gill-kin aquatic mystic with
+    wet slate-teal and deep-indigo scaled skin, sleek predatory non-human fish-man
+    head with glowing bioluminescent cyan eyes, tall translucent spiny finned head
+    crest and flared gill slits along neck, strictly NOT a human face, webbed clawed
+    hands and webbed feet, draped in wet dark kelp strands and bleached coral-bone
+    necklace, wielding a gnarled bone-and-sea-glass trident staff glowing faint cyan
+  ecology_role: Hostile humanoid of Coral Reef
+ai:
+  temperament: Hostile
+  faction: SeaMonsters
+  ai_type: MonsterAI
+  pack_behavior: Pack
+  tameable: false
+  alert_range_m: 22.0
+stats:
+  health: 260
+  walk_speed: 2.2
+  run_speed: 5.2
+  size_class: Medium
+combat:
+  attacks:
+  - name: Primary Strike
+    damage_types:
+    - Slash
+    notes: Placeholder combat profile pending Phase 3 tuning.
+  weaknesses: []
+  resistances: []
+spawning:
+  time_of_day: POI
+  max_spawned: 4
+  group_min: 2
+  group_max: 4
+  altitude_min_m: -8.0
+  altitude_max_m: -0.5
+drops:
+  trophy_prefab: null
+  items:
+  - prefab: Coins
+    min: 8
+    max: 16
+    chance: 0.8
+  - prefab: BlackMetalScrap
+    min: 1
+    max: 2
+    chance: 1.0
+loadouts: []

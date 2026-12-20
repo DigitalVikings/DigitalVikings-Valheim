@@ -1,0 +1,10 @@
+id: DV_BarnacleCluster
+name: Clam & Barnacle Outcrop
+biome: Coral Reef
+category: Flora
+kind: Rock / Pickable
+in_game: false
+archived: false
+description: Rock / Pickable — Vanilla Variant (barnacle cluster on low-tide ledges)
+drops_html: <code>Flint x2–3</code>, <code>Stone x4–6</code>, <code>FishRaw x1</code>
+  (<code>30%</code>)

@@ -1,0 +1,54 @@
+id: DV_JungleShaman
+name: Saurian Venom-Priest
+biome: Emerald Jungle
+category: Humanoid
+in_game: false
+archived: false
+fantasy:
+  summary: ornate elder Emerald Jungle jade-scale saurian lizardfolk shaman priest
+    with a weathered reptilian lizard head and narrow snout, glowing emerald-gold
+    slit reptile eyes, bony dorsal head crest adorned with weathered macaw feathers
+    and carved jade beads, strictly NOT a human face, mottled mossy-emerald scaled
+    lean body, long lizard tail, clawed digitigrade feet, tattered jungle-linen vestments,
+    holding a carved serpent-wood staff topped with a glowing green venom crystal
+  ecology_role: Hostile humanoid of Emerald Jungle
+ai:
+  temperament: Hostile
+  faction: Undead
+  ai_type: MonsterAI
+  pack_behavior: Pack
+  tameable: false
+  alert_range_m: 22.0
+stats:
+  health: 150
+  walk_speed: 2.2
+  run_speed: 5.2
+  size_class: Medium
+combat:
+  attacks:
+  - name: Primary Strike
+    damage_types:
+    - Slash
+    notes: Placeholder combat profile pending Phase 3 tuning.
+  weaknesses: []
+  resistances:
+  - Poison
+spawning:
+  time_of_day: POI
+  max_spawned: 4
+  group_min: 2
+  group_max: 4
+  altitude_min_m: 1.0
+  altitude_max_m: 120.0
+drops:
+  trophy_prefab: null
+  items:
+  - prefab: Coins
+    min: 4
+    max: 10
+    chance: 0.6
+  - prefab: IronScrap
+    min: 1
+    max: 2
+    chance: 0.35
+loadouts: []

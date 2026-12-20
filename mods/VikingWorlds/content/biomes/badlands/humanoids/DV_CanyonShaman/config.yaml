@@ -1,0 +1,54 @@
+id: DV_CanyonShaman
+name: Jackal-Kin Sun-Oracle
+biome: Badlands (Red Canyon)
+category: Humanoid
+in_game: false
+archived: false
+fantasy:
+  summary: gaunt mystical Anubian desert jackal-kin beastfolk shaman with a dusty
+    ochre-furred desert jackal head, tall pointed ears pierced with bronze rings,
+    narrow dark canine snout, glowing golden-amber eyes, NOT a human face, lean furred
+    arms, tufted tail, digitigrade canine legs, draped in ragged ochre desert robes
+    adorned with sun-bleached desert bones and vulture feathers, holding a charred
+    sun-staff topped with a glowing amber sandstone crystal
+  ecology_role: Hostile humanoid of Badlands (Red Canyon)
+ai:
+  temperament: Hostile
+  faction: PlainsMonsters
+  ai_type: MonsterAI
+  pack_behavior: Pack
+  tameable: false
+  alert_range_m: 22.0
+stats:
+  health: 420
+  walk_speed: 2.2
+  run_speed: 5.2
+  size_class: Medium
+combat:
+  attacks:
+  - name: Primary Strike
+    damage_types:
+    - Slash
+    notes: Placeholder combat profile pending Phase 3 tuning.
+  weaknesses:
+  - Frost
+  resistances: []
+spawning:
+  time_of_day: POI
+  max_spawned: 4
+  group_min: 2
+  group_max: 4
+  altitude_min_m: 1.0
+  altitude_max_m: 120.0
+drops:
+  trophy_prefab: null
+  items:
+  - prefab: Coins
+    min: 8
+    max: 16
+    chance: 0.8
+  - prefab: BlackMetalScrap
+    min: 1
+    max: 2
+    chance: 1.0
+loadouts: []

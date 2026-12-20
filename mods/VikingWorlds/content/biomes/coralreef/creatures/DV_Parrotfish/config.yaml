@@ -1,0 +1,45 @@
+id: DV_Parrotfish
+name: Emerald Reef Parrotfish
+biome: Coral Reef
+category: Creature
+in_game: false
+archived: false
+fantasy:
+  summary: large vivid tropical bumphead coral parrotfish swimming horizontally facing
+    right with bright turquoise-emerald armored scales edged in rose-coral pink and
+    gold, fused ivory coral-crunching parrot beak, broad sweeping tail fin
+  ecology_role: Shy creature of Coral Reef
+ai:
+  temperament: Shy
+  faction: SeaMonsters
+  ai_type: AnimalAI
+  pack_behavior: Herd
+  tameable: false
+  alert_range_m: 14.0
+stats:
+  health: 260
+  walk_speed: 2.2
+  run_speed: 6.5
+  size_class: Medium
+combat:
+  attacks: []
+  weaknesses: []
+  resistances: []
+spawning:
+  time_of_day: Always
+  max_spawned: 6
+  group_min: 1
+  group_max: 3
+  altitude_min_m: -8.0
+  altitude_max_m: -0.5
+drops:
+  trophy_prefab: TrophyParrotfish
+  items:
+  - prefab: LoxPelt
+    min: 1
+    max: 2
+    chance: 0.8
+  - prefab: LoxMeat
+    min: 1
+    max: 2
+    chance: 1.0

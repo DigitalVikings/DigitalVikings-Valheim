@@ -1,0 +1,54 @@
+id: DV_CanyonWarlord
+name: Jackal-Kin Mesa Warlord
+biome: Badlands (Red Canyon)
+category: Humanoid
+in_game: false
+archived: true
+fantasy:
+  summary: imposing towering Anubian desert jackal-kin beastfolk warlord chieftain
+    with a regal scarred reddish-ochre furred desert jackal head, tall pointed ears
+    framing a tarnished bronze sun-crest browband, snarling dark canine snout, blazing
+    amber eyes, NOT a human face, weathered bronze scale chest armor and tattered
+    crimson sun-bleached cloak over lean furred frame, tufted tail, digitigrade canine
+    legs, wielding twin curved bronze-and-obsidian desert scimitars
+  ecology_role: Hostile humanoid of Badlands (Red Canyon)
+ai:
+  temperament: Hostile
+  faction: PlainsMonsters
+  ai_type: MonsterAI
+  pack_behavior: Pack
+  tameable: false
+  alert_range_m: 22.0
+stats:
+  health: 630
+  walk_speed: 2.2
+  run_speed: 5.2
+  size_class: Medium
+combat:
+  attacks:
+  - name: Primary Strike
+    damage_types:
+    - Slash
+    notes: Placeholder combat profile pending Phase 3 tuning.
+  weaknesses:
+  - Frost
+  resistances: []
+spawning:
+  time_of_day: POI
+  max_spawned: 4
+  group_min: 2
+  group_max: 4
+  altitude_min_m: 1.0
+  altitude_max_m: 120.0
+drops:
+  trophy_prefab: null
+  items:
+  - prefab: Coins
+    min: 8
+    max: 16
+    chance: 0.8
+  - prefab: BlackMetalScrap
+    min: 1
+    max: 2
+    chance: 1.0
+loadouts: []

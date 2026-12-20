@@ -1,0 +1,54 @@
+id: DV_FenStalker
+name: Peat-Wight Sickle-Stalker
+biome: Boreal Peat Fen
+category: Humanoid
+in_game: false
+archived: false
+fantasy:
+  summary: gaunt preserved Norse bog-mummy undead peat-wight stalker with desiccated
+    dark charcoal-brown leathery mummified bog-corpse face, sunken glowing pale marsh-green
+    eyes, gnarled wet dark willow roots and damp moss woven through exposed ribs and
+    shoulders, NOT a living human, ragged peat-stained burial wool and rusted bog-iron
+    rings, gripping a corroded curved iron bog sickle
+  ecology_role: Hostile humanoid of Boreal Peat Fen
+ai:
+  temperament: Hostile
+  faction: ForestMonsters
+  ai_type: MonsterAI
+  pack_behavior: Pack
+  tameable: false
+  alert_range_m: 22.0
+stats:
+  health: 140
+  walk_speed: 2.2
+  run_speed: 5.2
+  size_class: Medium
+combat:
+  attacks:
+  - name: Primary Strike
+    damage_types:
+    - Slash
+    notes: Placeholder combat profile pending Phase 3 tuning.
+  weaknesses:
+  - Fire
+  resistances:
+  - Poison
+spawning:
+  time_of_day: POI
+  max_spawned: 4
+  group_min: 2
+  group_max: 4
+  altitude_min_m: 1.0
+  altitude_max_m: 120.0
+drops:
+  trophy_prefab: null
+  items:
+  - prefab: Coins
+    min: 4
+    max: 10
+    chance: 0.6
+  - prefab: IronScrap
+    min: 1
+    max: 2
+    chance: 0.35
+loadouts: []

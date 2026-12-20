@@ -1,0 +1,9 @@
+id: DV_BogWillow
+name: Kneeling Bog Willow
+biome: Boreal Peat Fen
+category: Flora
+kind: Tree (Medium)
+in_game: false
+archived: false
+description: Tree (Medium) — New Simple Tree (drooping wetland tree)
+drops_html: <code>Wood x7–10</code>, <code>ElderBark x2–3</code>

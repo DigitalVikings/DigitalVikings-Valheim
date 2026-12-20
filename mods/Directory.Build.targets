@@ -1,0 +1,14 @@
+<Project>
+
+  <!-- Shared Automated Post-Build Deployment -->
+  <Target Name="DeployMod" AfterTargets="Build" Condition="'$(DeployPath)' != ''">
+    <MakeDir Directories="$(DeployPath)" Condition="!Exists('$(DeployPath)')" />
+    <ItemGroup>
+      <DeployFiles Include="$(TargetPath)" />
+      <DeployFiles Include="$(TargetDir)$(TargetName).pdb" Condition="Exists('$(TargetDir)$(TargetName).pdb')" />
+    </ItemGroup>
+    <Copy SourceFiles="@(DeployFiles)" DestinationFolder="$(DeployPath)" SkipUnchangedFiles="true" />
+    <Message Importance="High" Text="[$(AssemblyName)] Deployed mod files to $(DeployPath)" />
+  </Target>
+
+</Project>

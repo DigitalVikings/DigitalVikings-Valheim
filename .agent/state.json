@@ -1,0 +1,30 @@
+{
+  "activeSprint": "VikingWards Pantheon & VikingQoL Overhaul",
+  "orchestrationMode": "direct-implementation-with-specialists",
+  "concurrencyModel": "path-scoped-disjoint",
+  "delegationPolicy": "primary-implements-csharp-specialists-for-audit-and-assets",
+  "northStarInvariant": "Deepen the Game Loop & Expand Playtime (Never optimize the fun out of the game)",
+  "engineeringAxiom": "Simplicity over complexity, opt-in over forced design, save resilience at all costs",
+  "masterSkills": [
+    "valheim-modding",
+    "viking-frameworks"
+  ],
+  "verificationHook": "Stop hook (.agent/hooks.json -> auto-verify-mods.ps1 with Global\\DigitalVikingsBuildLock mutex + dependency cascade)",
+  "archivedTasksPath": ".agent/archive/completed_tasks_archive.json",
+  "maxCompletedTasksInState": 2,
+  "activeTasks": [],
+  "completedTasks": [
+    {
+      "id": "TASK-110",
+      "action": "Feature-lock VikingQoL v0.1.0 with testing fixes, Auto-Equip/Unequip Shield, minimal README, and ROADMAP.md",
+      "status": "COMPLETED",
+      "findings": "Completed all 14 testing feedback fixes (VikingLib genealogy sort, hover icon strip aligned via textBounds.min, glowing chest search, separate ChestHoverPreview/ChestSearchHighlight and CraftableFilter modes, full search keyboard capture, KeyboardShortcut LeftAlt defaults + always-on toggles, 2m harvest default, all-or-nothing grid planting, repair highlight, separate Auto-Open/Close doors, open-chest quick stack, EquipmentAndQuickSlots protection), added AutoEquipShieldModule (equip strongest shield prioritizing favorites on 1H equip and unequip on 1H lower), updated README/CHANGELOG, and wrote ROADMAP.md. Built, audited (95 patches, 0 problems), and deployed to VanillaPlus-DEV."
+    },
+    {
+      "id": "TASK-111",
+      "action": "Overhaul VikingWards to 1:1 VikingHomage pantheon with Favor-only consecration, Q-key dialog, overflow refunds, VikingQoL unlocks, and XpandedPortal bridge",
+      "status": "COMPLETED",
+      "findings": "Promoted VikingHomage to HardDependency with Favor overflow grace refunds and Q-key RadialSpellPatch preemption; added XpandedPortal ExternalRechargeRateModifier with Heimdall RequireWardForPortalRecharge (default true, divided evenly, no bonus regen); implemented exact 5-deity T0-T5 progression (100/200/400/800/1600 Favor, Eikthyr-Yagluth gates) and restyled WardSlateDialog to VikingHomage obsidian-and-gold theme. Built, audited, and deployed VikingHomage (43 patches), XpandedPortal (18 patches), and VikingWards (18 patches) cleanly to VanillaPlus-DEV."
+    }
+  ]
+}

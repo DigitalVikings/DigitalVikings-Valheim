@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VikingWorlds — Biome Atlas &amp; Mod Wiki</title>
+<style>
+:root {
+  --bg: #0f1216;
+  --surface: #171b22;
+  --surface-2: #1f252f;
+  --border: #2c3442;
+  --text: #e6dfd1;
+  --muted: #9aa3b2;
+  --gold: #e0b354;
+  --live: #3fb950;
+  --staged: #58a6ff;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  background: var(--bg); color: var(--text); line-height: 1.55;
+}
+a { color: var(--gold); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.topbar {
+  background: #0b0d11; border-bottom: 1px solid var(--border);
+  padding: 14px 28px; display: flex; justify-content: space-between; align-items: center;
+  position: sticky; top: 0; z-index: 20;
+}
+.brand { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.04em; color: var(--gold); }
+.nav { display: flex; gap: 18px; font-size: 0.92rem; flex-wrap: wrap; }
+.container { max-width: 1320px; margin: 0 auto; padding: 28px 24px 64px; }
+.hero {
+  background: linear-gradient(135deg, #181d26 0%, #12161d 100%);
+  border: 1px solid var(--border); border-radius: 14px; padding: 24px 28px; margin-bottom: 24px;
+}
+.hero-split {
+  display: grid; grid-template-columns: minmax(260px, 400px) 1fr; gap: 24px; align-items: center;
+}
+.hero-art {
+  border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: #1c2026;
+}
+.hero-art img { width: 100%; display: block; object-fit: cover; aspect-ratio: 16 / 9; }
+.hero h1 { margin: 0 0 8px; font-size: 2rem; color: #f6efe0; }
+.hero p { margin: 0; color: var(--muted); max-width: 860px; }
+.readme-kv {
+  display: grid; grid-template-columns: 140px 1fr; gap: 6px 14px; margin-top: 12px; font-size: 0.9rem;
+}
+.readme-kv dt { color: var(--gold); font-weight: 600; }
+.readme-kv dd { margin: 0; color: var(--muted); }
+.timeline-wrap {
+  margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border);
+}
+.timeline-header {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 0.84rem; color: var(--muted); margin-bottom: 12px;
+}
+.timeline-track {
+  position: relative; height: 8px; background: var(--surface-2);
+  border-radius: 999px; border: 1px solid var(--border); margin: 18px 54px 40px;
+}
+.timeline-tick {
+  position: absolute; top: 50%; transform: translate(-50%, -50%);
+  width: 10px; height: 10px; border-radius: 50%; background: #465063; border: 2px solid #171b22;
+}
+.timeline-tick-label {
+  position: absolute; top: 15px; left: 50%; transform: translateX(-50%);
+  white-space: nowrap; font-size: 0.72rem; color: var(--muted); text-align: center;
+}
+.timeline-marker {
+  position: absolute; top: 50%; transform: translate(-50%, -50%);
+  width: 18px; height: 18px; border-radius: 50%; background: var(--gold);
+  border: 3px solid #12151a; box-shadow: 0 0 0 3px rgba(224,179,84,0.32); z-index: 2;
+}
+@media (max-width: 820px) {
+  .hero-split { grid-template-columns: 1fr; }
+  .readme-kv { grid-template-columns: 1fr; gap: 2px; }
+  .timeline-track { margin: 18px 16px 38px; }
+}
+.stat-pill {
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: 999px; padding: 5px 13px; font-size: 0.84rem; color: var(--text);
+}
+.badge {
+  display: inline-block; padding: 2px 9px; border-radius: 999px;
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+}
+.badge-boss { background: rgba(217,119,66,0.18); color: #f09760; border: 1px solid rgba(217,119,66,0.45); }
+.badge-hostile { background: rgba(229,83,75,0.16); color: #f47067; border: 1px solid rgba(229,83,75,0.42); }
+.badge-neutral { background: rgba(88,166,255,0.14); color: #79c0ff; border: 1px solid rgba(88,166,255,0.38); }
+.badge-shy { background: rgba(63,185,80,0.14); color: #56d364; border: 1px solid rgba(63,185,80,0.38); }
+.badge-archived { background: rgba(154,163,178,0.16); color: #b5bcc9; border: 1px solid rgba(154,163,178,0.4); }
+
+.tier-matrix { display: flex; flex-direction: column; gap: 20px; }
+.tier-row {
+  display: grid; grid-template-columns: 240px 1fr; gap: 18px; align-items: stretch;
+  padding-bottom: 20px; border-bottom: 1px solid rgba(44,52,66,0.55);
+}
+.tier-row:last-child { border-bottom: none; padding-bottom: 0; }
+.vanilla-card {
+  background: #12151b; border: 1px dashed #323b4a; border-radius: 12px;
+  padding: 16px 18px; display: flex; flex-direction: column; justify-content: center; gap: 6px;
+  pointer-events: none; user-select: none; opacity: 0.88;
+}
+.vanilla-card h2 { margin: 0; font-size: 1.15rem; color: #cfd6e3; }
+.vanilla-badge {
+  display: inline-block; width: fit-content; padding: 2px 9px; border-radius: 999px;
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  background: rgba(154,163,178,0.12); color: var(--muted); border: 1px solid rgba(154,163,178,0.3);
+}
+.tier-custom-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 18px; }
+.tier-empty {
+  display: flex; align-items: center; padding: 14px 18px; border-radius: 12px;
+  border: 1px dashed rgba(44,52,66,0.45); color: #566070; font-size: 0.88rem;
+}
+@media (max-width: 820px) { .tier-row { grid-template-columns: 1fr; } }
+
+.biome-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  overflow: hidden; display: flex; flex-direction: column; transition: transform .15s, border-color .15s;
+}
+.biome-card:hover { transform: translateY(-3px); border-color: var(--gold); text-decoration: none; }
+.biome-card img { width: 100%; height: 190px; object-fit: cover; background: #1e2126; display: block; }
+.biome-card-body { padding: 16px 18px; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.biome-card h2 { margin: 0; font-size: 1.18rem; color: #f6efe0; }
+.biome-meta { font-size: 0.84rem; color: var(--muted); }
+.concept-note { font-size: 0.82rem; color: var(--muted); }
+
+.section-title {
+  margin: 34px 0 14px; font-size: 1.4rem; color: #f4ebd8;
+  border-bottom: 1px solid var(--border); padding-bottom: 8px;
+  display: flex; justify-content: space-between; align-items: baseline;
+}
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+.faction-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+.item-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  overflow: hidden; display: flex; flex-direction: column; transition: transform .13s, border-color .13s;
+}
+.item-card:hover { transform: translateY(-2px); border-color: var(--gold); text-decoration: none; }
+.item-card img { width: 100%; height: 170px; object-fit: contain; background: #22252a; display: block; }
+.item-placeholder {
+  width: 100%; height: 170px; background: #1c2026; display: flex;
+  align-items: center; justify-content: center; color: #6e7785; font-size: 0.85rem;
+}
+.item-body { padding: 11px 13px; display: flex; flex-direction: column; gap: 5px; }
+.item-title { font-weight: 600; font-size: 0.94rem; color: #f0e8d6; }
+.item-drops { font-size: 0.8rem; color: var(--muted); }
+.item-drops code { background: var(--surface-2); padding: 1px 5px; border-radius: 4px; color: #dcd4c4; }
+
+.detail-layout {
+  display: grid; grid-template-columns: minmax(280px, 480px) 1fr; gap: 28px; align-items: start;
+}
+@media (max-width: 880px) { .detail-layout { grid-template-columns: 1fr; } }
+.detail-panel {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px 24px;
+}
+.detail-media {
+  background: #22252a; border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+}
+.detail-media img { width: 100%; display: block; object-fit: contain; max-height: 460px; }
+code { background: var(--surface-2); padding: 2px 6px; border-radius: 5px; font-size: 0.85em; }
+.model-grid { display: grid; grid-template-columns: repeat(2, minmax(220px, 1fr)); gap: 14px; margin-top: 18px; }
+@media (max-width: 680px) { .model-grid { grid-template-columns: 1fr; } }
+.model-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+.model-box h3 { margin: 0 0 8px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--gold); }
+.model-kv { display: grid; grid-template-columns: 110px 1fr; gap: 5px 10px; margin: 0; font-size: 0.85rem; }
+.model-kv dt { color: var(--muted); }
+.model-kv dd { margin: 0; color: #ece4d4; overflow-wrap: anywhere; }
+.chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.chip { background: rgba(255,255,255,0.06); border: 1px solid var(--border); border-radius: 6px; padding: 2px 8px; font-size: 0.78rem; color: #dcd4c4; }
+
+.archive-btn {
+  margin-top: 6px; width: fit-content; padding: 3px 9px; border-radius: 6px;
+  font-size: 0.74rem; font-weight: 600; cursor: pointer;
+  background: rgba(229,83,75,0.10); color: #e68a84; border: 1px solid rgba(229,83,75,0.32);
+  transition: background .12s, border-color .12s;
+}
+.archive-btn:hover { background: rgba(229,83,75,0.22); border-color: rgba(229,83,75,0.6); }
+.archive-btn.restore {
+  background: rgba(63,185,80,0.10); color: #7ee787; border: 1px solid rgba(63,185,80,0.32);
+}
+.archive-btn.restore:hover { background: rgba(63,185,80,0.22); border-color: rgba(63,185,80,0.6); }
+.archive-details { margin-top: 38px; border: 1px dashed var(--border); border-radius: 10px; padding: 14px 18px; background: #14171c; }
+.archive-details summary { cursor: pointer; color: var(--muted); font-weight: 600; font-size: 1rem; }
+.archive-details[open] summary { margin-bottom: 16px; color: #dcd4c4; }
+.tool-btn {
+  padding: 5px 11px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+  background: var(--surface-2); color: #dcd4c4; border: 1px solid var(--border);
+}
+.tool-btn:hover { border-color: var(--gold); color: #f6efe0; }
+.tool-btn.active { background: rgba(217,119,66,0.2); border-color: #f09760; color: #f6efe0; }
+.tool-btn.primary { background: rgba(63,185,80,0.16); border-color: rgba(63,185,80,0.48); color: #7ee787; }
+.tool-btn.primary:hover { background: rgba(63,185,80,0.28); }
+.edit-form { display: none; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
+.edit-form.open { display: block; }
+.edit-grid { display: grid; grid-template-columns: repeat(2, minmax(180px, 1fr)); gap: 10px 14px; }
+@media (max-width: 680px) { .edit-grid { grid-template-columns: 1fr; } }
+.edit-field { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; color: var(--muted); }
+.edit-field.full { grid-column: 1 / -1; }
+.edit-field input, .edit-field select, .edit-field textarea {
+  background: #14171c; color: #f0e8d6; border: 1px solid var(--border); border-radius: 6px;
+  padding: 6px 8px; font-family: inherit; font-size: 0.84rem;
+}
+.edit-field textarea { min-height: 62px; resize: vertical; }
+.inpaint-panel { display: none; margin-top: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+.inpaint-panel.open { display: block; }
+.inpaint-stage { position: relative; display: inline-block; width: 100%; }
+.inpaint-stage img { width: 100%; display: block; user-select: none; }
+#inpaint-canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
+.inpaint-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
+.inpaint-status { margin-top: 8px; font-size: 0.8rem; color: var(--muted); white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <span class="brand">⚔ VikingWorlds — Biome Atlas</span>
+  <nav class="nav"><a href="biomes/badlands.html">Badlands</a><a href="biomes/borealfen.html">Boreal Peat Fen</a><a href="biomes/alpinemoor.html">Alpine Moor</a><a href="biomes/emeraldjungle.html">Emerald Jungle</a><a href="biomes/coralreef.html">Coral Reef</a><a href="biomes/permafrosttundra.html">Permafrost Tundra</a><a href="biomes/primevalwilds.html">Primeval Wilds</a><a href="biomes/savannah.html">Savannah</a></nav>
+</header>
+<main class="container">
+  <div class="tier-matrix">
+    <section class="tier-row"><div class="vanilla-card" style="border-left: 4px solid #76a352;"><span class="vanilla-badge">Vanilla · 1</span><h2>1 · Meadows</h2></div><div class="tier-empty">—</div></section><section class="tier-row"><div class="vanilla-card" style="border-left: 4px solid #4d6b47;"><span class="vanilla-badge">Vanilla · 2</span><h2>2 · Black Forest</h2></div><div class="tier-empty">—</div></section><section class="tier-row"><div class="vanilla-card" style="border-left: 4px solid #687a52;"><span class="vanilla-badge">Vanilla · 3</span><h2>3 · Swamp</h2></div><div class="tier-custom-grid"><a class="biome-card" href="biomes/borealfen.html"><img src="../../content/biomes/borealfen/banner.png?v=1795362734" alt="Boreal Peat Fen"><div class="biome-card-body"><h2 style="margin:0;">Boreal Peat Fen</h2><div class="biome-meta" style="margin-top:4px;"><strong>Unique Creatures:</strong> 26 &nbsp;·&nbsp; <strong>Unique POIs:</strong> 10</div><div class="concept-note" style="margin-top:4px;">Mirror-still glacial kettle lakes, autumn dwarf-birch islands, and spongy copper-brown peat fens.</div></div></a><a class="biome-card" href="biomes/emeraldjungle.html"><img src="../../content/biomes/emeraldjungle/banner.png?v=1795362749" alt="Emerald Jungle"><div class="biome-card-body"><h2 style="margin:0;">Emerald Jungle</h2><div class="biome-meta" style="margin-top:4px;"><strong>Unique Creatures:</strong> 27 &nbsp;·&nbsp; <strong>Unique POIs:</strong> 10</div><div class="concept-note" style="margin-top:4px;">Bright, humid rainforest of giant kapok buttress trunks, bamboo thickets, and wide jade rivers.</div></div></a><a class="biome-card" href="biomes/alpinemoor.html"><img src="../../content/biomes/alpinemoor/banner.png?v=1795363553" alt="Alpine Moor"><div class="biome-card-body"><h2 style="margin:0;">Alpine Moor</h2><div class="biome-meta" style="margin-top:4px;"><strong>Unique Creatures:</strong> 26 &nbsp;·&nbsp; <strong>Unique POIs:</strong> 10</div><div class="concept-note" style="margin-top:4px;">Windswept purple-heather plateaus, weathered granite tors, and rocky ridges below the snowline.</div></div></a></div></section><section class="tier-row"><div class="vanilla-card" style="border-left: 4px solid #8aa3b8;"><span class="vanilla-badge">Vanilla · 4</span><h2>4 · Mountain</h2></div><div class="tier-custom-grid"><a class="biome-card" href="biomes/coralreef.html"><img src="../../content/biomes/coralreef/banner.png?v=1795362755" alt="Coral Reef"><div class="biome-card-body"><h2 style="margin:0;">Coral Reef</h2><div class="biome-meta" style="margin-top:4px;"><strong>Unique Creatures:</strong> 29 &nbsp;·&nbsp; <strong>Unique POIs:</strong> 10</div><div class="concept-note" style="margin-top:4px;">Expansive crystal-clear turquoise coral shelves, white-shell tidal sandbars, and sunken shipwrecks.</div></div></a></div></section><section class="tier-row"><div class="vanilla-card" style="border-left: 4px solid #c89f4b;"><span class="vanilla-badge">Vanilla · 5</span><h2>5 · Plains</h2></div><div class="tier-custom-grid"><a class="biome-card" href="biomes/badlands.html"><img src="../../content/biomes/badlands/banner.png?v=1795363543" alt="Badlands (Red Canyon)"><div class="biome-card-body"><h2 style="margin:0;">Badlands (Red Canyon)</h2><div class="biome-meta" style="margin-top:4px;"><strong>Unique Creatures:</strong> 12 &nbsp;·&nbsp; <strong>Unique POIs:</strong> 10</div><div class="concept-note" style="margin-top:4px;">Towering stratified terracotta mesas, blinding white salt flats, and dry canyon gauntlets.</div></div></a></div></section><section class="tier-row"><div class="vanilla-card" style="border-left: 4px solid #7b6ca8;"><span class="vanilla-badge">Vanilla · 6</span><h2>6 · Mistlands</h2></div><div class="tier-custom-grid"><a class="biome-card" href="biomes/permafrosttundra.html"><img src="../../content/biomes/permafrosttundra/banner.png?v=1795363560" alt="Permafrost Tundra"><div class="biome-card-body"><h2 style="margin:0;">Permafrost Tundra</h2><div class="biome-meta" style="margin-top:4px;"><strong>Unique Creatures:</strong> 28 &nbsp;·&nbsp; <strong>Unique POIs:</strong> 10</div><div class="concept-note" style="margin-top:4px;">Bleak Ice-Age tundra steppe of towering prehistoric megafauna and steaming geothermal basalt springs.</div></div></a></div></section><section class="tier-row"><div class="vanilla-card" style="border-left: 4px solid #c4573d;"><span class="vanilla-badge">Vanilla · 7</span><h2>7 · Ashlands</h2></div><div class="tier-custom-grid"><a class="biome-card" href="biomes/primevalwilds.html"><img src="../../content/biomes/primevalwilds/banner.png?v=1795362767" alt="Primeval Wilds"><div class="biome-card-body"><h2 style="margin:0;">Primeval Wilds</h2><div class="biome-meta" style="margin-top:4px;"><strong>Unique Creatures:</strong> 30 &nbsp;·&nbsp; <strong>Unique POIs:</strong> 10</div><div class="concept-note" style="margin-top:4px;">Primordial cycad valleys, steaming amber tar mires, and roaming prehistoric dinosaurs in the Far West.</div></div></a><a class="biome-card" href="biomes/savannah.html"><img src="../../content/biomes/savannah/banner.png?v=1795363566" alt="Savannah"><div class="biome-card-body"><h2 style="margin:0;">Savannah</h2><div class="biome-meta" style="margin-top:4px;"><strong>Unique Creatures:</strong> 31 &nbsp;·&nbsp; <strong>Unique POIs:</strong> 10</div><div class="concept-note" style="margin-top:4px;">Blistering eastern acacia plains broken by sweeping cream-gold sand dune basins and palm oases.</div></div></a></div></section><section class="tier-row"><div class="vanilla-card" style="border-left: 4px solid #9ec5e6;"><span class="vanilla-badge">Vanilla · 8</span><h2>8 · Deep North</h2></div><div class="tier-empty">—</div></section>
+  </div>
+</main>
+</body>
+</html>

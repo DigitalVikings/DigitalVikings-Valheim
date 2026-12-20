@@ -1,0 +1,54 @@
+id: DV_CanyonBrute
+name: Jackal-Kin Sandstone Mauler
+biome: Badlands (Red Canyon)
+category: Humanoid
+in_game: false
+archived: false
+fantasy:
+  summary: hulking broad-shouldered alpha Anubian desert jackal-kin beastfolk brute
+    with a heavy scarred reddish-ochre furred desert jackal head, ragged tall pointed
+    ears, snarling fanged dark canine snout, glowing amber eyes, NOT a human face,
+    thick dusty rust-furred muscular torso, tufted tail, heavy digitigrade canine
+    legs, wearing thick red-sandstone slab pauldrons lashed with leather straps, gripping
+    a massive jagged red-sandstone and bronze greatclub
+  ecology_role: Hostile humanoid of Badlands (Red Canyon)
+ai:
+  temperament: Hostile
+  faction: PlainsMonsters
+  ai_type: MonsterAI
+  pack_behavior: Pack
+  tameable: false
+  alert_range_m: 22.0
+stats:
+  health: 630
+  walk_speed: 2.2
+  run_speed: 5.2
+  size_class: Medium
+combat:
+  attacks:
+  - name: Primary Strike
+    damage_types:
+    - Slash
+    notes: Placeholder combat profile pending Phase 3 tuning.
+  weaknesses:
+  - Frost
+  resistances: []
+spawning:
+  time_of_day: POI
+  max_spawned: 4
+  group_min: 2
+  group_max: 4
+  altitude_min_m: 1.0
+  altitude_max_m: 120.0
+drops:
+  trophy_prefab: null
+  items:
+  - prefab: Coins
+    min: 8
+    max: 16
+    chance: 0.8
+  - prefab: BlackMetalScrap
+    min: 1
+    max: 2
+    chance: 1.0
+loadouts: []

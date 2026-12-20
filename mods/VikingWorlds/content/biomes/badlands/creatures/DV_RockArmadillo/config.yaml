@@ -1,0 +1,54 @@
+id: DV_RockArmadillo
+name: Armored Canyon Lizard
+biome: Badlands (Red Canyon)
+category: Creature
+in_game: true
+archived: false
+fantasy:
+  summary: Stegosaurus-like lizard with rocks on it's back, rough yellow tinted skin,
+    back rocks are orange. Looks somewhat harmless, although it is large. Walks on
+    4 legs.
+  ecology_role: Large herbivore
+ai:
+  temperament: Neutral
+  faction: PlainsMonsters
+  ai_type: MonsterAI
+  pack_behavior: Herd
+  tameable: false
+  alert_range_m: 22.0
+stats:
+  health: 1200
+  walk_speed: 1.6
+  run_speed: 4.0
+  size_class: Large
+combat:
+  attacks:
+  - name: Primary Strike
+    damage_types:
+    - Blunt
+  weaknesses:
+  - Frost
+  resistances: []
+spawning:
+  time_of_day: Always
+  max_spawned: 6
+  group_min: 1
+  group_max: 3
+  altitude_min_m: 1.0
+  altitude_max_m: 120.0
+drops:
+  trophy_prefab: TrophyCanyonLizard
+  items:
+  - prefab: LeatherScraps
+    min: 3
+    max: 4
+    chance: 1.0
+  - prefab: Stone
+    min: 2
+    max: 4
+    chance: 1.0
+  - prefab: LoxMeat
+    min: 2
+    max: 2
+    chance: 1.0
+vanilla_rig_proxy: Lox

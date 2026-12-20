@@ -1,0 +1,20 @@
+key: 01_Badlands
+slug: badlands
+folder: badlands
+concept_folder: Badlands
+dossier: Dossier_Badlands.md
+name: Badlands (Red Canyon)
+accent_color: '#d97742'
+difficulty_score: 5.5
+difficulty_label: Plains → Mistlands Bridge
+summary: Towering stratified terracotta mesas, blinding white salt flats, and dry
+  canyon gauntlets.
+fantasy: Cliff-choked desert canyons and alkaline oasis basins bridging Plains/Black
+  Metal gear toward Mistlands.
+terrain_palette: Burnt terracotta rock striations, dusty rust-orange gravel, gnarled
+  canyon junipers, and pale salt-crust pans.
+atmosphere: Harsh amber sunlight casting sharp canyon shadows, clear dry air, and
+  brisk canyon crosswinds.
+progression_gate: Plains / Black Metal gear entering; supplies BlackMarble, Tar, and
+  BlackMetalScrap.
+faction_race: Anubian Jackal-Kin

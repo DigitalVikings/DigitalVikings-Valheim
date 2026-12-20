@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Emerald Jungle — VikingWorlds Wiki</title>
+<style>
+:root {
+  --bg: #0f1216;
+  --surface: #171b22;
+  --surface-2: #1f252f;
+  --border: #2c3442;
+  --text: #e6dfd1;
+  --muted: #9aa3b2;
+  --gold: #e0b354;
+  --live: #3fb950;
+  --staged: #58a6ff;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  background: var(--bg); color: var(--text); line-height: 1.55;
+}
+a { color: var(--gold); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.topbar {
+  background: #0b0d11; border-bottom: 1px solid var(--border);
+  padding: 14px 28px; display: flex; justify-content: space-between; align-items: center;
+  position: sticky; top: 0; z-index: 20;
+}
+.brand { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.04em; color: var(--gold); }
+.nav { display: flex; gap: 18px; font-size: 0.92rem; flex-wrap: wrap; }
+.container { max-width: 1320px; margin: 0 auto; padding: 28px 24px 64px; }
+.hero {
+  background: linear-gradient(135deg, #181d26 0%, #12161d 100%);
+  border: 1px solid var(--border); border-radius: 14px; padding: 24px 28px; margin-bottom: 24px;
+}
+.hero-split {
+  display: grid; grid-template-columns: minmax(260px, 400px) 1fr; gap: 24px; align-items: center;
+}
+.hero-art {
+  border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: #1c2026;
+}
+.hero-art img { width: 100%; display: block; object-fit: cover; aspect-ratio: 16 / 9; }
+.hero h1 { margin: 0 0 8px; font-size: 2rem; color: #f6efe0; }
+.hero p { margin: 0; color: var(--muted); max-width: 860px; }
+.readme-kv {
+  display: grid; grid-template-columns: 140px 1fr; gap: 6px 14px; margin-top: 12px; font-size: 0.9rem;
+}
+.readme-kv dt { color: var(--gold); font-weight: 600; }
+.readme-kv dd { margin: 0; color: var(--muted); }
+.timeline-wrap {
+  margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border);
+}
+.timeline-header {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 0.84rem; color: var(--muted); margin-bottom: 12px;
+}
+.timeline-track {
+  position: relative; height: 8px; background: var(--surface-2);
+  border-radius: 999px; border: 1px solid var(--border); margin: 18px 54px 40px;
+}
+.timeline-tick {
+  position: absolute; top: 50%; transform: translate(-50%, -50%);
+  width: 10px; height: 10px; border-radius: 50%; background: #465063; border: 2px solid #171b22;
+}
+.timeline-tick-label {
+  position: absolute; top: 15px; left: 50%; transform: translateX(-50%);
+  white-space: nowrap; font-size: 0.72rem; color: var(--muted); text-align: center;
+}
+.timeline-marker {
+  position: absolute; top: 50%; transform: translate(-50%, -50%);
+  width: 18px; height: 18px; border-radius: 50%; background: var(--gold);
+  border: 3px solid #12151a; box-shadow: 0 0 0 3px rgba(224,179,84,0.32); z-index: 2;
+}
+@media (max-width: 820px) {
+  .hero-split { grid-template-columns: 1fr; }
+  .readme-kv { grid-template-columns: 1fr; gap: 2px; }
+  .timeline-track { margin: 18px 16px 38px; }
+}
+.stat-pill {
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: 999px; padding: 5px 13px; font-size: 0.84rem; color: var(--text);
+}
+.badge {
+  display: inline-block; padding: 2px 9px; border-radius: 999px;
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+}
+.badge-boss { background: rgba(217,119,66,0.18); color: #f09760; border: 1px solid rgba(217,119,66,0.45); }
+.badge-hostile { background: rgba(229,83,75,0.16); color: #f47067; border: 1px solid rgba(229,83,75,0.42); }
+.badge-neutral { background: rgba(88,166,255,0.14); color: #79c0ff; border: 1px solid rgba(88,166,255,0.38); }
+.badge-shy { background: rgba(63,185,80,0.14); color: #56d364; border: 1px solid rgba(63,185,80,0.38); }
+.badge-archived { background: rgba(154,163,178,0.16); color: #b5bcc9; border: 1px solid rgba(154,163,178,0.4); }
+
+.tier-matrix { display: flex; flex-direction: column; gap: 20px; }
+.tier-row {
+  display: grid; grid-template-columns: 240px 1fr; gap: 18px; align-items: stretch;
+  padding-bottom: 20px; border-bottom: 1px solid rgba(44,52,66,0.55);
+}
+.tier-row:last-child { border-bottom: none; padding-bottom: 0; }
+.vanilla-card {
+  background: #12151b; border: 1px dashed #323b4a; border-radius: 12px;
+  padding: 16px 18px; display: flex; flex-direction: column; justify-content: center; gap: 6px;
+  pointer-events: none; user-select: none; opacity: 0.88;
+}
+.vanilla-card h2 { margin: 0; font-size: 1.15rem; color: #cfd6e3; }
+.vanilla-badge {
+  display: inline-block; width: fit-content; padding: 2px 9px; border-radius: 999px;
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  background: rgba(154,163,178,0.12); color: var(--muted); border: 1px solid rgba(154,163,178,0.3);
+}
+.tier-custom-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 18px; }
+.tier-empty {
+  display: flex; align-items: center; padding: 14px 18px; border-radius: 12px;
+  border: 1px dashed rgba(44,52,66,0.45); color: #566070; font-size: 0.88rem;
+}
+@media (max-width: 820px) { .tier-row { grid-template-columns: 1fr; } }
+
+.biome-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  overflow: hidden; display: flex; flex-direction: column; transition: transform .15s, border-color .15s;
+}
+.biome-card:hover { transform: translateY(-3px); border-color: var(--gold); text-decoration: none; }
+.biome-card img { width: 100%; height: 190px; object-fit: cover; background: #1e2126; display: block; }
+.biome-card-body { padding: 16px 18px; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.biome-card h2 { margin: 0; font-size: 1.18rem; color: #f6efe0; }
+.biome-meta { font-size: 0.84rem; color: var(--muted); }
+.concept-note { font-size: 0.82rem; color: var(--muted); }
+
+.section-title {
+  margin: 34px 0 14px; font-size: 1.4rem; color: #f4ebd8;
+  border-bottom: 1px solid var(--border); padding-bottom: 8px;
+  display: flex; justify-content: space-between; align-items: baseline;
+}
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+.faction-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+.item-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  overflow: hidden; display: flex; flex-direction: column; transition: transform .13s, border-color .13s;
+}
+.item-card:hover { transform: translateY(-2px); border-color: var(--gold); text-decoration: none; }
+.item-card img { width: 100%; height: 170px; object-fit: contain; background: #22252a; display: block; }
+.item-placeholder {
+  width: 100%; height: 170px; background: #1c2026; display: flex;
+  align-items: center; justify-content: center; color: #6e7785; font-size: 0.85rem;
+}
+.item-body { padding: 11px 13px; display: flex; flex-direction: column; gap: 5px; }
+.item-title { font-weight: 600; font-size: 0.94rem; color: #f0e8d6; }
+.item-drops { font-size: 0.8rem; color: var(--muted); }
+.item-drops code { background: var(--surface-2); padding: 1px 5px; border-radius: 4px; color: #dcd4c4; }
+
+.detail-layout {
+  display: grid; grid-template-columns: minmax(280px, 480px) 1fr; gap: 28px; align-items: start;
+}
+@media (max-width: 880px) { .detail-layout { grid-template-columns: 1fr; } }
+.detail-panel {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px 24px;
+}
+.detail-media {
+  background: #22252a; border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+}
+.detail-media img { width: 100%; display: block; object-fit: contain; max-height: 460px; }
+code { background: var(--surface-2); padding: 2px 6px; border-radius: 5px; font-size: 0.85em; }
+.model-grid { display: grid; grid-template-columns: repeat(2, minmax(220px, 1fr)); gap: 14px; margin-top: 18px; }
+@media (max-width: 680px) { .model-grid { grid-template-columns: 1fr; } }
+.model-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+.model-box h3 { margin: 0 0 8px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--gold); }
+.model-kv { display: grid; grid-template-columns: 110px 1fr; gap: 5px 10px; margin: 0; font-size: 0.85rem; }
+.model-kv dt { color: var(--muted); }
+.model-kv dd { margin: 0; color: #ece4d4; overflow-wrap: anywhere; }
+.chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.chip { background: rgba(255,255,255,0.06); border: 1px solid var(--border); border-radius: 6px; padding: 2px 8px; font-size: 0.78rem; color: #dcd4c4; }
+
+.archive-btn {
+  margin-top: 6px; width: fit-content; padding: 3px 9px; border-radius: 6px;
+  font-size: 0.74rem; font-weight: 600; cursor: pointer;
+  background: rgba(229,83,75,0.10); color: #e68a84; border: 1px solid rgba(229,83,75,0.32);
+  transition: background .12s, border-color .12s;
+}
+.archive-btn:hover { background: rgba(229,83,75,0.22); border-color: rgba(229,83,75,0.6); }
+.archive-btn.restore {
+  background: rgba(63,185,80,0.10); color: #7ee787; border: 1px solid rgba(63,185,80,0.32);
+}
+.archive-btn.restore:hover { background: rgba(63,185,80,0.22); border-color: rgba(63,185,80,0.6); }
+.archive-details { margin-top: 38px; border: 1px dashed var(--border); border-radius: 10px; padding: 14px 18px; background: #14171c; }
+.archive-details summary { cursor: pointer; color: var(--muted); font-weight: 600; font-size: 1rem; }
+.archive-details[open] summary { margin-bottom: 16px; color: #dcd4c4; }
+.tool-btn {
+  padding: 5px 11px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+  background: var(--surface-2); color: #dcd4c4; border: 1px solid var(--border);
+}
+.tool-btn:hover { border-color: var(--gold); color: #f6efe0; }
+.tool-btn.active { background: rgba(217,119,66,0.2); border-color: #f09760; color: #f6efe0; }
+.tool-btn.primary { background: rgba(63,185,80,0.16); border-color: rgba(63,185,80,0.48); color: #7ee787; }
+.tool-btn.primary:hover { background: rgba(63,185,80,0.28); }
+.edit-form { display: none; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
+.edit-form.open { display: block; }
+.edit-grid { display: grid; grid-template-columns: repeat(2, minmax(180px, 1fr)); gap: 10px 14px; }
+@media (max-width: 680px) { .edit-grid { grid-template-columns: 1fr; } }
+.edit-field { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; color: var(--muted); }
+.edit-field.full { grid-column: 1 / -1; }
+.edit-field input, .edit-field select, .edit-field textarea {
+  background: #14171c; color: #f0e8d6; border: 1px solid var(--border); border-radius: 6px;
+  padding: 6px 8px; font-family: inherit; font-size: 0.84rem;
+}
+.edit-field textarea { min-height: 62px; resize: vertical; }
+.inpaint-panel { display: none; margin-top: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+.inpaint-panel.open { display: block; }
+.inpaint-stage { position: relative; display: inline-block; width: 100%; }
+.inpaint-stage img { width: 100%; display: block; user-select: none; }
+#inpaint-canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
+.inpaint-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
+.inpaint-status { margin-top: 8px; font-size: 0.8rem; color: var(--muted); white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../index.html">⚔ VikingWorlds — Biome Atlas</a>
+  <nav class="nav"><a href="../index.html">Atlas</a><a href="../biomes/badlands.html">Badlands</a><a href="../biomes/borealfen.html">Boreal Peat Fen</a><a href="../biomes/alpinemoor.html">Alpine Moor</a><a href="../biomes/emeraldjungle.html">Emerald Jungle</a><a href="../biomes/coralreef.html">Coral Reef</a><a href="../biomes/permafrosttundra.html">Permafrost Tundra</a><a href="../biomes/primevalwilds.html">Primeval Wilds</a><a href="../biomes/savannah.html">Savannah</a></nav>
+</header>
+<main class="container">
+  <section class="hero" style="border-left: 5px solid #38b27c;">
+    <div class="hero-split">
+      <div class="hero-art"><a href="../../../content/biomes/emeraldjungle/banner.png?v=1795362749" target="_blank"><img src="../../../content/biomes/emeraldjungle/banner.png?v=1795362749" alt="Emerald Jungle"></a></div>
+      <div>
+        <h1>Emerald Jungle</h1>
+        <p>Bright, humid rainforest of giant kapok buttress trunks, bamboo thickets, and wide jade rivers.</p>
+        <dl class="readme-kv">
+          <dt>Core Fantasy</dt><dd>A daylit, high-mobility rainforest foil to Swamp where mossy step-temples hide SwampKey-gated crypts.</dd>
+          <dt>Terrain</dt><dd>Deep mossy soil, warm red river clay, moss-velveted boulders, bamboo stands, and jade-green rivers.</dd>
+          <dt>Atmosphere</dt><dd>Warm dappled daylight with valley mist alternating with heavy tropical monsoon squalls and cicadas.</dd>
+          <dt>Progression</dt><dd>Bronze gear entering; Sunken Jade Temple crypts preserve SwampKey Iron progression.</dd>
+        </dl>
+      </div>
+    </div>
+    <div class="timeline-wrap">
+      <div class="timeline-header">
+        <strong>Difficulty Timeline</strong>
+        <span>3.2 / 8.0 — Swamp Foil</span>
+      </div>
+      <div class="timeline-track">
+        <div class="timeline-tick" style="left:0.00%;"><div class="timeline-tick-label">1 · Meadows</div></div><div class="timeline-tick" style="left:14.29%;"><div class="timeline-tick-label">2 · Black Forest</div></div><div class="timeline-tick" style="left:28.57%;"><div class="timeline-tick-label">3 · Swamp</div></div><div class="timeline-tick" style="left:42.86%;"><div class="timeline-tick-label">4 · Mountain</div></div><div class="timeline-tick" style="left:57.14%;"><div class="timeline-tick-label">5 · Plains</div></div><div class="timeline-tick" style="left:71.43%;"><div class="timeline-tick-label">6 · Mistlands</div></div><div class="timeline-tick" style="left:85.71%;"><div class="timeline-tick-label">7 · Ashlands</div></div><div class="timeline-tick" style="left:100.00%;"><div class="timeline-tick-label">8 · Deep North</div></div>
+        <div class="timeline-marker" style="left:31.43%;" title="Emerald Jungle (3.2/8.0)"></div>
+      </div>
+    </div>
+  </section>
+
+  <h2 class="section-title"><span>Creatures (22)</span></h2>
+  <div class="card-grid"><a class="item-card" href="../items/emeraldjungle_DV_Boss_FeatheredSerpent.html"><img loading="lazy" src="../../../content/biomes/emeraldjungle/creatures/DV_Boss_FeatheredSerpent/concept/concept.png?v=1795070845" alt="Jade Plumed World-Serpent"><div class="item-body"><div class="item-title">Jade Plumed World-Serpent</div><div><span class="badge badge-boss">Forsaken Boss</span> <span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('emeraldjungle','creatures','DV_Boss_FeatheredSerpent',true);">Archive</button></div></a><a class="item-card" href="../items/emeraldjungle_DV_RiverArapaima.html"><img loading="lazy" src="../../../content/biomes/emeraldjungle/creatures/DV_RiverArapaima/concept/concept.png?v=1795090226" alt="Armored River Arapaima"><div class="item-body"><div class="item-title">Armored River Arapaima</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('emeraldjungle','creatures','DV_RiverArapaima',true);">Archive</button></div></a><a class="item-card" href="../items/emeraldjungle_DV_HarpyEagle.html"><img loading="lazy" src="../../../content/biomes/emeraldjungle/creatures/DV_HarpyEagle/concept/concept.png?v=1795090231" alt="Canopy Harpy Eagle"><div class="item-body"><div class="item-title">Canopy Harpy Eagle</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('emeraldjungle','creatures','DV_HarpyEagle',true);">Archive</button></div></a><a class="item-card" href="../items/emeraldjungle_DV_EmeraldPython.html"><img loading="lazy" src="../../../content/biomes/emeraldjungle/creatures/DV_EmeraldPython/concept/concept.png?v=1795090241" alt="Emerald Canopy Python"><div class="item-body"><div class="item-title">Emerald Canopy Python</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('emeraldjungle','creatures','DV_EmeraldPython',true);">Archive</button></div></a><a class="item-card" href="../items/emeraldjungle_DV_JungleJaguar.html"><img loading="lazy" src="../../../content/biomes/emeraldjungle/creatures/DV_JungleJaguar/concept/concept.png?v=1795090206" alt="Emerald Jungle Jaguar"><div class="item-body"><div class="item-title">Emerald Jungle Jaguar</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('emeraldjungle','creatures','DV_JungleJaguar',true);">Archive</button></div></a><a class="item-card" href="../items/emeraldjungle_DV_TempleIdol.html"><img loading="lazy" src="../../../content/biomes/emeraldjungle/creatures/DV_TempleIdol/concept/concept.png?v=1795070860" alt="Floating Jade Mask-Idol"><div class="item-body"><div class="item-title">Floating Jade Mask-Idol</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('emeraldjungle','creatures','DV_TempleIdol',true);">Archive</button></div></a><a class="item-card" href="../items/emeraldjungle_DV_JungleAnaconda.html"><img loading="lazy" src="../../../content/biomes/emeraldjungle/creatures/DV_JungleAnaconda/concept/concept.png?v=1795090216" alt="Giant Emerald Anaconda"><div class="item-body"><div class="item-title">Giant Emerald Anaconda</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('emeraldjungle','creatures','DV_JungleAnaconda',true);">Archive</button></div></a><a class="item-card" href="../items/emeraldjungle_DV_EmeraldToucan.html"><img loading="lazy" src="../../../content/biomes/emeraldjungle/creatures/DV_EmeraldToucan/concept/concept.png?v=1795090212" alt="Giant Jungle Hornbill"><div class="item-body"><div class="item-title">Giant Jungle Hornbill</div><div><span class="badge badge-shy">Shy</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('emeraldjungle','creatures','DV_EmeraldToucan',true);">Archive</button></div></a><a class="item-card" href="../items/emeraldjungle_DV_EmeraldMantis.html"><img loading="lazy" src="../../../content/biomes/emeraldjungle/creatures/DV_EmeraldMantis/concept/concept.png?v=1795090235" alt="Giant Orchid Mantis"><div class="item-body"><div class="item-title">Giant Orchid Mantis</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('emeraldjungle','creatures','DV_EmeraldMantis',true);">Archive</button></div></a><a class="item-card" href="../items/emeraldjungle_DV_TreeFrog.html"><img loading="lazy" src="../../../content/biomes/emeraldjungle/creatures/DV_TreeFrog/concept/concept.png?v=1795067471" alt="Giant Poison Dart Frog"><div class="item-body"><div class="item-title">Giant Poison Dart Frog</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('emeraldjungle','creatures','DV_TreeFrog',true);">Archive</button></div></a><a class="item-card" href="../items/emeraldjungle_DV_Capybara.html"><img loading="lazy" src="../../../content/biomes/emeraldjungle/creatures/DV_Capybara/concept/concept.png?v=1795090221" alt="Giant River Capybara"><div class="item-body"><div class="item-title">Giant River Capybara</div><div><span class="badge badge-shy">Shy</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('emeraldjungle','creatures','DV_Capybara',true);">Archive</button></div></a><a class="item-card" href="../items/emeraldjungle_DV_JungleCentipede.html"><img loading="lazy" src="../../../content/biomes/emeraldjungle/creatures/DV_JungleCentipede/concept/concept.png?v=1795070333" alt="Giant Temple Centipede"><div class="item-body"><div class="item-title">Giant Temple Centipede</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('emeraldjungle','creatures','DV_JungleCentipede',true);">Archive</button></div></a><a class="item-card" href="../items/emeraldjungle_DV_GoliathBeetle.html"><img loading="lazy" src="../../../content/biomes/emeraldjungle/creatures/DV_GoliathBeetle/concept/concept.png?v=1795065566" alt="Jade Goliath Beetle"><div class="item-body"><div class="item-title">Jade Goliath Beetle</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('emeraldjungle','creatures','DV_GoliathBeetle',true);">Archive</button></div></a><a class="item-card" href="../items/emeraldjungle_DV_TempleGuardian.html"><img loading="lazy" src="../../../content/biomes/emeraldjungle/creatures/DV_TempleGuardian/concept/concept.png?v=1795067466" alt="Jade Jaguar Colossus (Miniboss)"><div class="item-body"><div class="item-title">Jade Jaguar Colossus (Miniboss)</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('emeraldjungle','creatures','DV_TempleGuardian',true);">Archive</button></div></a><a class="item-card" href="../items/emeraldjungle_DV_VineStrangler.html"><img loading="lazy" src="../../../content/biomes/emeraldjungle/creatures/DV_VineStrangler/concept/concept.png?v=1795070850" alt="Living Liana-Horror"><div class="item-body"><div class="item-title">Living Liana-Horror</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('emeraldjungle','creatures','DV_VineStrangler',true);">Archive</button></div></a><a class="item-card" href="../items/emeraldjungle_DV_GiantSloth.html"><img loading="lazy" src="../../../content/biomes/emeraldjungle/creatures/DV_GiantSloth/concept/concept.png?v=1795071400" alt="Mossy Ground Sloth"><div class="item-body"><div class="item-title">Mossy Ground Sloth</div><div><span class="badge badge-shy">Shy</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('emeraldjungle','creatures','DV_GiantSloth',true);">Archive</button></div></a><a class="item-card" href="../items/emeraldjungle_DV_RiverManatee.html"><img loading="lazy" src="../../../content/biomes/emeraldjungle/creatures/DV_RiverManatee/concept/concept.png?v=1795070337" alt="Mossy River Manatee"><div class="item-body"><div class="item-title">Mossy River Manatee</div><div><span class="badge badge-neutral">Neutral</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('emeraldjungle','creatures','DV_RiverManatee',true);">Archive</button></div></a><a class="item-card" href="../items/emeraldjungle_DV_ShadowPanther.html"><img loading="lazy" src="../../../content/biomes/emeraldjungle/creatures/DV_ShadowPanther/concept/concept.png?v=1795070865" alt="Obsidian Mist-Jaguar"><div class="item-body"><div class="item-title">Obsidian Mist-Jaguar</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('emeraldjungle','creatures','DV_ShadowPanther',true);">Archive</button></div></a><a class="item-card" href="../items/emeraldjungle_DV_AmberSapGolem.html"><img loading="lazy" src="../../../content/biomes/emeraldjungle/creatures/DV_AmberSapGolem/concept/concept.png?v=1795090246" alt="Resin-Core Ooze Titan"><div class="item-body"><div class="item-title">Resin-Core Ooze Titan</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('emeraldjungle','creatures','DV_AmberSapGolem',true);">Archive</button></div></a><a class="item-card" href="../items/emeraldjungle_DV_RiverCayman.html"><img loading="lazy" src="../../../content/biomes/emeraldjungle/creatures/DV_RiverCayman/concept/concept.png?v=1794953371" alt="River Cayman"><div class="item-body"><div class="item-title">River Cayman</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('emeraldjungle','creatures','DV_RiverCayman',true);">Archive</button></div></a><a class="item-card" href="../items/emeraldjungle_DV_CanopyApe.html"><img loading="lazy" src="../../../content/biomes/emeraldjungle/creatures/DV_CanopyApe/concept/concept.png?v=1795065551" alt="Silver-Moss Canopy Ape"><div class="item-body"><div class="item-title">Silver-Moss Canopy Ape</div><div><span class="badge badge-neutral">Neutral</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('emeraldjungle','creatures','DV_CanopyApe',true);">Archive</button></div></a><a class="item-card" href="../items/emeraldjungle_DV_RiverTapir.html"><img loading="lazy" src="../../../content/biomes/emeraldjungle/creatures/DV_RiverTapir/concept/concept.png?v=1795065561" alt="Striped River Tapir"><div class="item-body"><div class="item-title">Striped River Tapir</div><div><span class="badge badge-shy">Shy</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('emeraldjungle','creatures','DV_RiverTapir',true);">Archive</button></div></a></div>
+
+  <h2 class="section-title"><span>Humanoids — Jade-Scale Saurians (5)</span></h2>
+  <div class="faction-grid"><a class="item-card" href="../items/emeraldjungle_DV_CaymanBrute.html"><img loading="lazy" src="../../../content/biomes/emeraldjungle/humanoids/DV_CaymanBrute/concept/concept.png?v=1795089926" alt="Saurian Temple Brute"><div class="item-body"><div class="item-title">Saurian Temple Brute</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('emeraldjungle','humanoids','DV_CaymanBrute',true);">Archive</button></div></a><a class="item-card" href="../items/emeraldjungle_DV_JadeSpearHunter.html"><img loading="lazy" src="../../../content/biomes/emeraldjungle/humanoids/DV_JadeSpearHunter/concept/concept.png?v=1795089916" alt="Saurian Jade-Spear Hunter"><div class="item-body"><div class="item-title">Saurian Jade-Spear Hunter</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('emeraldjungle','humanoids','DV_JadeSpearHunter',true);">Archive</button></div></a><a class="item-card" href="../items/emeraldjungle_DV_JungleShaman.html"><img loading="lazy" src="../../../content/biomes/emeraldjungle/humanoids/DV_JungleShaman/concept/concept.png?v=1795089921" alt="Saurian Venom-Priest"><div class="item-body"><div class="item-title">Saurian Venom-Priest</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('emeraldjungle','humanoids','DV_JungleShaman',true);">Archive</button></div></a><a class="item-card" href="../items/emeraldjungle_DV_SerpentKinScout.html"><img loading="lazy" src="../../../content/biomes/emeraldjungle/humanoids/DV_SerpentKinScout/concept/concept.png?v=1795089911" alt="Saurian Blowgun Scout"><div class="item-body"><div class="item-title">Saurian Blowgun Scout</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('emeraldjungle','humanoids','DV_SerpentKinScout',true);">Archive</button></div></a><a class="item-card" href="../items/emeraldjungle_DV_SunPlumePriest.html"><img loading="lazy" src="../../../content/biomes/emeraldjungle/humanoids/DV_SunPlumePriest/concept/concept.png?v=1795089932" alt="Saurian High-Warlord"><div class="item-body"><div class="item-title">Saurian High-Warlord</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('emeraldjungle','humanoids','DV_SunPlumePriest',true);">Archive</button></div></a></div>
+
+  <h2 class="section-title"><span>Points of Interest (10)</span></h2>
+  <div class="card-grid"><a class="item-card" href="../items/emeraldjungle_POI_EmeraldJungle_BambooBridge.html"><img loading="lazy" src="../../../content/biomes/emeraldjungle/pois/POI_EmeraldJungle_BambooBridge/concept/concept.png?v=1795071491" alt="Jungle Rope Crossing"><div class="item-body"><div class="item-title">Jungle Rope Crossing</div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('emeraldjungle','pois','POI_EmeraldJungle_BambooBridge',true);">Archive</button></div></a><a class="item-card" href="../items/emeraldjungle_POI_EmeraldJungle_BrazierShrine.html"><img loading="lazy" src="../../../content/biomes/emeraldjungle/pois/POI_EmeraldJungle_BrazierShrine/concept/concept.png?v=1795071506" alt="Sun-Plume Offering Post"><div class="item-body"><div class="item-title">Sun-Plume Offering Post</div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('emeraldjungle','pois','POI_EmeraldJungle_BrazierShrine',true);">Archive</button></div></a><a class="item-card" href="../items/emeraldjungle_POI_EmeraldJungle_JadeShrine.html"><img loading="lazy" src="../../../content/biomes/emeraldjungle/pois/POI_EmeraldJungle_JadeShrine/concept/concept.png?v=1795071119" alt="Overgrown Jade Idol"><div class="item-body"><div class="item-title">Overgrown Jade Idol</div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('emeraldjungle','pois','POI_EmeraldJungle_JadeShrine',true);">Archive</button></div></a><a class="item-card" href="../items/emeraldjungle_POI_EmeraldJungle_Rafflesia.html"><img loading="lazy" src="../../../content/biomes/emeraldjungle/pois/POI_EmeraldJungle_Rafflesia/concept/concept.png?v=1795071129" alt="Giant Jungle Bloom"><div class="item-body"><div class="item-title">Giant Jungle Bloom</div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('emeraldjungle','pois','POI_EmeraldJungle_Rafflesia',true);">Archive</button></div></a><a class="item-card" href="../items/emeraldjungle_POI_EmeraldJungle_RiverDock.html"><img loading="lazy" src="../../../content/biomes/emeraldjungle/pois/POI_EmeraldJungle_RiverDock/concept/concept.png?v=1795071501" alt="Mossy Stone Ghat Steps"><div class="item-body"><div class="item-title">Mossy Stone Ghat Steps</div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('emeraldjungle','pois','POI_EmeraldJungle_RiverDock',true);">Archive</button></div></a><a class="item-card" href="../items/emeraldjungle_POI_EmeraldJungle_RuinedArch.html"><img loading="lazy" src="../../../content/biomes/emeraldjungle/pois/POI_EmeraldJungle_RuinedArch/concept/concept.png?v=1795071496" alt="Root-Strangled Gate"><div class="item-body"><div class="item-title">Root-Strangled Gate</div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('emeraldjungle','pois','POI_EmeraldJungle_RuinedArch',true);">Archive</button></div></a><a class="item-card" href="../items/emeraldjungle_POI_EmeraldJungle_TempleVault.html"><img loading="lazy" src="../../../content/biomes/emeraldjungle/pois/POI_EmeraldJungle_TempleVault/concept/concept.png?v=1795071109" alt="Sunken Jade Temple"><div class="item-body"><div class="item-title">Sunken Jade Temple</div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('emeraldjungle','pois','POI_EmeraldJungle_TempleVault',true);">Archive</button></div></a><a class="item-card" href="../items/emeraldjungle_POI_EmeraldJungle_TreeVillage.html"><img loading="lazy" src="../../../content/biomes/emeraldjungle/pois/POI_EmeraldJungle_TreeVillage/concept/concept.png?v=1795071114" alt="Bamboo Canopy Outpost"><div class="item-body"><div class="item-title">Bamboo Canopy Outpost</div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('emeraldjungle','pois','POI_EmeraldJungle_TreeVillage',true);">Archive</button></div></a><a class="item-card" href="../items/emeraldjungle_POI_EmeraldJungle_WaterfallBasin.html"><img loading="lazy" src="../../../content/biomes/emeraldjungle/pois/POI_EmeraldJungle_WaterfallBasin/concept/concept.png?v=1795071124" alt="Temple Cistern Pool"><div class="item-body"><div class="item-title">Temple Cistern Pool</div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('emeraldjungle','pois','POI_EmeraldJungle_WaterfallBasin',true);">Archive</button></div></a><a class="item-card" href="../items/emeraldjungle_POI_EmeraldJungle_ZigguratAltar.html"><img loading="lazy" src="../../../content/biomes/emeraldjungle/pois/POI_EmeraldJungle_ZigguratAltar/concept/concept.png?v=1795071104" alt="Plumed Serpent Ziggurat"><div class="item-body"><div class="item-title">Plumed Serpent Ziggurat</div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('emeraldjungle','pois','POI_EmeraldJungle_ZigguratAltar',true);">Archive</button></div></a></div>
+
+  <h2 class="section-title"><span>Flora &amp; Minerals (6)</span></h2>
+  <div class="card-grid"><a class="item-card" href="../items/emeraldjungle_DV_JungleBamboo.html"><img loading="lazy" src="../../../content/biomes/emeraldjungle/flora/DV_JungleBamboo/concept/concept.png?v=1794953695" alt="Bamboo Clump"><div class="item-body"><div class="item-title">Bamboo Clump</div><div class="item-drops"><code>Wood x4–6</code></div></div></a><a class="item-card" href="../items/emeraldjungle_DV_JungleBerry.html"><img loading="lazy" src="../../../content/biomes/emeraldjungle/flora/DV_JungleBerry/concept/concept.png?v=1794953697" alt="Wild Jungle Berry"><div class="item-body"><div class="item-title">Wild Jungle Berry</div><div class="item-drops"><code>Blueberry x2–3</code></div></div></a><a class="item-card" href="../items/emeraldjungle_DV_JungleBoulder.html"><img loading="lazy" src="../../../content/biomes/emeraldjungle/flora/DV_JungleBoulder/concept/concept.png?v=1794953696" alt="Mossy River Boulder"><div class="item-body"><div class="item-title">Mossy River Boulder</div><div class="item-drops"><code>Stone x5–9</code>, <code>Flint x1–2</code> (<code>45%</code> near rivers)</div></div></a><a class="item-card" href="../items/emeraldjungle_DV_JungleFern.html"><img loading="lazy" src="../../../content/biomes/emeraldjungle/flora/DV_JungleFern/concept/concept.png?v=1794953695" alt="Giant Fern &amp; Brush"><div class="item-body"><div class="item-title">Giant Fern &amp; Brush</div><div class="item-drops"><code>Wood x1</code> (<code>60%</code>), <code>Resin x1</code> (<code>20%</code>)</div></div></a><a class="item-card" href="../items/emeraldjungle_DV_JungleKapok.html"><img loading="lazy" src="../../../content/biomes/emeraldjungle/flora/DV_JungleKapok/concept/concept.png?v=1794953693" alt="Kapok Buttress Tree"><div class="item-body"><div class="item-title">Kapok Buttress Tree</div><div class="item-drops"><code>Wood x10–14</code>, <code>FineWood x3–5</code>, <code>ElderBark x2–4</code>, <code>Resin x1–3</code></div></div></a><a class="item-card" href="../items/emeraldjungle_DV_JunglePalm.html"><img loading="lazy" src="../../../content/biomes/emeraldjungle/flora/DV_JunglePalm/concept/concept.png?v=1794953694" alt="Jungle Palm"><div class="item-body"><div class="item-title">Jungle Palm</div><div class="item-drops"><code>Wood x6–9</code></div></div></a></div>
+
+  <h2 class="section-title"><span>Props (5)</span></h2>
+  <div class="card-grid"><a class="item-card" href="../items/emeraldjungle_DV_JungleKapok_Log.html"><div class="item-placeholder">3D Asset</div><div class="item-body"><div class="item-title">DV_JungleKapok_Log</div></div></a><a class="item-card" href="../items/emeraldjungle_DV_JungleKapok_Stub.html"><div class="item-placeholder">3D Asset</div><div class="item-body"><div class="item-title">DV_JungleKapok_Stub</div></div></a><a class="item-card" href="../items/emeraldjungle_DV_JunglePalm_Log.html"><div class="item-placeholder">3D Asset</div><div class="item-body"><div class="item-title">DV_JunglePalm_Log</div></div></a><a class="item-card" href="../items/emeraldjungle_DV_JunglePalm_Stub.html"><div class="item-placeholder">3D Asset</div><div class="item-body"><div class="item-title">DV_JunglePalm_Stub</div></div></a><a class="item-card" href="../items/emeraldjungle_TrophyJungleViper.html"><img loading="lazy" src="../../../content/biomes/emeraldjungle/props/TrophyJungleViper/concept/concept.png?v=1794953707" alt="TrophyJungleViper"><div class="item-body"><div class="item-title">TrophyJungleViper</div></div></a></div>
+  <details class="archive-details"><summary>Archived Concepts (2)</summary><div class="card-grid"><a class="item-card" href="../items/emeraldjungle_DV_JaguarStalker.html"><div class="item-placeholder">3D Asset</div><div class="item-body"><div class="item-title">DV_JaguarStalker</div><div><span class="badge badge-archived">Archived</span></div></div></a><a class="item-card" href="../items/emeraldjungle_DV_JungleViper.html"><div class="item-placeholder">3D Asset</div><div class="item-body"><div class="item-title">DV_JungleViper</div><div><span class="badge badge-archived">Archived</span></div></div></a></div></details>
+</main>
+<script>
+async function toggleArchive(biomeSlug, bucket, itemId, archiveState) {
+  try {
+    const res = await fetch('/api/archive', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ biome: biomeSlug, bucket, id: itemId, archived: archiveState })
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    location.reload();
+  } catch (err) {
+    console.error('Archival update failed:', err);
+  }
+}
+</script>
+</body>
+</html>

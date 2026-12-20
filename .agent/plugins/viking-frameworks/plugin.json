@@ -1,0 +1,11 @@
+{
+  "name": "viking-frameworks",
+  "displayName": "DigitalVikings Core Frameworks (VikingLib & VikingAI)",
+  "description": "Unified architectural reference and developer guide for DigitalVikings foundational libraries: VikingLib (6-phase combat damage pipeline, 3-tier math, character stats, weapon profiles, status effects, HitData protocol) and VikingAI (brain pipeline, spatial grid, context steering, smart affordances, sensory perception, and NPC simulation).",
+  "version": "1.0.0",
+  "suggestedPrompts": [
+    "How do I implement custom damage modifiers or status effects in VikingLib?",
+    "How do I configure custom creature AI tactics or NPC affordances in VikingAI?",
+    "Explain the cross-library integration between VikingLib and VikingAI."
+  ]
+}

@@ -1,0 +1,19 @@
+<Project>
+  <PropertyGroup>
+    <!-- Path to your Valheim installation folder containing valheim_Data -->
+    <ValheimPath Condition="'$(ValheimPath)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Valheim</ValheimPath>
+
+    <!-- Active mod manager: Gale or r2modman -->
+    <ModManager Condition="'$(ModManager)' == ''">Gale</ModManager>
+
+    <!-- Active profile name for automatic test deployment -->
+    <Profile Condition="'$(Profile)' == ''">DEV</Profile>
+
+    <!-- Backward-compatibility alias for older tooling -->
+    <R2ModmanProfile>$(Profile)</R2ModmanProfile>
+
+    <!-- Path where compiled mod DLLs are automatically deployed after building -->
+    <DeployPath Condition="'$(ModManager)' == 'Gale'">$(APPDATA)\com.kesomannen.gale\valheim\profiles\$(Profile)\BepInEx\plugins\$(AssemblyName)</DeployPath>
+    <DeployPath Condition="'$(ModManager)' != 'Gale'">$(APPDATA)\r2modmanPlus-local\Valheim\profiles\$(Profile)\BepInEx\plugins\$(AssemblyName)</DeployPath>
+  </PropertyGroup>
+</Project>

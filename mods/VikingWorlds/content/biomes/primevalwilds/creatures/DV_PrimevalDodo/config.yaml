@@ -1,0 +1,45 @@
+id: DV_PrimevalDodo
+name: Primeval Dodo
+biome: Primeval Wilds
+category: Creature
+in_game: false
+archived: false
+fantasy:
+  summary: Small — Plump, flightless prehistoric bird waddling through cycad fern
+    mats as ambient forage prey
+  ecology_role: Small — Plump, flightless prehistoric bird waddling through cycad
+    fern mats as ambient forage prey
+ai:
+  temperament: Shy
+  faction: AshlandsMonsters
+  ai_type: AnimalAI
+  pack_behavior: Herd
+  tameable: false
+  alert_range_m: 14.0
+stats:
+  health: 900
+  walk_speed: 2.2
+  run_speed: 6.5
+  size_class: Medium
+combat:
+  attacks: []
+  weaknesses: []
+  resistances: []
+spawning:
+  time_of_day: Always
+  max_spawned: 6
+  group_min: 1
+  group_max: 3
+  altitude_min_m: 1.0
+  altitude_max_m: 120.0
+drops:
+  trophy_prefab: TrophyDodo
+  items:
+  - prefab: Feathers
+    min: 2
+    max: 3
+    chance: 1.0
+  - prefab: ChickenMeat
+    min: 1
+    max: 2
+    chance: 1.0

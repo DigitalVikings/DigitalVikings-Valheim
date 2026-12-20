@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://digitalvikings.dev/schemas/vikingworlds-creature.schema.json",
+  "title": "VikingWorlds Creature & Humanoid Data Model",
+  "description": "Canonical creature specification combining vanilla Valheim Character/MonsterAI/SpawnData/CharacterDrop fields with DigitalVikings fantasy, ecology, and asset pointers.",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "biome",
+    "category",
+    "in_game",
+    "archived",
+    "fantasy",
+    "ai",
+    "stats",
+    "combat",
+    "spawning",
+    "drops"
+  ],
+  "properties": {
+    "id": { "type": "string", "pattern": "^DV_[A-Za-z0-9_]+$" },
+    "name": { "type": "string", "minLength": 2 },
+    "biome": { "type": "string" },
+    "category": { "type": "string", "enum": ["Creature", "Humanoid", "Boss"] },
+    "in_game": { "type": "boolean" },
+    "archived": { "type": "boolean" },
+    "vanilla_rig_proxy": { "type": ["string", "null"] },
+    "loadouts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "equipment": { "type": "array", "items": { "type": "string" } },
+          "variant": { "type": ["string", "null"] },
+          "weight": { "type": "number" }
+        }
+      }
+    },
+    "fantasy": {
+      "type": "object",
+      "required": ["summary", "ecology_role"],
+      "properties": {
+        "summary": { "type": "string" },
+        "ecology_role": { "type": "string" }
+      }
+    },
+    "ai": {
+      "type": "object",
+      "required": ["temperament", "faction", "ai_type", "pack_behavior", "tameable", "alert_range_m"],
+      "properties": {
+        "temperament": { "type": "string", "enum": ["Hostile", "Neutral", "Shy"] },
+        "faction": { "type": "string" },
+        "ai_type": { "type": "string", "enum": ["MonsterAI", "AnimalAI"] },
+        "pack_behavior": { "type": "string", "enum": ["Solitary", "Pair", "Pack", "Herd", "Boss"] },
+        "tameable": { "type": "boolean" },
+        "alert_range_m": { "type": "number", "minimum": 1 }
+      }
+    },
+    "stats": {
+      "type": "object",
+      "required": ["health", "walk_speed", "run_speed", "size_class"],
+      "properties": {
+        "health": { "type": "number", "minimum": 1 },
+        "walk_speed": { "type": "number", "minimum": 0 },
+        "run_speed": { "type": "number", "minimum": 0 },
+        "size_class": { "type": "string", "enum": ["Small", "Medium", "Large", "Huge", "Boss"] }
+      }
+    },
+    "combat": {
+      "type": "object",
+      "required": ["attacks", "weaknesses", "resistances"],
+      "properties": {
+        "attacks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "damage_types"],
+            "properties": {
+              "name": { "type": "string" },
+              "damage_types": { "type": "array", "items": { "type": "string" } },
+              "notes": { "type": "string" }
+            }
+          }
+        },
+        "weaknesses": { "type": "array", "items": { "type": "string" } },
+        "resistances": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "spawning": {
+      "type": "object",
+      "required": ["time_of_day", "max_spawned", "group_min", "group_max", "altitude_min_m", "altitude_max_m"],
+      "properties": {
+        "time_of_day": { "type": "string", "enum": ["Always", "Day", "Night", "Altar", "POI"] },
+        "max_spawned": { "type": "integer", "minimum": 1 },
+        "group_min": { "type": "integer", "minimum": 1 },
+        "group_max": { "type": "integer", "minimum": 1 },
+        "altitude_min_m": { "type": "number" },
+        "altitude_max_m": { "type": "number" }
+      }
+    },
+    "drops": {
+      "type": "object",
+      "required": ["items", "trophy_prefab"],
+      "properties": {
+        "trophy_prefab": { "type": ["string", "null"] },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["prefab", "min", "max", "chance"],
+            "properties": {
+              "prefab": { "type": "string" },
+              "min": { "type": "integer", "minimum": 0 },
+              "max": { "type": "integer", "minimum": 1 },
+              "chance": { "type": "number", "minimum": 0, "maximum": 1 }
+            }
+          }
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,9 @@
+id: DV_CanyonJuniper
+name: Gnarled Canyon Juniper
+biome: Badlands (Red Canyon)
+category: Flora
+kind: Tree (Small-Medium)
+in_game: true
+archived: false
+description: Tree (Small-Medium) — New Simple Tree (twisted dry wood)
+drops_html: <code>Wood x5–8</code>, <code>FineWood x2–3</code>

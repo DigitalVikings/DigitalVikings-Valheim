@@ -1,0 +1,53 @@
+id: DV_RhinoJuggernaut
+name: Gnoll-Kin Rhino-Juggernaut
+biome: Savannah
+category: Humanoid
+in_game: false
+archived: false
+fantasy:
+  summary: massive hulking hunched Savannah gnoll-kin spotted hyena-folk juggernaut
+    with a huge scarred spotted hyena head, thick snarling dark jaws, notched rounded
+    hyena ears, bristling black neck mane, fierce amber eyes, strictly NOT a human
+    face, spotted furred giant frame clad in thick riveted grey rhinoceros-hide plate
+    armor with tarnished bronze studs, digitigrade clawed hyena legs, carrying a towering
+    spiked rhino-hide shield and heavy bronze war-mace
+  ecology_role: Hostile humanoid of Savannah
+ai:
+  temperament: Hostile
+  faction: AshlandsMonsters
+  ai_type: MonsterAI
+  pack_behavior: Pack
+  tameable: false
+  alert_range_m: 22.0
+stats:
+  health: 900
+  walk_speed: 2.2
+  run_speed: 5.2
+  size_class: Medium
+combat:
+  attacks:
+  - name: Primary Strike
+    damage_types:
+    - Slash
+    notes: Placeholder combat profile pending Phase 3 tuning.
+  weaknesses: []
+  resistances: []
+spawning:
+  time_of_day: POI
+  max_spawned: 4
+  group_min: 2
+  group_max: 4
+  altitude_min_m: 1.0
+  altitude_max_m: 120.0
+drops:
+  trophy_prefab: null
+  items:
+  - prefab: Coins
+    min: 12
+    max: 24
+    chance: 0.8
+  - prefab: FlametalOre
+    min: 1
+    max: 2
+    chance: 0.25
+loadouts: []

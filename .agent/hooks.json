@@ -1,0 +1,23 @@
+{
+  "auto-verify": {
+    "PostToolUse": [
+      {
+        "matcher": "edit_file|write_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"./scripts/track-modified-mods.ps1\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"./scripts/auto-verify-mods.ps1\"",
+        "timeout": 120
+      }
+    ]
+  }
+}

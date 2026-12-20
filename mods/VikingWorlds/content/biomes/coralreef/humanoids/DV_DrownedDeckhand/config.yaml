@@ -1,0 +1,53 @@
+id: DV_DrownedDeckhand
+name: Gill-Kin Cutlass Raider
+biome: Coral Reef
+category: Humanoid
+in_game: false
+archived: false
+fantasy:
+  summary: lean amphibious Coral Reef abyssal gill-kin aquatic warrior with wet slate-teal
+    shark-and-fish scaled skin, predatory non-human fish-man head with sharp serrated
+    teeth, deep sunken glowing pale cyan eyes, swept-back spiny dorsal fin crest on
+    skull, open crimson gill slits along neck and ribs, strictly NOT a human face,
+    webbed clawed hands and webbed clawed feet with forearm fins, wearing barnacle-crusted
+    shipwreck leather straps and kelp sash, wielding a rusted notched boarding cutlass
+  ecology_role: Hostile humanoid of Coral Reef
+ai:
+  temperament: Hostile
+  faction: SeaMonsters
+  ai_type: MonsterAI
+  pack_behavior: Pack
+  tameable: false
+  alert_range_m: 22.0
+stats:
+  health: 260
+  walk_speed: 2.2
+  run_speed: 5.2
+  size_class: Medium
+combat:
+  attacks:
+  - name: Primary Strike
+    damage_types:
+    - Slash
+    notes: Placeholder combat profile pending Phase 3 tuning.
+  weaknesses: []
+  resistances: []
+spawning:
+  time_of_day: POI
+  max_spawned: 4
+  group_min: 2
+  group_max: 4
+  altitude_min_m: -8.0
+  altitude_max_m: -0.5
+drops:
+  trophy_prefab: null
+  items:
+  - prefab: Coins
+    min: 8
+    max: 16
+    chance: 0.8
+  - prefab: BlackMetalScrap
+    min: 1
+    max: 2
+    chance: 1.0
+loadouts: []

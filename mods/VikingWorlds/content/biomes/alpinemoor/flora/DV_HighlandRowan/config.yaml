@@ -1,0 +1,9 @@
+id: DV_HighlandRowan
+name: Stunted Highland Rowan
+biome: Alpine Moor
+category: Flora
+kind: Tree (Small)
+in_game: false
+archived: false
+description: Tree (Small) — Built 3D Mesh (assets/alpinemoor/)
+drops_html: <code>Wood x5–8</code>, <code>FineWood x2–3</code>

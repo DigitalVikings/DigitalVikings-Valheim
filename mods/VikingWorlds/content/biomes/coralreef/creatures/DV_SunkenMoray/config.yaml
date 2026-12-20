@@ -1,0 +1,51 @@
+id: DV_SunkenMoray
+name: Giant Lagoon Moray
+biome: Coral Reef
+category: Creature
+in_game: false
+archived: false
+fantasy:
+  summary: Large (Aquatic) — Lunges from deep reef crevices & flooded arches
+  ecology_role: Large (Aquatic) — Lunges from deep reef crevices & flooded arches
+ai:
+  temperament: Hostile
+  faction: SeaMonsters
+  ai_type: MonsterAI
+  pack_behavior: Solitary
+  tameable: false
+  alert_range_m: 22.0
+stats:
+  health: 260
+  walk_speed: 2.2
+  run_speed: 5.2
+  size_class: Medium
+combat:
+  attacks:
+  - name: Primary Strike
+    damage_types:
+    - Slash
+    notes: Placeholder combat profile pending Phase 3 tuning.
+  weaknesses: []
+  resistances: []
+spawning:
+  time_of_day: Always
+  max_spawned: 4
+  group_min: 1
+  group_max: 3
+  altitude_min_m: -8.0
+  altitude_max_m: -0.5
+drops:
+  trophy_prefab: TrophySunkenMoray
+  items:
+  - prefab: Bloodbag
+    min: 2
+    max: 2
+    chance: 1.0
+  - prefab: Entrails
+    min: 1
+    max: 2
+    chance: 1.0
+  - prefab: FishRaw
+    min: 3
+    max: 4
+    chance: 1.0

@@ -1,0 +1,12 @@
+id: DV_BasaltHexCluster
+name: Geothermal Basalt Pillar
+biome: Permafrost Tundra
+category: Flora
+kind: Ore / Rock (Geothermal POI Only)
+in_game: false
+archived: false
+description: Ore / Rock (Geothermal POI Only) — Built 3D Hero Rock (clustered hex
+  organ-pipes)
+drops_html: <code>Stone x6–10</code>, <strong><code>BlackMarble</code> / <code>Grausten</code>
+  x3–5</strong>, <code>Obsidian x2–4</code>, <code>CopperOre</code> / <code>IronScrap</code>
+  / <code>SilverOre</code> (<code>40%</code>), <code>Coal x2–4</code>

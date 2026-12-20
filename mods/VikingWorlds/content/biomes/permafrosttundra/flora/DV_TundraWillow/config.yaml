@@ -1,0 +1,9 @@
+id: DV_TundraWillow
+name: Rare Frozen Scrub
+biome: Permafrost Tundra
+category: Flora
+kind: Bush / Deadwood (Sparse)
+in_game: false
+archived: false
+description: Bush / Deadwood (Sparse) — Built 3D Mesh (assets/permafrosttundra/)
+drops_html: <code>Wood x2–4</code>

@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Primeval Wilds — VikingWorlds Wiki</title>
+<style>
+:root {
+  --bg: #0f1216;
+  --surface: #171b22;
+  --surface-2: #1f252f;
+  --border: #2c3442;
+  --text: #e6dfd1;
+  --muted: #9aa3b2;
+  --gold: #e0b354;
+  --live: #3fb950;
+  --staged: #58a6ff;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  background: var(--bg); color: var(--text); line-height: 1.55;
+}
+a { color: var(--gold); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.topbar {
+  background: #0b0d11; border-bottom: 1px solid var(--border);
+  padding: 14px 28px; display: flex; justify-content: space-between; align-items: center;
+  position: sticky; top: 0; z-index: 20;
+}
+.brand { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.04em; color: var(--gold); }
+.nav { display: flex; gap: 18px; font-size: 0.92rem; flex-wrap: wrap; }
+.container { max-width: 1320px; margin: 0 auto; padding: 28px 24px 64px; }
+.hero {
+  background: linear-gradient(135deg, #181d26 0%, #12161d 100%);
+  border: 1px solid var(--border); border-radius: 14px; padding: 24px 28px; margin-bottom: 24px;
+}
+.hero-split {
+  display: grid; grid-template-columns: minmax(260px, 400px) 1fr; gap: 24px; align-items: center;
+}
+.hero-art {
+  border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: #1c2026;
+}
+.hero-art img { width: 100%; display: block; object-fit: cover; aspect-ratio: 16 / 9; }
+.hero h1 { margin: 0 0 8px; font-size: 2rem; color: #f6efe0; }
+.hero p { margin: 0; color: var(--muted); max-width: 860px; }
+.readme-kv {
+  display: grid; grid-template-columns: 140px 1fr; gap: 6px 14px; margin-top: 12px; font-size: 0.9rem;
+}
+.readme-kv dt { color: var(--gold); font-weight: 600; }
+.readme-kv dd { margin: 0; color: var(--muted); }
+.timeline-wrap {
+  margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border);
+}
+.timeline-header {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 0.84rem; color: var(--muted); margin-bottom: 12px;
+}
+.timeline-track {
+  position: relative; height: 8px; background: var(--surface-2);
+  border-radius: 999px; border: 1px solid var(--border); margin: 18px 54px 40px;
+}
+.timeline-tick {
+  position: absolute; top: 50%; transform: translate(-50%, -50%);
+  width: 10px; height: 10px; border-radius: 50%; background: #465063; border: 2px solid #171b22;
+}
+.timeline-tick-label {
+  position: absolute; top: 15px; left: 50%; transform: translateX(-50%);
+  white-space: nowrap; font-size: 0.72rem; color: var(--muted); text-align: center;
+}
+.timeline-marker {
+  position: absolute; top: 50%; transform: translate(-50%, -50%);
+  width: 18px; height: 18px; border-radius: 50%; background: var(--gold);
+  border: 3px solid #12151a; box-shadow: 0 0 0 3px rgba(224,179,84,0.32); z-index: 2;
+}
+@media (max-width: 820px) {
+  .hero-split { grid-template-columns: 1fr; }
+  .readme-kv { grid-template-columns: 1fr; gap: 2px; }
+  .timeline-track { margin: 18px 16px 38px; }
+}
+.stat-pill {
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: 999px; padding: 5px 13px; font-size: 0.84rem; color: var(--text);
+}
+.badge {
+  display: inline-block; padding: 2px 9px; border-radius: 999px;
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+}
+.badge-boss { background: rgba(217,119,66,0.18); color: #f09760; border: 1px solid rgba(217,119,66,0.45); }
+.badge-hostile { background: rgba(229,83,75,0.16); color: #f47067; border: 1px solid rgba(229,83,75,0.42); }
+.badge-neutral { background: rgba(88,166,255,0.14); color: #79c0ff; border: 1px solid rgba(88,166,255,0.38); }
+.badge-shy { background: rgba(63,185,80,0.14); color: #56d364; border: 1px solid rgba(63,185,80,0.38); }
+.badge-archived { background: rgba(154,163,178,0.16); color: #b5bcc9; border: 1px solid rgba(154,163,178,0.4); }
+
+.tier-matrix { display: flex; flex-direction: column; gap: 20px; }
+.tier-row {
+  display: grid; grid-template-columns: 240px 1fr; gap: 18px; align-items: stretch;
+  padding-bottom: 20px; border-bottom: 1px solid rgba(44,52,66,0.55);
+}
+.tier-row:last-child { border-bottom: none; padding-bottom: 0; }
+.vanilla-card {
+  background: #12151b; border: 1px dashed #323b4a; border-radius: 12px;
+  padding: 16px 18px; display: flex; flex-direction: column; justify-content: center; gap: 6px;
+  pointer-events: none; user-select: none; opacity: 0.88;
+}
+.vanilla-card h2 { margin: 0; font-size: 1.15rem; color: #cfd6e3; }
+.vanilla-badge {
+  display: inline-block; width: fit-content; padding: 2px 9px; border-radius: 999px;
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  background: rgba(154,163,178,0.12); color: var(--muted); border: 1px solid rgba(154,163,178,0.3);
+}
+.tier-custom-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 18px; }
+.tier-empty {
+  display: flex; align-items: center; padding: 14px 18px; border-radius: 12px;
+  border: 1px dashed rgba(44,52,66,0.45); color: #566070; font-size: 0.88rem;
+}
+@media (max-width: 820px) { .tier-row { grid-template-columns: 1fr; } }
+
+.biome-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  overflow: hidden; display: flex; flex-direction: column; transition: transform .15s, border-color .15s;
+}
+.biome-card:hover { transform: translateY(-3px); border-color: var(--gold); text-decoration: none; }
+.biome-card img { width: 100%; height: 190px; object-fit: cover; background: #1e2126; display: block; }
+.biome-card-body { padding: 16px 18px; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.biome-card h2 { margin: 0; font-size: 1.18rem; color: #f6efe0; }
+.biome-meta { font-size: 0.84rem; color: var(--muted); }
+.concept-note { font-size: 0.82rem; color: var(--muted); }
+
+.section-title {
+  margin: 34px 0 14px; font-size: 1.4rem; color: #f4ebd8;
+  border-bottom: 1px solid var(--border); padding-bottom: 8px;
+  display: flex; justify-content: space-between; align-items: baseline;
+}
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+.faction-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+.item-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  overflow: hidden; display: flex; flex-direction: column; transition: transform .13s, border-color .13s;
+}
+.item-card:hover { transform: translateY(-2px); border-color: var(--gold); text-decoration: none; }
+.item-card img { width: 100%; height: 170px; object-fit: contain; background: #22252a; display: block; }
+.item-placeholder {
+  width: 100%; height: 170px; background: #1c2026; display: flex;
+  align-items: center; justify-content: center; color: #6e7785; font-size: 0.85rem;
+}
+.item-body { padding: 11px 13px; display: flex; flex-direction: column; gap: 5px; }
+.item-title { font-weight: 600; font-size: 0.94rem; color: #f0e8d6; }
+.item-drops { font-size: 0.8rem; color: var(--muted); }
+.item-drops code { background: var(--surface-2); padding: 1px 5px; border-radius: 4px; color: #dcd4c4; }
+
+.detail-layout {
+  display: grid; grid-template-columns: minmax(280px, 480px) 1fr; gap: 28px; align-items: start;
+}
+@media (max-width: 880px) { .detail-layout { grid-template-columns: 1fr; } }
+.detail-panel {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px 24px;
+}
+.detail-media {
+  background: #22252a; border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+}
+.detail-media img { width: 100%; display: block; object-fit: contain; max-height: 460px; }
+code { background: var(--surface-2); padding: 2px 6px; border-radius: 5px; font-size: 0.85em; }
+.model-grid { display: grid; grid-template-columns: repeat(2, minmax(220px, 1fr)); gap: 14px; margin-top: 18px; }
+@media (max-width: 680px) { .model-grid { grid-template-columns: 1fr; } }
+.model-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+.model-box h3 { margin: 0 0 8px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--gold); }
+.model-kv { display: grid; grid-template-columns: 110px 1fr; gap: 5px 10px; margin: 0; font-size: 0.85rem; }
+.model-kv dt { color: var(--muted); }
+.model-kv dd { margin: 0; color: #ece4d4; overflow-wrap: anywhere; }
+.chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.chip { background: rgba(255,255,255,0.06); border: 1px solid var(--border); border-radius: 6px; padding: 2px 8px; font-size: 0.78rem; color: #dcd4c4; }
+
+.archive-btn {
+  margin-top: 6px; width: fit-content; padding: 3px 9px; border-radius: 6px;
+  font-size: 0.74rem; font-weight: 600; cursor: pointer;
+  background: rgba(229,83,75,0.10); color: #e68a84; border: 1px solid rgba(229,83,75,0.32);
+  transition: background .12s, border-color .12s;
+}
+.archive-btn:hover { background: rgba(229,83,75,0.22); border-color: rgba(229,83,75,0.6); }
+.archive-btn.restore {
+  background: rgba(63,185,80,0.10); color: #7ee787; border: 1px solid rgba(63,185,80,0.32);
+}
+.archive-btn.restore:hover { background: rgba(63,185,80,0.22); border-color: rgba(63,185,80,0.6); }
+.archive-details { margin-top: 38px; border: 1px dashed var(--border); border-radius: 10px; padding: 14px 18px; background: #14171c; }
+.archive-details summary { cursor: pointer; color: var(--muted); font-weight: 600; font-size: 1rem; }
+.archive-details[open] summary { margin-bottom: 16px; color: #dcd4c4; }
+.tool-btn {
+  padding: 5px 11px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+  background: var(--surface-2); color: #dcd4c4; border: 1px solid var(--border);
+}
+.tool-btn:hover { border-color: var(--gold); color: #f6efe0; }
+.tool-btn.active { background: rgba(217,119,66,0.2); border-color: #f09760; color: #f6efe0; }
+.tool-btn.primary { background: rgba(63,185,80,0.16); border-color: rgba(63,185,80,0.48); color: #7ee787; }
+.tool-btn.primary:hover { background: rgba(63,185,80,0.28); }
+.edit-form { display: none; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
+.edit-form.open { display: block; }
+.edit-grid { display: grid; grid-template-columns: repeat(2, minmax(180px, 1fr)); gap: 10px 14px; }
+@media (max-width: 680px) { .edit-grid { grid-template-columns: 1fr; } }
+.edit-field { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; color: var(--muted); }
+.edit-field.full { grid-column: 1 / -1; }
+.edit-field input, .edit-field select, .edit-field textarea {
+  background: #14171c; color: #f0e8d6; border: 1px solid var(--border); border-radius: 6px;
+  padding: 6px 8px; font-family: inherit; font-size: 0.84rem;
+}
+.edit-field textarea { min-height: 62px; resize: vertical; }
+.inpaint-panel { display: none; margin-top: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+.inpaint-panel.open { display: block; }
+.inpaint-stage { position: relative; display: inline-block; width: 100%; }
+.inpaint-stage img { width: 100%; display: block; user-select: none; }
+#inpaint-canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
+.inpaint-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
+.inpaint-status { margin-top: 8px; font-size: 0.8rem; color: var(--muted); white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../index.html">⚔ VikingWorlds — Biome Atlas</a>
+  <nav class="nav"><a href="../index.html">Atlas</a><a href="../biomes/badlands.html">Badlands</a><a href="../biomes/borealfen.html">Boreal Peat Fen</a><a href="../biomes/alpinemoor.html">Alpine Moor</a><a href="../biomes/emeraldjungle.html">Emerald Jungle</a><a href="../biomes/coralreef.html">Coral Reef</a><a href="../biomes/permafrosttundra.html">Permafrost Tundra</a><a href="../biomes/primevalwilds.html">Primeval Wilds</a><a href="../biomes/savannah.html">Savannah</a></nav>
+</header>
+<main class="container">
+  <section class="hero" style="border-left: 5px solid #c89b3c;">
+    <div class="hero-split">
+      <div class="hero-art"><a href="../../../content/biomes/primevalwilds/banner.png?v=1795362767" target="_blank"><img src="../../../content/biomes/primevalwilds/banner.png?v=1795362767" alt="Primeval Wilds"></a></div>
+      <div>
+        <h1>Primeval Wilds</h1>
+        <p>Primordial cycad valleys, steaming amber tar mires, and roaming prehistoric dinosaurs in the Far West.</p>
+        <dl class="readme-kv">
+          <dt>Core Fantasy</dt><dd>An endgame living-beast frontier where Raptor packs, Triceratops herds, and Tyrannosaurs clash over tar pools.</dd>
+          <dt>Terrain</dt><dd>Deep volcanic loam, chartreuse fiddlehead fern beds, bubbling tar/amber basins, and giant cycad silhouettes.</dd>
+          <dt>Atmosphere</dt><dd>Warm humid amber light, sudden tropical steam haze, heavy downpours, and resonant dinosaur bellows.</dd>
+          <dt>Progression</dt><dd>Endgame (Mistlands/Ashlands gear); yields Fiddlehead, Tar, BlackMarble, and deep FlametalOre.</dd>
+        </dl>
+      </div>
+    </div>
+    <div class="timeline-wrap">
+      <div class="timeline-header">
+        <strong>Difficulty Timeline</strong>
+        <span>7.0 / 8.0 — Ashlands Endgame</span>
+      </div>
+      <div class="timeline-track">
+        <div class="timeline-tick" style="left:0.00%;"><div class="timeline-tick-label">1 · Meadows</div></div><div class="timeline-tick" style="left:14.29%;"><div class="timeline-tick-label">2 · Black Forest</div></div><div class="timeline-tick" style="left:28.57%;"><div class="timeline-tick-label">3 · Swamp</div></div><div class="timeline-tick" style="left:42.86%;"><div class="timeline-tick-label">4 · Mountain</div></div><div class="timeline-tick" style="left:57.14%;"><div class="timeline-tick-label">5 · Plains</div></div><div class="timeline-tick" style="left:71.43%;"><div class="timeline-tick-label">6 · Mistlands</div></div><div class="timeline-tick" style="left:85.71%;"><div class="timeline-tick-label">7 · Ashlands</div></div><div class="timeline-tick" style="left:100.00%;"><div class="timeline-tick-label">8 · Deep North</div></div>
+        <div class="timeline-marker" style="left:85.71%;" title="Primeval Wilds (7.0/8.0)"></div>
+      </div>
+    </div>
+  </section>
+
+  <h2 class="section-title"><span>Creatures (25)</span></h2>
+  <div class="card-grid"><a class="item-card" href="../items/primevalwilds_DV_Boss_AmberTyrant.html"><img loading="lazy" src="../../../content/biomes/primevalwilds/creatures/DV_Boss_AmberTyrant/concept/concept.png?v=1795070919" alt="Tar-Crowned Giga-Rex"><div class="item-body"><div class="item-title">Tar-Crowned Giga-Rex</div><div><span class="badge badge-boss">Forsaken Boss</span> <span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('primevalwilds','creatures','DV_Boss_AmberTyrant',true);">Archive</button></div></a><a class="item-card" href="../items/primevalwilds_DV_FossilRex.html"><img loading="lazy" src="../../../content/biomes/primevalwilds/creatures/DV_FossilRex/concept/concept.png?v=1795070934" alt="Animated Fossil Revenant"><div class="item-body"><div class="item-title">Animated Fossil Revenant</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('primevalwilds','creatures','DV_FossilRex',true);">Archive</button></div></a><a class="item-card" href="../items/primevalwilds_DV_ApexTyrannosaur.html"><img loading="lazy" src="../../../content/biomes/primevalwilds/creatures/DV_ApexTyrannosaur/concept/concept.png?v=1794954731" alt="Apex Tyrannosaur"><div class="item-body"><div class="item-title">Apex Tyrannosaur</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('primevalwilds','creatures','DV_ApexTyrannosaur',true);">Archive</button></div></a><a class="item-card" href="../items/primevalwilds_DV_AnkyloClub.html"><img loading="lazy" src="../../../content/biomes/primevalwilds/creatures/DV_AnkyloClub/concept/concept.png?v=1795363766" alt="Armored Ankylosaurus"><div class="item-body"><div class="item-title">Armored Ankylosaurus</div><div><span class="badge badge-neutral">Neutral</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('primevalwilds','creatures','DV_AnkyloClub',true);">Archive</button></div></a><a class="item-card" href="../items/primevalwilds_DV_Parasaur.html"><img loading="lazy" src="../../../content/biomes/primevalwilds/creatures/DV_Parasaur/concept/concept.png?v=1795090395" alt="Crested Parasaurolophus"><div class="item-body"><div class="item-title">Crested Parasaurolophus</div><div><span class="badge badge-shy">Shy</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('primevalwilds','creatures','DV_Parasaur',true);">Archive</button></div></a><a class="item-card" href="../items/primevalwilds_DV_Pteranodon.html"><img loading="lazy" src="../../../content/biomes/primevalwilds/creatures/DV_Pteranodon/concept/concept.png?v=1795090376" alt="Crested Pteranodon"><div class="item-body"><div class="item-title">Crested Pteranodon</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('primevalwilds','creatures','DV_Pteranodon',true);">Archive</button></div></a><a class="item-card" href="../items/primevalwilds_DV_PachyRammer.html"><img loading="lazy" src="../../../content/biomes/primevalwilds/creatures/DV_PachyRammer/concept/concept.png?v=1795090399" alt="Dome-Head Pachycephalosaur"><div class="item-body"><div class="item-title">Dome-Head Pachycephalosaur</div><div><span class="badge badge-neutral">Neutral</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('primevalwilds','creatures','DV_PachyRammer',true);">Archive</button></div></a><a class="item-card" href="../items/primevalwilds_DV_DilophoSpitter.html"><img loading="lazy" src="../../../content/biomes/primevalwilds/creatures/DV_DilophoSpitter/concept/concept.png?v=1795067543" alt="Frilled Dilophosaurus"><div class="item-body"><div class="item-title">Frilled Dilophosaurus</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('primevalwilds','creatures','DV_DilophoSpitter',true);">Archive</button></div></a><a class="item-card" href="../items/primevalwilds_DV_Arthropleura.html"><img loading="lazy" src="../../../content/biomes/primevalwilds/creatures/DV_Arthropleura/concept/concept.png?v=1795070432" alt="Giant Armored Millipede"><div class="item-body"><div class="item-title">Giant Armored Millipede</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('primevalwilds','creatures','DV_Arthropleura',true);">Archive</button></div></a><a class="item-card" href="../items/primevalwilds_DV_CarnoBull.html"><img loading="lazy" src="../../../content/biomes/primevalwilds/creatures/DV_CarnoBull/concept/concept.png?v=1795070412" alt="Horned Carnotaurus"><div class="item-body"><div class="item-title">Horned Carnotaurus</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('primevalwilds','creatures','DV_CarnoBull',true);">Archive</button></div></a><a class="item-card" href="../items/primevalwilds_DV_TrikeCharger.html"><img loading="lazy" src="../../../content/biomes/primevalwilds/creatures/DV_TrikeCharger/concept/concept.png?v=1795044288" alt="Horned Triceratops"><div class="item-body"><div class="item-title">Horned Triceratops</div><div><span class="badge badge-neutral">Neutral</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('primevalwilds','creatures','DV_TrikeCharger',true);">Archive</button></div></a><a class="item-card" href="../items/primevalwilds_DV_BrontoTitan.html"><img loading="lazy" src="../../../content/biomes/primevalwilds/creatures/DV_BrontoTitan/concept/concept.png?v=1795090381" alt="Mossy Brontosaur Titan"><div class="item-body"><div class="item-title">Mossy Brontosaur Titan</div><div><span class="badge badge-neutral">Neutral</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('primevalwilds','creatures','DV_BrontoTitan',true);">Archive</button></div></a><a class="item-card" href="../items/primevalwilds_DV_Dromaeosaur.html"><img loading="lazy" src="../../../content/biomes/primevalwilds/creatures/DV_Dromaeosaur/concept/concept.png?v=1795044288" alt="Pack Raptor"><div class="item-body"><div class="item-title">Pack Raptor</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('primevalwilds','creatures','DV_Dromaeosaur',true);">Archive</button></div></a><a class="item-card" href="../items/primevalwilds_DV_Meganeura.html"><img loading="lazy" src="../../../content/biomes/primevalwilds/creatures/DV_Meganeura/concept/concept.png?v=1795070427" alt="Prehistoric Giant Dragonfly"><div class="item-body"><div class="item-title">Prehistoric Giant Dragonfly</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('primevalwilds','creatures','DV_Meganeura',true);">Archive</button></div></a><a class="item-card" href="../items/primevalwilds_DV_AmberWaspQueen.html"><img loading="lazy" src="../../../content/biomes/primevalwilds/creatures/DV_AmberWaspQueen/concept/concept.png?v=1795070929" alt="Primeval Amber-Hornet"><div class="item-body"><div class="item-title">Primeval Amber-Hornet</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('primevalwilds','creatures','DV_AmberWaspQueen',true);">Archive</button></div></a><a class="item-card" href="../items/primevalwilds_DV_PrimevalDodo.html"><img loading="lazy" src="../../../content/biomes/primevalwilds/creatures/DV_PrimevalDodo/concept/concept.png?v=1795044288" alt="Primeval Dodo"><div class="item-body"><div class="item-title">Primeval Dodo</div><div><span class="badge badge-shy">Shy</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('primevalwilds','creatures','DV_PrimevalDodo',true);">Archive</button></div></a><a class="item-card" href="../items/primevalwilds_DV_Plesiosaur.html"><img loading="lazy" src="../../../content/biomes/primevalwilds/creatures/DV_Plesiosaur/concept/concept.png?v=1795090409" alt="Primeval Lake Plesiosaur"><div class="item-body"><div class="item-title">Primeval Lake Plesiosaur</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('primevalwilds','creatures','DV_Plesiosaur',true);">Archive</button></div></a><a class="item-card" href="../items/primevalwilds_DV_TerrorBird.html"><img loading="lazy" src="../../../content/biomes/primevalwilds/creatures/DV_TerrorBird/concept/concept.png?v=1795090385" alt="Primeval Terror Bird"><div class="item-body"><div class="item-title">Primeval Terror Bird</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('primevalwilds','creatures','DV_TerrorBird',true);">Archive</button></div></a><a class="item-card" href="../items/primevalwilds_DV_Titanoboa.html"><img loading="lazy" src="../../../content/biomes/primevalwilds/creatures/DV_Titanoboa/concept/concept.png?v=1795067552" alt="Primeval Titanoboa"><div class="item-body"><div class="item-title">Primeval Titanoboa</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('primevalwilds','creatures','DV_Titanoboa',true);">Archive</button></div></a><a class="item-card" href="../items/primevalwilds_DV_TarBehemoth.html"><img loading="lazy" src="../../../content/biomes/primevalwilds/creatures/DV_TarBehemoth/concept/concept.png?v=1795070924" alt="Primordial Tar-Hulk"><div class="item-body"><div class="item-title">Primordial Tar-Hulk</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('primevalwilds','creatures','DV_TarBehemoth',true);">Archive</button></div></a><a class="item-card" href="../items/primevalwilds_DV_SpinoApex.html"><img loading="lazy" src="../../../content/biomes/primevalwilds/creatures/DV_SpinoApex/concept/concept.png?v=1795090390" alt="Sailback Spinosaurus (Miniboss)"><div class="item-body"><div class="item-title">Sailback Spinosaurus (Miniboss)</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('primevalwilds','creatures','DV_SpinoApex',true);">Archive</button></div></a><a class="item-card" href="../items/primevalwilds_DV_StegoSpiker.html"><img loading="lazy" src="../../../content/biomes/primevalwilds/creatures/DV_StegoSpiker/concept/concept.png?v=1795090366" alt="Spiked Stegosaurus"><div class="item-body"><div class="item-title">Spiked Stegosaurus</div><div><span class="badge badge-neutral">Neutral</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('primevalwilds','creatures','DV_StegoSpiker',true);">Archive</button></div></a><a class="item-card" href="../items/primevalwilds_DV_Dimetrodon.html"><img loading="lazy" src="../../../content/biomes/primevalwilds/creatures/DV_Dimetrodon/concept/concept.png?v=1795067547" alt="Tar-Pool Dimetrodon"><div class="item-body"><div class="item-title">Tar-Pool Dimetrodon</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('primevalwilds','creatures','DV_Dimetrodon',true);">Archive</button></div></a><a class="item-card" href="../items/primevalwilds_DV_PrimevalHydra.html"><img loading="lazy" src="../../../content/biomes/primevalwilds/creatures/DV_PrimevalHydra/concept/concept.png?v=1795071425" alt="Three-Headed Tar-Drake"><div class="item-body"><div class="item-title">Three-Headed Tar-Drake</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('primevalwilds','creatures','DV_PrimevalHydra',true);">Archive</button></div></a><a class="item-card" href="../items/primevalwilds_DV_Iguanodon.html"><img loading="lazy" src="../../../content/biomes/primevalwilds/creatures/DV_Iguanodon/concept/concept.png?v=1795090404" alt="Thumb-Spike Iguanodon"><div class="item-body"><div class="item-title">Thumb-Spike Iguanodon</div><div><span class="badge badge-shy">Shy</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('primevalwilds','creatures','DV_Iguanodon',true);">Archive</button></div></a></div>
+
+  <h2 class="section-title"><span>Humanoids — Tar-Scarred Primal Ape-Kin (5)</span></h2>
+  <div class="faction-grid"><a class="item-card" href="../items/primevalwilds_DV_AmberShaman.html"><img loading="lazy" src="../../../content/biomes/primevalwilds/humanoids/DV_AmberShaman/concept/concept.png?v=1795089998" alt="Primal Ape-Kin Tar-Shaman"><div class="item-body"><div class="item-title">Primal Ape-Kin Tar-Shaman</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('primevalwilds','humanoids','DV_AmberShaman',true);">Archive</button></div></a><a class="item-card" href="../items/primevalwilds_DV_DinoSkullBrute.html"><img loading="lazy" src="../../../content/biomes/primevalwilds/humanoids/DV_DinoSkullBrute/concept/concept.png?v=1795089993" alt="Primal Ape-Kin Skull-Brute"><div class="item-body"><div class="item-title">Primal Ape-Kin Skull-Brute</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('primevalwilds','humanoids','DV_DinoSkullBrute',true);">Archive</button></div></a><a class="item-card" href="../items/primevalwilds_DV_PrimalAlphaChief.html"><img loading="lazy" src="../../../content/biomes/primevalwilds/humanoids/DV_PrimalAlphaChief/concept/concept.png?v=1795090008" alt="Primal Ape-Kin Alpha Silverback"><div class="item-body"><div class="item-title">Primal Ape-Kin Alpha Silverback</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('primevalwilds','humanoids','DV_PrimalAlphaChief',true);">Archive</button></div></a><a class="item-card" href="../items/primevalwilds_DV_PrimalTracker.html"><img loading="lazy" src="../../../content/biomes/primevalwilds/humanoids/DV_PrimalTracker/concept/concept.png?v=1795089988" alt="Primal Ape-Kin Stalker"><div class="item-body"><div class="item-title">Primal Ape-Kin Stalker</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('primevalwilds','humanoids','DV_PrimalTracker',true);">Archive</button></div></a><a class="item-card" href="../items/primevalwilds_DV_SaurianRaider.html"><img loading="lazy" src="../../../content/biomes/primevalwilds/humanoids/DV_SaurianRaider/concept/concept.png?v=1795090003" alt="Primal Ape-Kin Bone-Raider"><div class="item-body"><div class="item-title">Primal Ape-Kin Bone-Raider</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('primevalwilds','humanoids','DV_SaurianRaider',true);">Archive</button></div></a></div>
+
+  <h2 class="section-title"><span>Points of Interest (10)</span></h2>
+  <div class="card-grid"><a class="item-card" href="../items/primevalwilds_POI_PrimevalWilds_AmberAltar.html"><img loading="lazy" src="../../../content/biomes/primevalwilds/pois/POI_PrimevalWilds_AmberAltar/concept/concept.png?v=1795071193" alt="Giga-Tyrant Boss Altar"><div class="item-body"><div class="item-title">Giga-Tyrant Boss Altar</div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('primevalwilds','pois','POI_PrimevalWilds_AmberAltar',true);">Archive</button></div></a><a class="item-card" href="../items/primevalwilds_POI_PrimevalWilds_AmberGeode.html"><img loading="lazy" src="../../../content/biomes/primevalwilds/pois/POI_PrimevalWilds_AmberGeode/concept/concept.png?v=1795071567" alt="Glowing Amber Spring"><div class="item-body"><div class="item-title">Glowing Amber Spring</div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('primevalwilds','pois','POI_PrimevalWilds_AmberGeode',true);">Archive</button></div></a><a class="item-card" href="../items/primevalwilds_POI_PrimevalWilds_AmberTree.html"><img loading="lazy" src="../../../content/biomes/primevalwilds/pois/POI_PrimevalWilds_AmberTree/concept/concept.png?v=1795071219" alt="Colossal Amber-Weeping Tree"><div class="item-body"><div class="item-title">Colossal Amber-Weeping Tree</div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('primevalwilds','pois','POI_PrimevalWilds_AmberTree',true);">Archive</button></div></a><a class="item-card" href="../items/primevalwilds_POI_PrimevalWilds_BoneCave.html"><img loading="lazy" src="../../../content/biomes/primevalwilds/pois/POI_PrimevalWilds_BoneCave/concept/concept.png?v=1795071209" alt="Primal Den Cavern"><div class="item-body"><div class="item-title">Primal Den Cavern</div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('primevalwilds','pois','POI_PrimevalWilds_BoneCave',true);">Archive</button></div></a><a class="item-card" href="../items/primevalwilds_POI_PrimevalWilds_DinoNest.html"><img loading="lazy" src="../../../content/biomes/primevalwilds/pois/POI_PrimevalWilds_DinoNest/concept/concept.png?v=1795071557" alt="Giant Clutch Nesting Mound"><div class="item-body"><div class="item-title">Giant Clutch Nesting Mound</div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('primevalwilds','pois','POI_PrimevalWilds_DinoNest',true);">Archive</button></div></a><a class="item-card" href="../items/primevalwilds_POI_PrimevalWilds_FossilRibs.html"><img loading="lazy" src="../../../content/biomes/primevalwilds/pois/POI_PrimevalWilds_FossilRibs/concept/concept.png?v=1795071562" alt="Titan Ribcage Tunnel"><div class="item-body"><div class="item-title">Titan Ribcage Tunnel</div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('primevalwilds','pois','POI_PrimevalWilds_FossilRibs',true);">Archive</button></div></a><a class="item-card" href="../items/primevalwilds_POI_PrimevalWilds_LogBridge.html"><img loading="lazy" src="../../../content/biomes/primevalwilds/pois/POI_PrimevalWilds_LogBridge/concept/concept.png?v=1795071552" alt="Giant Petrified Log Crossing"><div class="item-body"><div class="item-title">Giant Petrified Log Crossing</div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('primevalwilds','pois','POI_PrimevalWilds_LogBridge',true);">Archive</button></div></a><a class="item-card" href="../items/primevalwilds_POI_PrimevalWilds_Megalith.html"><img loading="lazy" src="../../../content/biomes/primevalwilds/pois/POI_PrimevalWilds_Megalith/concept/concept.png?v=1795071203" alt="Overgrown Beast-Monolith"><div class="item-body"><div class="item-title">Overgrown Beast-Monolith</div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('primevalwilds','pois','POI_PrimevalWilds_Megalith',true);">Archive</button></div></a><a class="item-card" href="../items/primevalwilds_POI_PrimevalWilds_PrimalCamp.html"><img loading="lazy" src="../../../content/biomes/primevalwilds/pois/POI_PrimevalWilds_PrimalCamp/concept/concept.png?v=1795071214" alt="Bone-Clan Lookout Camp"><div class="item-body"><div class="item-title">Bone-Clan Lookout Camp</div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('primevalwilds','pois','POI_PrimevalWilds_PrimalCamp',true);">Archive</button></div></a><a class="item-card" href="../items/primevalwilds_POI_PrimevalWilds_TarMire.html"><img loading="lazy" src="../../../content/biomes/primevalwilds/pois/POI_PrimevalWilds_TarMire/concept/concept.png?v=1795071199" alt="Fossil Tar-Pit &amp; Nests"><div class="item-body"><div class="item-title">Fossil Tar-Pit &amp; Nests</div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('primevalwilds','pois','POI_PrimevalWilds_TarMire',true);">Archive</button></div></a></div>
+
+  <h2 class="section-title"><span>Flora &amp; Minerals (5)</span></h2>
+  <div class="card-grid"><a class="item-card" href="../items/primevalwilds_DV_AmberTarPool.html"><div class="item-placeholder">3D Asset</div><div class="item-body"><div class="item-title">Primordial Tar Seep</div><div class="item-drops"><code>Tar</code>, <code>BoneFragments</code>, <code>Amber x1–2</code> (<code>35%</code>)</div></div></a><a class="item-card" href="../items/primevalwilds_DV_BasaltAmberOutcrop.html"><img loading="lazy" src="../../../content/biomes/primevalwilds/flora/DV_BasaltAmberOutcrop/concept/concept.png?v=1794955202" alt="Amber-Shot Stone Outcrop"><div class="item-body"><div class="item-title">Amber-Shot Stone Outcrop</div><div class="item-drops"><code>Stone x8–14</code>, <code>BlackMarble x2–4</code>, <code>FlametalOre x2–4</code> (<code>30%</code> deep core veins)</div></div></a><a class="item-card" href="../items/primevalwilds_DV_FiddleheadBed.html"><img loading="lazy" src="../../../content/biomes/primevalwilds/flora/DV_FiddleheadBed/concept/concept.png?v=1794955198" alt="Primeval Fern Patch"><div class="item-body"><div class="item-title">Primeval Fern Patch</div><div class="item-drops"><strong><code>Fiddlehead x2–3</code></strong> <em>(natural dinosaur-era vanilla vegetable!)</em></div></div></a><a class="item-card" href="../items/primevalwilds_DV_PetrifiedLog.html"><img loading="lazy" src="../../../content/biomes/primevalwilds/flora/DV_PetrifiedLog/concept/concept.png?v=1794955197" alt="Fallen Amber-Veined Log"><div class="item-body"><div class="item-title">Fallen Amber-Veined Log</div><div class="item-drops"><code>Wood x6–10</code>, <code>ElderBark x2–4</code>, <code>Resin x3–5</code></div></div></a><a class="item-card" href="../items/primevalwilds_DV_PrimevalCycad.html"><img loading="lazy" src="../../../content/biomes/primevalwilds/flora/DV_PrimevalCycad/concept/concept.png?v=1794955193" alt="Giant Tree-Fern / Cycad"><div class="item-body"><div class="item-title">Giant Tree-Fern / Cycad</div><div class="item-drops"><code>Wood x8–12</code>, <code>FineWood x3–5</code>, <code>Resin x2–3</code></div></div></a></div>
+
+  <h2 class="section-title"><span>Props (2)</span></h2>
+  <div class="card-grid"><a class="item-card" href="../items/primevalwilds_DV_PrimevalCycad_Log.html"><div class="item-placeholder">3D Asset</div><div class="item-body"><div class="item-title">DV_PrimevalCycad_Log</div></div></a><a class="item-card" href="../items/primevalwilds_DV_PrimevalCycad_Stub.html"><div class="item-placeholder">3D Asset</div><div class="item-body"><div class="item-title">DV_PrimevalCycad_Stub</div></div></a></div>
+  
+</main>
+<script>
+async function toggleArchive(biomeSlug, bucket, itemId, archiveState) {
+  try {
+    const res = await fetch('/api/archive', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ biome: biomeSlug, bucket, id: itemId, archived: archiveState })
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    location.reload();
+  } catch (err) {
+    console.error('Archival update failed:', err);
+  }
+}
+</script>
+</body>
+</html>

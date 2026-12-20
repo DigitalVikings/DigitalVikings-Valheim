@@ -1,0 +1,53 @@
+id: DV_AcaciaSkirmisher
+name: Gnoll-Kin Spear-Scout
+biome: Savannah
+category: Humanoid
+in_game: false
+archived: false
+fantasy:
+  summary: lean hunched Savannah gnoll-kin spotted hyena-folk skirmisher with a fierce
+    spotted tan-and-charcoal hyena head, thick black bone-crushing canine muzzle,
+    rounded tufted hyena ears, bristling dark dorsal neck mane, fierce amber predator
+    eyes, strictly NOT a human face, spotted coarse furred muscular body, bushy dark
+    tail, digitigrade clawed hyena legs, wearing faded crimson-ochre hide wraps, carrying
+    a tall oval zebra-hide shield and slender bronze-tipped throwing spear
+  ecology_role: Hostile humanoid of Savannah
+ai:
+  temperament: Hostile
+  faction: AshlandsMonsters
+  ai_type: MonsterAI
+  pack_behavior: Pack
+  tameable: false
+  alert_range_m: 22.0
+stats:
+  health: 900
+  walk_speed: 2.2
+  run_speed: 5.2
+  size_class: Medium
+combat:
+  attacks:
+  - name: Primary Strike
+    damage_types:
+    - Slash
+    notes: Placeholder combat profile pending Phase 3 tuning.
+  weaknesses: []
+  resistances: []
+spawning:
+  time_of_day: POI
+  max_spawned: 4
+  group_min: 2
+  group_max: 4
+  altitude_min_m: 1.0
+  altitude_max_m: 120.0
+drops:
+  trophy_prefab: null
+  items:
+  - prefab: Coins
+    min: 12
+    max: 24
+    chance: 0.8
+  - prefab: FlametalOre
+    min: 1
+    max: 2
+    chance: 0.25
+loadouts: []

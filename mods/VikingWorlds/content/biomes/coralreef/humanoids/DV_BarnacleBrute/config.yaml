@@ -1,0 +1,54 @@
+id: DV_BarnacleBrute
+name: Gill-Kin Anchor-Hulk
+biome: Coral Reef
+category: Humanoid
+in_game: false
+archived: false
+fantasy:
+  summary: colossal heavy-shouldered amphibious Coral Reef abyssal gill-kin aquatic
+    brute with wet dark slate-teal scaled skin encrusted along shoulders with rugged
+    grey barnacles and coral spurs, wide predatory non-human deep-sea fish-man head
+    with gaping jagged teeth, glowing cyan eyes, tall scarred dorsal fin head crest,
+    flared neck gill slits, strictly NOT a human face, huge webbed clawed hands and
+    webbed feet, wrapped in rusted ship chains, dragging a massive corroded iron ship
+    anchor weapon
+  ecology_role: Hostile humanoid of Coral Reef
+ai:
+  temperament: Hostile
+  faction: SeaMonsters
+  ai_type: MonsterAI
+  pack_behavior: Pack
+  tameable: false
+  alert_range_m: 22.0
+stats:
+  health: 390
+  walk_speed: 2.2
+  run_speed: 5.2
+  size_class: Medium
+combat:
+  attacks:
+  - name: Primary Strike
+    damage_types:
+    - Slash
+    notes: Placeholder combat profile pending Phase 3 tuning.
+  weaknesses: []
+  resistances: []
+spawning:
+  time_of_day: POI
+  max_spawned: 4
+  group_min: 2
+  group_max: 4
+  altitude_min_m: -8.0
+  altitude_max_m: -0.5
+drops:
+  trophy_prefab: null
+  items:
+  - prefab: Coins
+    min: 8
+    max: 16
+    chance: 0.8
+  - prefab: BlackMetalScrap
+    min: 1
+    max: 2
+    chance: 1.0
+loadouts: []

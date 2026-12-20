@@ -1,0 +1,54 @@
+id: DV_SunCrownWarlord
+name: Gnoll-Kin Sun-Crown Warlord
+biome: Savannah
+category: Humanoid
+in_game: false
+archived: false
+fantasy:
+  summary: towering alpha Savannah gnoll-kin spotted hyena-folk matriarch warlord
+    with a fierce scarred spotted tan-and-black hyena head, thick fanged dark muzzle,
+    rounded hyena ears framing a spiked tarnished bronze sun-crown browpiece, thick
+    bristling black neck mane, blazing amber eyes, strictly NOT a human face, clad
+    in weathered gilded obsidian-and-bronze scale armor and tattered crimson desert
+    cloak over spotted furred frame, digitigrade clawed hyena legs, wielding a long
+    bronze-and-obsidian twin-bladed war glaive
+  ecology_role: Hostile humanoid of Savannah
+ai:
+  temperament: Hostile
+  faction: AshlandsMonsters
+  ai_type: MonsterAI
+  pack_behavior: Pack
+  tameable: false
+  alert_range_m: 22.0
+stats:
+  health: 1350
+  walk_speed: 2.2
+  run_speed: 5.2
+  size_class: Medium
+combat:
+  attacks:
+  - name: Primary Strike
+    damage_types:
+    - Slash
+    notes: Placeholder combat profile pending Phase 3 tuning.
+  weaknesses: []
+  resistances: []
+spawning:
+  time_of_day: POI
+  max_spawned: 4
+  group_min: 2
+  group_max: 4
+  altitude_min_m: 1.0
+  altitude_max_m: 120.0
+drops:
+  trophy_prefab: null
+  items:
+  - prefab: Coins
+    min: 12
+    max: 24
+    chance: 0.8
+  - prefab: FlametalOre
+    min: 1
+    max: 2
+    chance: 0.25
+loadouts: []

@@ -1,0 +1,11 @@
+{
+  "name": "valheim-modding",
+  "displayName": "Valheim Modding Framework",
+  "description": "Comprehensive developer guide, architectural patterns, runtime hooks, offline static reverse engineering, and build automation for Valheim BepInEx and Jötunn mods.",
+  "version": "1.0.0",
+  "suggestedPrompts": [
+    "How do I patch a private or base-class method in Valheim using HarmonyX?",
+    "How do I inspect assembly_valheim.dll bytecode offline using inspect-assembly.ps1?",
+    "How do I scaffold and build a new Valheim mod with Jötunn server sync?"
+  ]
+}

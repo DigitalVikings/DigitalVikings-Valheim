@@ -1,0 +1,46 @@
+id: DV_Boss_CairnGiant
+name: Storm-Crowned Cairn Jotun
+biome: Alpine Moor
+category: Boss
+in_game: false
+archived: false
+fantasy:
+  summary: colossal Valheim Forsaken biome boss highland granite cairn jotun giant
+    assembled from stacked mossy standing-stone megaliths and heather turf, bearded
+    runestone head crackling with pale storm-blue lightning, wielding a colossal broken
+    standing-stone pillar
+  ecology_role: Hostile boss of Alpine Moor
+ai:
+  temperament: Hostile
+  faction: Boss
+  ai_type: MonsterAI
+  pack_behavior: Boss
+  tameable: false
+  alert_range_m: 40.0
+stats:
+  health: 2640
+  walk_speed: 2.2
+  run_speed: 5.2
+  size_class: Boss
+combat:
+  attacks:
+  - name: Primary Strike
+    damage_types:
+    - Blunt
+    notes: Placeholder combat profile pending Phase 3 tuning.
+  weaknesses: []
+  resistances: []
+spawning:
+  time_of_day: Altar
+  max_spawned: 1
+  group_min: 1
+  group_max: 1
+  altitude_min_m: 1.0
+  altitude_max_m: 120.0
+drops:
+  trophy_prefab: TrophyCairnGiant
+  items:
+  - prefab: Coins
+    min: 50
+    max: 100
+    chance: 1.0

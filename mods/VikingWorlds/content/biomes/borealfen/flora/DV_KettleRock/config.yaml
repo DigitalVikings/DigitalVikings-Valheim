@@ -1,0 +1,9 @@
+id: DV_KettleRock
+name: Mossy Fen Boulder
+biome: Boreal Peat Fen
+category: Flora
+kind: Rock
+in_game: false
+archived: false
+description: Rock — Vanilla Variant (BlackForest wet granite tint)
+drops_html: <code>Stone x6–9</code>, <code>Flint x1–2</code> (<code>35%</code>)

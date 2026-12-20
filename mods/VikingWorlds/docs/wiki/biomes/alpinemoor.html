@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alpine Moor — VikingWorlds Wiki</title>
+<style>
+:root {
+  --bg: #0f1216;
+  --surface: #171b22;
+  --surface-2: #1f252f;
+  --border: #2c3442;
+  --text: #e6dfd1;
+  --muted: #9aa3b2;
+  --gold: #e0b354;
+  --live: #3fb950;
+  --staged: #58a6ff;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  background: var(--bg); color: var(--text); line-height: 1.55;
+}
+a { color: var(--gold); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.topbar {
+  background: #0b0d11; border-bottom: 1px solid var(--border);
+  padding: 14px 28px; display: flex; justify-content: space-between; align-items: center;
+  position: sticky; top: 0; z-index: 20;
+}
+.brand { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.04em; color: var(--gold); }
+.nav { display: flex; gap: 18px; font-size: 0.92rem; flex-wrap: wrap; }
+.container { max-width: 1320px; margin: 0 auto; padding: 28px 24px 64px; }
+.hero {
+  background: linear-gradient(135deg, #181d26 0%, #12161d 100%);
+  border: 1px solid var(--border); border-radius: 14px; padding: 24px 28px; margin-bottom: 24px;
+}
+.hero-split {
+  display: grid; grid-template-columns: minmax(260px, 400px) 1fr; gap: 24px; align-items: center;
+}
+.hero-art {
+  border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: #1c2026;
+}
+.hero-art img { width: 100%; display: block; object-fit: cover; aspect-ratio: 16 / 9; }
+.hero h1 { margin: 0 0 8px; font-size: 2rem; color: #f6efe0; }
+.hero p { margin: 0; color: var(--muted); max-width: 860px; }
+.readme-kv {
+  display: grid; grid-template-columns: 140px 1fr; gap: 6px 14px; margin-top: 12px; font-size: 0.9rem;
+}
+.readme-kv dt { color: var(--gold); font-weight: 600; }
+.readme-kv dd { margin: 0; color: var(--muted); }
+.timeline-wrap {
+  margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border);
+}
+.timeline-header {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 0.84rem; color: var(--muted); margin-bottom: 12px;
+}
+.timeline-track {
+  position: relative; height: 8px; background: var(--surface-2);
+  border-radius: 999px; border: 1px solid var(--border); margin: 18px 54px 40px;
+}
+.timeline-tick {
+  position: absolute; top: 50%; transform: translate(-50%, -50%);
+  width: 10px; height: 10px; border-radius: 50%; background: #465063; border: 2px solid #171b22;
+}
+.timeline-tick-label {
+  position: absolute; top: 15px; left: 50%; transform: translateX(-50%);
+  white-space: nowrap; font-size: 0.72rem; color: var(--muted); text-align: center;
+}
+.timeline-marker {
+  position: absolute; top: 50%; transform: translate(-50%, -50%);
+  width: 18px; height: 18px; border-radius: 50%; background: var(--gold);
+  border: 3px solid #12151a; box-shadow: 0 0 0 3px rgba(224,179,84,0.32); z-index: 2;
+}
+@media (max-width: 820px) {
+  .hero-split { grid-template-columns: 1fr; }
+  .readme-kv { grid-template-columns: 1fr; gap: 2px; }
+  .timeline-track { margin: 18px 16px 38px; }
+}
+.stat-pill {
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: 999px; padding: 5px 13px; font-size: 0.84rem; color: var(--text);
+}
+.badge {
+  display: inline-block; padding: 2px 9px; border-radius: 999px;
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+}
+.badge-boss { background: rgba(217,119,66,0.18); color: #f09760; border: 1px solid rgba(217,119,66,0.45); }
+.badge-hostile { background: rgba(229,83,75,0.16); color: #f47067; border: 1px solid rgba(229,83,75,0.42); }
+.badge-neutral { background: rgba(88,166,255,0.14); color: #79c0ff; border: 1px solid rgba(88,166,255,0.38); }
+.badge-shy { background: rgba(63,185,80,0.14); color: #56d364; border: 1px solid rgba(63,185,80,0.38); }
+.badge-archived { background: rgba(154,163,178,0.16); color: #b5bcc9; border: 1px solid rgba(154,163,178,0.4); }
+
+.tier-matrix { display: flex; flex-direction: column; gap: 20px; }
+.tier-row {
+  display: grid; grid-template-columns: 240px 1fr; gap: 18px; align-items: stretch;
+  padding-bottom: 20px; border-bottom: 1px solid rgba(44,52,66,0.55);
+}
+.tier-row:last-child { border-bottom: none; padding-bottom: 0; }
+.vanilla-card {
+  background: #12151b; border: 1px dashed #323b4a; border-radius: 12px;
+  padding: 16px 18px; display: flex; flex-direction: column; justify-content: center; gap: 6px;
+  pointer-events: none; user-select: none; opacity: 0.88;
+}
+.vanilla-card h2 { margin: 0; font-size: 1.15rem; color: #cfd6e3; }
+.vanilla-badge {
+  display: inline-block; width: fit-content; padding: 2px 9px; border-radius: 999px;
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  background: rgba(154,163,178,0.12); color: var(--muted); border: 1px solid rgba(154,163,178,0.3);
+}
+.tier-custom-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 18px; }
+.tier-empty {
+  display: flex; align-items: center; padding: 14px 18px; border-radius: 12px;
+  border: 1px dashed rgba(44,52,66,0.45); color: #566070; font-size: 0.88rem;
+}
+@media (max-width: 820px) { .tier-row { grid-template-columns: 1fr; } }
+
+.biome-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  overflow: hidden; display: flex; flex-direction: column; transition: transform .15s, border-color .15s;
+}
+.biome-card:hover { transform: translateY(-3px); border-color: var(--gold); text-decoration: none; }
+.biome-card img { width: 100%; height: 190px; object-fit: cover; background: #1e2126; display: block; }
+.biome-card-body { padding: 16px 18px; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.biome-card h2 { margin: 0; font-size: 1.18rem; color: #f6efe0; }
+.biome-meta { font-size: 0.84rem; color: var(--muted); }
+.concept-note { font-size: 0.82rem; color: var(--muted); }
+
+.section-title {
+  margin: 34px 0 14px; font-size: 1.4rem; color: #f4ebd8;
+  border-bottom: 1px solid var(--border); padding-bottom: 8px;
+  display: flex; justify-content: space-between; align-items: baseline;
+}
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+.faction-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+.item-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  overflow: hidden; display: flex; flex-direction: column; transition: transform .13s, border-color .13s;
+}
+.item-card:hover { transform: translateY(-2px); border-color: var(--gold); text-decoration: none; }
+.item-card img { width: 100%; height: 170px; object-fit: contain; background: #22252a; display: block; }
+.item-placeholder {
+  width: 100%; height: 170px; background: #1c2026; display: flex;
+  align-items: center; justify-content: center; color: #6e7785; font-size: 0.85rem;
+}
+.item-body { padding: 11px 13px; display: flex; flex-direction: column; gap: 5px; }
+.item-title { font-weight: 600; font-size: 0.94rem; color: #f0e8d6; }
+.item-drops { font-size: 0.8rem; color: var(--muted); }
+.item-drops code { background: var(--surface-2); padding: 1px 5px; border-radius: 4px; color: #dcd4c4; }
+
+.detail-layout {
+  display: grid; grid-template-columns: minmax(280px, 480px) 1fr; gap: 28px; align-items: start;
+}
+@media (max-width: 880px) { .detail-layout { grid-template-columns: 1fr; } }
+.detail-panel {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px 24px;
+}
+.detail-media {
+  background: #22252a; border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+}
+.detail-media img { width: 100%; display: block; object-fit: contain; max-height: 460px; }
+code { background: var(--surface-2); padding: 2px 6px; border-radius: 5px; font-size: 0.85em; }
+.model-grid { display: grid; grid-template-columns: repeat(2, minmax(220px, 1fr)); gap: 14px; margin-top: 18px; }
+@media (max-width: 680px) { .model-grid { grid-template-columns: 1fr; } }
+.model-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+.model-box h3 { margin: 0 0 8px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--gold); }
+.model-kv { display: grid; grid-template-columns: 110px 1fr; gap: 5px 10px; margin: 0; font-size: 0.85rem; }
+.model-kv dt { color: var(--muted); }
+.model-kv dd { margin: 0; color: #ece4d4; overflow-wrap: anywhere; }
+.chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.chip { background: rgba(255,255,255,0.06); border: 1px solid var(--border); border-radius: 6px; padding: 2px 8px; font-size: 0.78rem; color: #dcd4c4; }
+
+.archive-btn {
+  margin-top: 6px; width: fit-content; padding: 3px 9px; border-radius: 6px;
+  font-size: 0.74rem; font-weight: 600; cursor: pointer;
+  background: rgba(229,83,75,0.10); color: #e68a84; border: 1px solid rgba(229,83,75,0.32);
+  transition: background .12s, border-color .12s;
+}
+.archive-btn:hover { background: rgba(229,83,75,0.22); border-color: rgba(229,83,75,0.6); }
+.archive-btn.restore {
+  background: rgba(63,185,80,0.10); color: #7ee787; border: 1px solid rgba(63,185,80,0.32);
+}
+.archive-btn.restore:hover { background: rgba(63,185,80,0.22); border-color: rgba(63,185,80,0.6); }
+.archive-details { margin-top: 38px; border: 1px dashed var(--border); border-radius: 10px; padding: 14px 18px; background: #14171c; }
+.archive-details summary { cursor: pointer; color: var(--muted); font-weight: 600; font-size: 1rem; }
+.archive-details[open] summary { margin-bottom: 16px; color: #dcd4c4; }
+.tool-btn {
+  padding: 5px 11px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+  background: var(--surface-2); color: #dcd4c4; border: 1px solid var(--border);
+}
+.tool-btn:hover { border-color: var(--gold); color: #f6efe0; }
+.tool-btn.active { background: rgba(217,119,66,0.2); border-color: #f09760; color: #f6efe0; }
+.tool-btn.primary { background: rgba(63,185,80,0.16); border-color: rgba(63,185,80,0.48); color: #7ee787; }
+.tool-btn.primary:hover { background: rgba(63,185,80,0.28); }
+.edit-form { display: none; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
+.edit-form.open { display: block; }
+.edit-grid { display: grid; grid-template-columns: repeat(2, minmax(180px, 1fr)); gap: 10px 14px; }
+@media (max-width: 680px) { .edit-grid { grid-template-columns: 1fr; } }
+.edit-field { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; color: var(--muted); }
+.edit-field.full { grid-column: 1 / -1; }
+.edit-field input, .edit-field select, .edit-field textarea {
+  background: #14171c; color: #f0e8d6; border: 1px solid var(--border); border-radius: 6px;
+  padding: 6px 8px; font-family: inherit; font-size: 0.84rem;
+}
+.edit-field textarea { min-height: 62px; resize: vertical; }
+.inpaint-panel { display: none; margin-top: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+.inpaint-panel.open { display: block; }
+.inpaint-stage { position: relative; display: inline-block; width: 100%; }
+.inpaint-stage img { width: 100%; display: block; user-select: none; }
+#inpaint-canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
+.inpaint-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
+.inpaint-status { margin-top: 8px; font-size: 0.8rem; color: var(--muted); white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../index.html">⚔ VikingWorlds — Biome Atlas</a>
+  <nav class="nav"><a href="../index.html">Atlas</a><a href="../biomes/badlands.html">Badlands</a><a href="../biomes/borealfen.html">Boreal Peat Fen</a><a href="../biomes/alpinemoor.html">Alpine Moor</a><a href="../biomes/emeraldjungle.html">Emerald Jungle</a><a href="../biomes/coralreef.html">Coral Reef</a><a href="../biomes/permafrosttundra.html">Permafrost Tundra</a><a href="../biomes/primevalwilds.html">Primeval Wilds</a><a href="../biomes/savannah.html">Savannah</a></nav>
+</header>
+<main class="container">
+  <section class="hero" style="border-left: 5px solid #9b7ec8;">
+    <div class="hero-split">
+      <div class="hero-art"><a href="../../../content/biomes/alpinemoor/banner.png?v=1795363553" target="_blank"><img src="../../../content/biomes/alpinemoor/banner.png?v=1795363553" alt="Alpine Moor"></a></div>
+      <div>
+        <h1>Alpine Moor</h1>
+        <p>Windswept purple-heather plateaus, weathered granite tors, and rocky ridges below the snowline.</p>
+        <dl class="readme-kv">
+          <dt>Core Fantasy</dt><dd>Highland goat-herding crags bridging Iron-age Swamp into Mountain with deep buried Wishbone Iron seams.</dd>
+          <dt>Terrain</dt><dd>Muted heather-violet, olive highland grass, slate-grey granite outcrops, and crystal-clear mountain tarns.</dd>
+          <dt>Atmosphere</dt><dd>Brisk high-altitude sunlight mixed with rolling ridge mist, mountain winds, and distant clan horns.</dd>
+          <dt>Progression</dt><dd>Iron gear entering; buried Highland Iron veins are strictly Wishbone-gated (zero SilverOre).</dd>
+        </dl>
+      </div>
+    </div>
+    <div class="timeline-wrap">
+      <div class="timeline-header">
+        <strong>Difficulty Timeline</strong>
+        <span>3.6 / 8.0 — Swamp → Mountain Bridge</span>
+      </div>
+      <div class="timeline-track">
+        <div class="timeline-tick" style="left:0.00%;"><div class="timeline-tick-label">1 · Meadows</div></div><div class="timeline-tick" style="left:14.29%;"><div class="timeline-tick-label">2 · Black Forest</div></div><div class="timeline-tick" style="left:28.57%;"><div class="timeline-tick-label">3 · Swamp</div></div><div class="timeline-tick" style="left:42.86%;"><div class="timeline-tick-label">4 · Mountain</div></div><div class="timeline-tick" style="left:57.14%;"><div class="timeline-tick-label">5 · Plains</div></div><div class="timeline-tick" style="left:71.43%;"><div class="timeline-tick-label">6 · Mistlands</div></div><div class="timeline-tick" style="left:85.71%;"><div class="timeline-tick-label">7 · Ashlands</div></div><div class="timeline-tick" style="left:100.00%;"><div class="timeline-tick-label">8 · Deep North</div></div>
+        <div class="timeline-marker" style="left:37.14%;" title="Alpine Moor (3.6/8.0)"></div>
+      </div>
+    </div>
+  </section>
+
+  <h2 class="section-title"><span>Creatures (21)</span></h2>
+  <div class="card-grid"><a class="item-card" href="../items/alpinemoor_DV_Boss_CairnGiant.html"><img loading="lazy" src="../../../content/biomes/alpinemoor/creatures/DV_Boss_CairnGiant/concept/concept.png?v=1795090202" alt="Storm-Crowned Cairn Jotun"><div class="item-body"><div class="item-title">Storm-Crowned Cairn Jotun</div><div><span class="badge badge-boss">Forsaken Boss</span> <span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('alpinemoor','creatures','DV_Boss_CairnGiant',true);">Archive</button></div></a><a class="item-card" href="../items/alpinemoor_DV_HighlandEagle.html"><img loading="lazy" src="../../../content/biomes/alpinemoor/creatures/DV_HighlandEagle/concept/concept.png?v=1795090158" alt="Crag Golden Eagle"><div class="item-body"><div class="item-title">Crag Golden Eagle</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('alpinemoor','creatures','DV_HighlandEagle',true);">Archive</button></div></a><a class="item-card" href="../items/alpinemoor_DV_PineMarten.html"><img loading="lazy" src="../../../content/biomes/alpinemoor/creatures/DV_PineMarten/concept/concept.png?v=1795090197" alt="Crag Pine Marten"><div class="item-body"><div class="item-title">Crag Pine Marten</div><div><span class="badge badge-shy">Shy</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('alpinemoor','creatures','DV_PineMarten',true);">Archive</button></div></a><a class="item-card" href="../items/alpinemoor_DV_AlpineMarmot.html"><img loading="lazy" src="../../../content/biomes/alpinemoor/creatures/DV_AlpineMarmot/concept/concept.png?v=1795067452" alt="Crag Rock Marmot"><div class="item-body"><div class="item-title">Crag Rock Marmot</div><div><span class="badge badge-shy">Shy</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('alpinemoor','creatures','DV_AlpineMarmot',true);">Archive</button></div></a><a class="item-card" href="../items/alpinemoor_DV_CragBadger.html"><img loading="lazy" src="../../../content/biomes/alpinemoor/creatures/DV_CragBadger/concept/concept.png?v=1795090168" alt="Giant Crag Wolverine"><div class="item-body"><div class="item-title">Giant Crag Wolverine</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('alpinemoor','creatures','DV_CragBadger',true);">Archive</button></div></a><a class="item-card" href="../items/alpinemoor_DV_CragRaven.html"><img loading="lazy" src="../../../content/biomes/alpinemoor/creatures/DV_CragRaven/concept/concept.png?v=1795070314" alt="Giant Storm Raven"><div class="item-body"><div class="item-title">Giant Storm Raven</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('alpinemoor','creatures','DV_CragRaven',true);">Archive</button></div></a><a class="item-card" href="../items/alpinemoor_DV_HeatherGrouse.html"><img loading="lazy" src="../../../content/biomes/alpinemoor/creatures/DV_HeatherGrouse/concept/concept.png?v=1795090173" alt="Heather Grouse"><div class="item-body"><div class="item-title">Heather Grouse</div><div><span class="badge badge-shy">Shy</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('alpinemoor','creatures','DV_HeatherGrouse',true);">Archive</button></div></a><a class="item-card" href="../items/alpinemoor_DV_MoorViper.html"><img loading="lazy" src="../../../content/biomes/alpinemoor/creatures/DV_MoorViper/concept/concept.png?v=1795090183" alt="Highland Bog Adder"><div class="item-body"><div class="item-title">Highland Bog Adder</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('alpinemoor','creatures','DV_MoorViper',true);">Archive</button></div></a><a class="item-card" href="../items/alpinemoor_DV_MoorWildcat.html"><img loading="lazy" src="../../../content/biomes/alpinemoor/creatures/DV_MoorWildcat/concept/concept.png?v=1795090187" alt="Highland Crag Wildcat"><div class="item-body"><div class="item-title">Highland Crag Wildcat</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('alpinemoor','creatures','DV_MoorWildcat',true);">Archive</button></div></a><a class="item-card" href="../items/alpinemoor_DV_MoorBanshee.html"><img loading="lazy" src="../../../content/biomes/alpinemoor/creatures/DV_MoorBanshee/concept/concept.png?v=1795070840" alt="Highland Mist-Wailer"><div class="item-body"><div class="item-title">Highland Mist-Wailer</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('alpinemoor','creatures','DV_MoorBanshee',true);">Archive</button></div></a><a class="item-card" href="../items/alpinemoor_DV_MoorStag.html"><img loading="lazy" src="../../../content/biomes/alpinemoor/creatures/DV_MoorStag/concept/concept.png?v=1795090163" alt="Highland Moor Stag"><div class="item-body"><div class="item-title">Highland Moor Stag</div><div><span class="badge badge-shy">Shy</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('alpinemoor','creatures','DV_MoorStag',true);">Archive</button></div></a><a class="item-card" href="../items/alpinemoor_DV_CragFalcon.html"><img loading="lazy" src="../../../content/biomes/alpinemoor/creatures/DV_CragFalcon/concept/concept.png?v=1795090192" alt="Highland Peregrine"><div class="item-body"><div class="item-title">Highland Peregrine</div><div><span class="badge badge-shy">Shy</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('alpinemoor','creatures','DV_CragFalcon',true);">Archive</button></div></a><a class="item-card" href="../items/alpinemoor_DV_CragWyvern.html"><img loading="lazy" src="../../../content/biomes/alpinemoor/creatures/DV_CragWyvern/concept/concept.png?v=1795070835" alt="Highland Storm-Wyvern"><div class="item-body"><div class="item-title">Highland Storm-Wyvern</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('alpinemoor','creatures','DV_CragWyvern',true);">Archive</button></div></a><a class="item-card" href="../items/alpinemoor_DV_CragGoat.html"><img loading="lazy" src="../../../content/biomes/alpinemoor/creatures/DV_CragGoat/concept/concept.png?v=1794952852" alt="Horned Crag Goat"><div class="item-body"><div class="item-title">Horned Crag Goat</div><div><span class="badge badge-neutral">Neutral</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('alpinemoor','creatures','DV_CragGoat',true);">Archive</button></div></a><a class="item-card" href="../items/alpinemoor_DV_CragRamTitan.html"><img loading="lazy" src="../../../content/biomes/alpinemoor/creatures/DV_CragRamTitan/concept/concept.png?v=1795067442" alt="Iron-Horned Alpha Ram (Miniboss)"><div class="item-body"><div class="item-title">Iron-Horned Alpha Ram (Miniboss)</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('alpinemoor','creatures','DV_CragRamTitan',true);">Archive</button></div></a><a class="item-card" href="../items/alpinemoor_DV_MoorHare.html"><img loading="lazy" src="../../../content/biomes/alpinemoor/creatures/DV_MoorHare/concept/concept.png?v=1795070309" alt="Mountain Blue Hare"><div class="item-body"><div class="item-title">Mountain Blue Hare</div><div><span class="badge badge-shy">Shy</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('alpinemoor','creatures','DV_MoorHare',true);">Archive</button></div></a><a class="item-card" href="../items/alpinemoor_DV_HighlandBull.html"><img loading="lazy" src="../../../content/biomes/alpinemoor/creatures/DV_HighlandBull/concept/concept.png?v=1795070289" alt="Shaggy Highland Bull"><div class="item-body"><div class="item-title">Shaggy Highland Bull</div><div><span class="badge badge-neutral">Neutral</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('alpinemoor','creatures','DV_HighlandBull',true);">Archive</button></div></a><a class="item-card" href="../items/alpinemoor_DV_MoorHound.html"><img loading="lazy" src="../../../content/biomes/alpinemoor/creatures/DV_MoorHound/concept/concept.png?v=1795067438" alt="Spectral Barghest (Mythic)"><div class="item-body"><div class="item-title">Spectral Barghest (Mythic)</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('alpinemoor','creatures','DV_MoorHound',true);">Archive</button></div></a><a class="item-card" href="../items/alpinemoor_DV_HeatherWispStag.html"><img loading="lazy" src="../../../content/biomes/alpinemoor/creatures/DV_HeatherWispStag/concept/concept.png?v=1795070830" alt="Spectral Storm-Stag"><div class="item-body"><div class="item-title">Spectral Storm-Stag</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('alpinemoor','creatures','DV_HeatherWispStag',true);">Archive</button></div></a><a class="item-card" href="../items/alpinemoor_DV_GraniteGargoyle.html"><img loading="lazy" src="../../../content/biomes/alpinemoor/creatures/DV_GraniteGargoyle/concept/concept.png?v=1795070825" alt="Tor Stone-Gargoyle"><div class="item-body"><div class="item-title">Tor Stone-Gargoyle</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('alpinemoor','creatures','DV_GraniteGargoyle',true);">Archive</button></div></a><a class="item-card" href="../items/alpinemoor_DV_HighlandPony.html"><img loading="lazy" src="../../../content/biomes/alpinemoor/creatures/DV_HighlandPony/concept/concept.png?v=1795090178" alt="Wild Highland Pony"><div class="item-body"><div class="item-title">Wild Highland Pony</div><div><span class="badge badge-shy">Shy</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('alpinemoor','creatures','DV_HighlandPony',true);">Archive</button></div></a></div>
+
+  <h2 class="section-title"><span>Humanoids — Highland Goatkin Clan (5)</span></h2>
+  <div class="faction-grid"><a class="item-card" href="../items/alpinemoor_DV_GoatkinBerserker.html"><img loading="lazy" src="../../../content/biomes/alpinemoor/humanoids/DV_GoatkinBerserker/concept/concept.png?v=1795089892" alt="Goatkin Crag-Berserker"><div class="item-body"><div class="item-title">Goatkin Crag-Berserker</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('alpinemoor','humanoids','DV_GoatkinBerserker',true);">Archive</button></div></a><a class="item-card" href="../items/alpinemoor_DV_GoatkinHornLord.html"><img loading="lazy" src="../../../content/biomes/alpinemoor/humanoids/DV_GoatkinHornLord/concept/concept.png?v=1795089906" alt="Goatkin Clan Warlord"><div class="item-body"><div class="item-title">Goatkin Clan Warlord</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('alpinemoor','humanoids','DV_GoatkinHornLord',true);">Archive</button></div></a><a class="item-card" href="../items/alpinemoor_DV_GoatkinSeer.html"><img loading="lazy" src="../../../content/biomes/alpinemoor/humanoids/DV_GoatkinSeer/concept/concept.png?v=1795089897" alt="Goatkin Rune-Seer"><div class="item-body"><div class="item-title">Goatkin Rune-Seer</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('alpinemoor','humanoids','DV_GoatkinSeer',true);">Archive</button></div></a><a class="item-card" href="../items/alpinemoor_DV_GoatkinShielder.html"><img loading="lazy" src="../../../content/biomes/alpinemoor/humanoids/DV_GoatkinShielder/concept/concept.png?v=1795089902" alt="Goatkin Granite-Guard"><div class="item-body"><div class="item-title">Goatkin Granite-Guard</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('alpinemoor','humanoids','DV_GoatkinShielder',true);">Archive</button></div></a><a class="item-card" href="../items/alpinemoor_DV_GoatkinSkirmisher.html"><img loading="lazy" src="../../../content/biomes/alpinemoor/humanoids/DV_GoatkinSkirmisher/concept/concept.png?v=1795089887" alt="Goatkin Javelin-Scout"><div class="item-body"><div class="item-title">Goatkin Javelin-Scout</div><div><span class="badge badge-hostile">Hostile</span></div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('alpinemoor','humanoids','DV_GoatkinSkirmisher',true);">Archive</button></div></a></div>
+
+  <h2 class="section-title"><span>Points of Interest (10)</span></h2>
+  <div class="card-grid"><a class="item-card" href="../items/alpinemoor_POI_AlpineMoor_BeaconTower.html"><img loading="lazy" src="../../../content/biomes/alpinemoor/pois/POI_AlpineMoor_BeaconTower/concept/concept.png?v=1795071476" alt="Crag Signal Beacon"><div class="item-body"><div class="item-title">Crag Signal Beacon</div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('alpinemoor','pois','POI_AlpineMoor_BeaconTower',true);">Archive</button></div></a><a class="item-card" href="../items/alpinemoor_POI_AlpineMoor_BrochTower.html"><img loading="lazy" src="../../../content/biomes/alpinemoor/pois/POI_AlpineMoor_BrochTower/concept/concept.png?v=1795071079" alt="Ruined Highland Broch"><div class="item-body"><div class="item-title">Ruined Highland Broch</div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('alpinemoor','pois','POI_AlpineMoor_BrochTower',true);">Archive</button></div></a><a class="item-card" href="../items/alpinemoor_POI_AlpineMoor_CairnShrine.html"><img loading="lazy" src="../../../content/biomes/alpinemoor/pois/POI_AlpineMoor_CairnShrine/concept/concept.png?v=1795071094" alt="Wayfarer Stone Cairn"><div class="item-body"><div class="item-title">Wayfarer Stone Cairn</div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('alpinemoor','pois','POI_AlpineMoor_CairnShrine',true);">Archive</button></div></a><a class="item-card" href="../items/alpinemoor_POI_AlpineMoor_GoatkinKraal.html"><img loading="lazy" src="../../../content/biomes/alpinemoor/pois/POI_AlpineMoor_GoatkinKraal/concept/concept.png?v=1795071084" alt="Goatkin Clan Hold"><div class="item-body"><div class="item-title">Goatkin Clan Hold</div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('alpinemoor','pois','POI_AlpineMoor_GoatkinKraal',true);">Archive</button></div></a><a class="item-card" href="../items/alpinemoor_POI_AlpineMoor_IronMine.html"><img loading="lazy" src="../../../content/biomes/alpinemoor/pois/POI_AlpineMoor_IronMine/concept/concept.png?v=1795071089" alt="Highland Crag Mine"><div class="item-body"><div class="item-title">Highland Crag Mine</div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('alpinemoor','pois','POI_AlpineMoor_IronMine',true);">Archive</button></div></a><a class="item-card" href="../items/alpinemoor_POI_AlpineMoor_RowanGrove.html"><img loading="lazy" src="../../../content/biomes/alpinemoor/pois/POI_AlpineMoor_RowanGrove/concept/concept.png?v=1795071099" alt="Wind-Swept Rowan Tor"><div class="item-body"><div class="item-title">Wind-Swept Rowan Tor</div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('alpinemoor','pois','POI_AlpineMoor_RowanGrove',true);">Archive</button></div></a><a class="item-card" href="../items/alpinemoor_POI_AlpineMoor_ShepherdHut.html"><img loading="lazy" src="../../../content/biomes/alpinemoor/pois/POI_AlpineMoor_ShepherdHut/concept/concept.png?v=1795071481" alt="Ruined Bothy Cottage"><div class="item-body"><div class="item-title">Ruined Bothy Cottage</div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('alpinemoor','pois','POI_AlpineMoor_ShepherdHut',true);">Archive</button></div></a><a class="item-card" href="../items/alpinemoor_POI_AlpineMoor_StormHenge.html"><img loading="lazy" src="../../../content/biomes/alpinemoor/pois/POI_AlpineMoor_StormHenge/concept/concept.png?v=1795071074" alt="Cairn-Giant Boss Henge"><div class="item-body"><div class="item-title">Cairn-Giant Boss Henge</div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('alpinemoor','pois','POI_AlpineMoor_StormHenge',true);">Archive</button></div></a><a class="item-card" href="../items/alpinemoor_POI_AlpineMoor_TarnBridge.html"><img loading="lazy" src="../../../content/biomes/alpinemoor/pois/POI_AlpineMoor_TarnBridge/concept/concept.png?v=1795071471" alt="Arched Granite River Bridge"><div class="item-body"><div class="item-title">Arched Granite River Bridge</div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('alpinemoor','pois','POI_AlpineMoor_TarnBridge',true);">Archive</button></div></a><a class="item-card" href="../items/alpinemoor_POI_AlpineMoor_TarnDock.html"><img loading="lazy" src="../../../content/biomes/alpinemoor/pois/POI_AlpineMoor_TarnDock/concept/concept.png?v=1795071486" alt="Highland Tarn Landing"><div class="item-body"><div class="item-title">Highland Tarn Landing</div><button type="button" class="archive-btn" onclick="event.preventDefault();event.stopPropagation();toggleArchive('alpinemoor','pois','POI_AlpineMoor_TarnDock',true);">Archive</button></div></a></div>
+
+  <h2 class="section-title"><span>Flora &amp; Minerals (4)</span></h2>
+  <div class="card-grid"><a class="item-card" href="../items/alpinemoor_DV_GraniteTor.html"><img loading="lazy" src="../../../content/biomes/alpinemoor/flora/DV_GraniteTor/concept/concept.png?v=1794952835" alt="Granite Tor &amp; Slate Ridge"><div class="item-body"><div class="item-title">Granite Tor &amp; Slate Ridge</div><div class="item-drops"><code>Stone x7–12</code>, <code>Flint x1–2</code> (<code>30%</code>)</div></div></a><a class="item-card" href="../items/alpinemoor_DV_HeatherPatch.html"><img loading="lazy" src="../../../content/biomes/alpinemoor/flora/DV_HeatherPatch/concept/concept.png?v=1794952832" alt="Purple Heather Bush"><div class="item-body"><div class="item-title">Purple Heather Bush</div><div class="item-drops"><code>Wood x1</code> (<code>30%</code>), <code>Cloudberry x1–2</code> (<code>40%</code>)</div></div></a><a class="item-card" href="../items/alpinemoor_DV_HighlandIronVein.html"><img loading="lazy" src="../../../content/biomes/alpinemoor/flora/DV_HighlandIronVein/concept/concept.png?v=1794952838" alt="Buried Highland Iron Vein"><div class="item-body"><div class="item-title">Buried Highland Iron Vein</div><div class="item-drops">Rich <strong><code>IronOre</code> / <code>IronScrap</code></strong> yield <em>(strictly <code>Wishbone</code>-gated; zero <code>SilverOre</code>)</em></div></div></a><a class="item-card" href="../items/alpinemoor_DV_HighlandRowan.html"><img loading="lazy" src="../../../content/biomes/alpinemoor/flora/DV_HighlandRowan/concept/concept.png?v=1794952830" alt="Stunted Highland Rowan"><div class="item-body"><div class="item-title">Stunted Highland Rowan</div><div class="item-drops"><code>Wood x5–8</code>, <code>FineWood x2–3</code></div></div></a></div>
+
+  <h2 class="section-title"><span>Props (3)</span></h2>
+  <div class="card-grid"><a class="item-card" href="../items/alpinemoor_DV_GoatkinWarrior.html"><img loading="lazy" src="../../../content/biomes/alpinemoor/props/DV_GoatkinWarrior/concept/concept.png?v=1794952854" alt="DV_GoatkinWarrior"><div class="item-body"><div class="item-title">DV_GoatkinWarrior</div></div></a><a class="item-card" href="../items/alpinemoor_DV_HighlandRowan_Log.html"><div class="item-placeholder">3D Asset</div><div class="item-body"><div class="item-title">DV_HighlandRowan_Log</div></div></a><a class="item-card" href="../items/alpinemoor_DV_HighlandRowan_Stub.html"><div class="item-placeholder">3D Asset</div><div class="item-body"><div class="item-title">DV_HighlandRowan_Stub</div></div></a></div>
+  
+</main>
+<script>
+async function toggleArchive(biomeSlug, bucket, itemId, archiveState) {
+  try {
+    const res = await fetch('/api/archive', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ biome: biomeSlug, bucket, id: itemId, archived: archiveState })
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    location.reload();
+  } catch (err) {
+    console.error('Archival update failed:', err);
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+id: DV_JunglePalm
+name: Jungle Palm
+biome: Emerald Jungle
+category: Flora
+kind: Tree (Medium)
+in_game: false
+archived: false
+description: Tree (Medium) — Built 3D Mesh
+drops_html: <code>Wood x6–9</code>

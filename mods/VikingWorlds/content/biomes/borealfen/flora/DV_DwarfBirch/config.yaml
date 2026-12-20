@@ -1,0 +1,10 @@
+id: DV_DwarfBirch
+name: Northern Bog Birch
+biome: Boreal Peat Fen
+category: Flora
+kind: Tree (Small-Medium)
+in_game: false
+archived: false
+description: Tree (Small-Medium) — Vanilla Variant (warped white Birch trunk)
+drops_html: <code>Wood x5–8</code>, <code>FineWood x3–4</code>, <code>ElderBark x1–2</code>
+  (<code>50%</code>)

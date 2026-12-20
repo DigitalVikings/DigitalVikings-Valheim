@@ -1,0 +1,45 @@
+id: DV_AmberScarabTitan
+name: Sun-Core Scarab
+biome: Badlands (Red Canyon)
+category: Creature
+in_game: false
+archived: false
+fantasy:
+  summary: giant mythic armored desert scarab titan beetle with weathered bronze-and-obsidian
+    carved wing plates split by a glowing molten amber sun-core gem on its back, serrated
+    forehead horn, six heavy armored insect legs clearly separated
+  ecology_role: Hostile creature of Badlands (Red Canyon)
+ai:
+  temperament: Hostile
+  faction: PlainsMonsters
+  ai_type: MonsterAI
+  pack_behavior: Solitary
+  tameable: false
+  alert_range_m: 22.0
+stats:
+  health: 420
+  walk_speed: 2.2
+  run_speed: 5.2
+  size_class: Large
+combat:
+  attacks:
+  - name: Primary Strike
+    damage_types:
+    - Slash
+  weaknesses:
+  - Frost
+  resistances: []
+spawning:
+  time_of_day: Always
+  max_spawned: 4
+  group_min: 1
+  group_max: 3
+  altitude_min_m: 1.0
+  altitude_max_m: 120.0
+drops:
+  trophy_prefab: TrophyAmberScarabTitan
+  items:
+  - prefab: 'IronScrap: 4'
+    min: 1
+    max: 1
+    chance: 1.0

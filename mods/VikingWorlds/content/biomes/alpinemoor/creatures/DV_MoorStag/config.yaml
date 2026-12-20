@@ -1,0 +1,45 @@
+id: DV_MoorStag
+name: Highland Moor Stag
+biome: Alpine Moor
+category: Creature
+in_game: false
+archived: false
+fantasy:
+  summary: noble Scottish highland red deer stag with shaggy russet-heather brown
+    winter pelt, thick dark mane along throat, tall multi-pointed crowned antlers,
+    four slender strong separated legs
+  ecology_role: Shy creature of Alpine Moor
+ai:
+  temperament: Shy
+  faction: MountainMonsters
+  ai_type: AnimalAI
+  pack_behavior: Herd
+  tameable: false
+  alert_range_m: 14.0
+stats:
+  health: 220
+  walk_speed: 2.2
+  run_speed: 6.5
+  size_class: Medium
+combat:
+  attacks: []
+  weaknesses: []
+  resistances: []
+spawning:
+  time_of_day: Always
+  max_spawned: 6
+  group_min: 1
+  group_max: 3
+  altitude_min_m: 1.0
+  altitude_max_m: 120.0
+drops:
+  trophy_prefab: TrophyMoorStag
+  items:
+  - prefab: LeatherScraps
+    min: 2
+    max: 4
+    chance: 1.0
+  - prefab: RawMeat
+    min: 1
+    max: 2
+    chance: 1.0

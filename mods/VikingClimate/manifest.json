@@ -1,0 +1,11 @@
+{
+    "name":  "VikingClimate",
+    "version_number":  "0.4.1",
+    "website_url":  "https://github.com/DigitalVikings/DigitalVikings-Valheim/tree/main/mods/VikingClimate",
+    "description":  "Dynamic thermodynamic climate engine with microclimates, thermal radiation, gear insulation, and progressive hypothermia/hyperthermia.",
+    "dependencies":  [
+                         "denikson-BepInExPack_Valheim-5.4.2202",
+                         "ValheimModding-Jotunn-2.20.1",
+                         "DigitalVikings-VikingLib-0.5.0"
+                     ]
+}

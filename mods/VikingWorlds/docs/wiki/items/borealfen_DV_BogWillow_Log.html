@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DV_BogWillow_Log — Boreal Peat Fen</title>
+<style>
+:root {
+  --bg: #0f1216;
+  --surface: #171b22;
+  --surface-2: #1f252f;
+  --border: #2c3442;
+  --text: #e6dfd1;
+  --muted: #9aa3b2;
+  --gold: #e0b354;
+  --live: #3fb950;
+  --staged: #58a6ff;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  background: var(--bg); color: var(--text); line-height: 1.55;
+}
+a { color: var(--gold); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.topbar {
+  background: #0b0d11; border-bottom: 1px solid var(--border);
+  padding: 14px 28px; display: flex; justify-content: space-between; align-items: center;
+  position: sticky; top: 0; z-index: 20;
+}
+.brand { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.04em; color: var(--gold); }
+.nav { display: flex; gap: 18px; font-size: 0.92rem; flex-wrap: wrap; }
+.container { max-width: 1320px; margin: 0 auto; padding: 28px 24px 64px; }
+.hero {
+  background: linear-gradient(135deg, #181d26 0%, #12161d 100%);
+  border: 1px solid var(--border); border-radius: 14px; padding: 24px 28px; margin-bottom: 24px;
+}
+.hero-split {
+  display: grid; grid-template-columns: minmax(260px, 400px) 1fr; gap: 24px; align-items: center;
+}
+.hero-art {
+  border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: #1c2026;
+}
+.hero-art img { width: 100%; display: block; object-fit: cover; aspect-ratio: 16 / 9; }
+.hero h1 { margin: 0 0 8px; font-size: 2rem; color: #f6efe0; }
+.hero p { margin: 0; color: var(--muted); max-width: 860px; }
+.readme-kv {
+  display: grid; grid-template-columns: 140px 1fr; gap: 6px 14px; margin-top: 12px; font-size: 0.9rem;
+}
+.readme-kv dt { color: var(--gold); font-weight: 600; }
+.readme-kv dd { margin: 0; color: var(--muted); }
+.timeline-wrap {
+  margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border);
+}
+.timeline-header {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 0.84rem; color: var(--muted); margin-bottom: 12px;
+}
+.timeline-track {
+  position: relative; height: 8px; background: var(--surface-2);
+  border-radius: 999px; border: 1px solid var(--border); margin: 18px 54px 40px;
+}
+.timeline-tick {
+  position: absolute; top: 50%; transform: translate(-50%, -50%);
+  width: 10px; height: 10px; border-radius: 50%; background: #465063; border: 2px solid #171b22;
+}
+.timeline-tick-label {
+  position: absolute; top: 15px; left: 50%; transform: translateX(-50%);
+  white-space: nowrap; font-size: 0.72rem; color: var(--muted); text-align: center;
+}
+.timeline-marker {
+  position: absolute; top: 50%; transform: translate(-50%, -50%);
+  width: 18px; height: 18px; border-radius: 50%; background: var(--gold);
+  border: 3px solid #12151a; box-shadow: 0 0 0 3px rgba(224,179,84,0.32); z-index: 2;
+}
+@media (max-width: 820px) {
+  .hero-split { grid-template-columns: 1fr; }
+  .readme-kv { grid-template-columns: 1fr; gap: 2px; }
+  .timeline-track { margin: 18px 16px 38px; }
+}
+.stat-pill {
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: 999px; padding: 5px 13px; font-size: 0.84rem; color: var(--text);
+}
+.badge {
+  display: inline-block; padding: 2px 9px; border-radius: 999px;
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+}
+.badge-boss { background: rgba(217,119,66,0.18); color: #f09760; border: 1px solid rgba(217,119,66,0.45); }
+.badge-hostile { background: rgba(229,83,75,0.16); color: #f47067; border: 1px solid rgba(229,83,75,0.42); }
+.badge-neutral { background: rgba(88,166,255,0.14); color: #79c0ff; border: 1px solid rgba(88,166,255,0.38); }
+.badge-shy { background: rgba(63,185,80,0.14); color: #56d364; border: 1px solid rgba(63,185,80,0.38); }
+.badge-archived { background: rgba(154,163,178,0.16); color: #b5bcc9; border: 1px solid rgba(154,163,178,0.4); }
+
+.tier-matrix { display: flex; flex-direction: column; gap: 20px; }
+.tier-row {
+  display: grid; grid-template-columns: 240px 1fr; gap: 18px; align-items: stretch;
+  padding-bottom: 20px; border-bottom: 1px solid rgba(44,52,66,0.55);
+}
+.tier-row:last-child { border-bottom: none; padding-bottom: 0; }
+.vanilla-card {
+  background: #12151b; border: 1px dashed #323b4a; border-radius: 12px;
+  padding: 16px 18px; display: flex; flex-direction: column; justify-content: center; gap: 6px;
+  pointer-events: none; user-select: none; opacity: 0.88;
+}
+.vanilla-card h2 { margin: 0; font-size: 1.15rem; color: #cfd6e3; }
+.vanilla-badge {
+  display: inline-block; width: fit-content; padding: 2px 9px; border-radius: 999px;
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  background: rgba(154,163,178,0.12); color: var(--muted); border: 1px solid rgba(154,163,178,0.3);
+}
+.tier-custom-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 18px; }
+.tier-empty {
+  display: flex; align-items: center; padding: 14px 18px; border-radius: 12px;
+  border: 1px dashed rgba(44,52,66,0.45); color: #566070; font-size: 0.88rem;
+}
+@media (max-width: 820px) { .tier-row { grid-template-columns: 1fr; } }
+
+.biome-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  overflow: hidden; display: flex; flex-direction: column; transition: transform .15s, border-color .15s;
+}
+.biome-card:hover { transform: translateY(-3px); border-color: var(--gold); text-decoration: none; }
+.biome-card img { width: 100%; height: 190px; object-fit: cover; background: #1e2126; display: block; }
+.biome-card-body { padding: 16px 18px; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.biome-card h2 { margin: 0; font-size: 1.18rem; color: #f6efe0; }
+.biome-meta { font-size: 0.84rem; color: var(--muted); }
+.concept-note { font-size: 0.82rem; color: var(--muted); }
+
+.section-title {
+  margin: 34px 0 14px; font-size: 1.4rem; color: #f4ebd8;
+  border-bottom: 1px solid var(--border); padding-bottom: 8px;
+  display: flex; justify-content: space-between; align-items: baseline;
+}
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+.faction-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+.item-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  overflow: hidden; display: flex; flex-direction: column; transition: transform .13s, border-color .13s;
+}
+.item-card:hover { transform: translateY(-2px); border-color: var(--gold); text-decoration: none; }
+.item-card img { width: 100%; height: 170px; object-fit: contain; background: #22252a; display: block; }
+.item-placeholder {
+  width: 100%; height: 170px; background: #1c2026; display: flex;
+  align-items: center; justify-content: center; color: #6e7785; font-size: 0.85rem;
+}
+.item-body { padding: 11px 13px; display: flex; flex-direction: column; gap: 5px; }
+.item-title { font-weight: 600; font-size: 0.94rem; color: #f0e8d6; }
+.item-drops { font-size: 0.8rem; color: var(--muted); }
+.item-drops code { background: var(--surface-2); padding: 1px 5px; border-radius: 4px; color: #dcd4c4; }
+
+.detail-layout {
+  display: grid; grid-template-columns: minmax(280px, 480px) 1fr; gap: 28px; align-items: start;
+}
+@media (max-width: 880px) { .detail-layout { grid-template-columns: 1fr; } }
+.detail-panel {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px 24px;
+}
+.detail-media {
+  background: #22252a; border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+}
+.detail-media img { width: 100%; display: block; object-fit: contain; max-height: 460px; }
+code { background: var(--surface-2); padding: 2px 6px; border-radius: 5px; font-size: 0.85em; }
+.model-grid { display: grid; grid-template-columns: repeat(2, minmax(220px, 1fr)); gap: 14px; margin-top: 18px; }
+@media (max-width: 680px) { .model-grid { grid-template-columns: 1fr; } }
+.model-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+.model-box h3 { margin: 0 0 8px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--gold); }
+.model-kv { display: grid; grid-template-columns: 110px 1fr; gap: 5px 10px; margin: 0; font-size: 0.85rem; }
+.model-kv dt { color: var(--muted); }
+.model-kv dd { margin: 0; color: #ece4d4; overflow-wrap: anywhere; }
+.chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.chip { background: rgba(255,255,255,0.06); border: 1px solid var(--border); border-radius: 6px; padding: 2px 8px; font-size: 0.78rem; color: #dcd4c4; }
+
+.archive-btn {
+  margin-top: 6px; width: fit-content; padding: 3px 9px; border-radius: 6px;
+  font-size: 0.74rem; font-weight: 600; cursor: pointer;
+  background: rgba(229,83,75,0.10); color: #e68a84; border: 1px solid rgba(229,83,75,0.32);
+  transition: background .12s, border-color .12s;
+}
+.archive-btn:hover { background: rgba(229,83,75,0.22); border-color: rgba(229,83,75,0.6); }
+.archive-btn.restore {
+  background: rgba(63,185,80,0.10); color: #7ee787; border: 1px solid rgba(63,185,80,0.32);
+}
+.archive-btn.restore:hover { background: rgba(63,185,80,0.22); border-color: rgba(63,185,80,0.6); }
+.archive-details { margin-top: 38px; border: 1px dashed var(--border); border-radius: 10px; padding: 14px 18px; background: #14171c; }
+.archive-details summary { cursor: pointer; color: var(--muted); font-weight: 600; font-size: 1rem; }
+.archive-details[open] summary { margin-bottom: 16px; color: #dcd4c4; }
+.tool-btn {
+  padding: 5px 11px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+  background: var(--surface-2); color: #dcd4c4; border: 1px solid var(--border);
+}
+.tool-btn:hover { border-color: var(--gold); color: #f6efe0; }
+.tool-btn.active { background: rgba(217,119,66,0.2); border-color: #f09760; color: #f6efe0; }
+.tool-btn.primary { background: rgba(63,185,80,0.16); border-color: rgba(63,185,80,0.48); color: #7ee787; }
+.tool-btn.primary:hover { background: rgba(63,185,80,0.28); }
+.edit-form { display: none; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
+.edit-form.open { display: block; }
+.edit-grid { display: grid; grid-template-columns: repeat(2, minmax(180px, 1fr)); gap: 10px 14px; }
+@media (max-width: 680px) { .edit-grid { grid-template-columns: 1fr; } }
+.edit-field { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; color: var(--muted); }
+.edit-field.full { grid-column: 1 / -1; }
+.edit-field input, .edit-field select, .edit-field textarea {
+  background: #14171c; color: #f0e8d6; border: 1px solid var(--border); border-radius: 6px;
+  padding: 6px 8px; font-family: inherit; font-size: 0.84rem;
+}
+.edit-field textarea { min-height: 62px; resize: vertical; }
+.inpaint-panel { display: none; margin-top: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+.inpaint-panel.open { display: block; }
+.inpaint-stage { position: relative; display: inline-block; width: 100%; }
+.inpaint-stage img { width: 100%; display: block; user-select: none; }
+#inpaint-canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
+.inpaint-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
+.inpaint-status { margin-top: 8px; font-size: 0.8rem; color: var(--muted); white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../index.html">⚔ VikingWorlds — Biome Atlas</a>
+  <nav class="nav"><a href="../index.html">Atlas</a><a href="../biomes/badlands.html">Badlands</a><a href="../biomes/borealfen.html">Boreal Peat Fen</a><a href="../biomes/alpinemoor.html">Alpine Moor</a><a href="../biomes/emeraldjungle.html">Emerald Jungle</a><a href="../biomes/coralreef.html">Coral Reef</a><a href="../biomes/permafrosttundra.html">Permafrost Tundra</a><a href="../biomes/primevalwilds.html">Primeval Wilds</a><a href="../biomes/savannah.html">Savannah</a></nav>
+</header>
+<main class="container">
+  <div style="margin-bottom:16px;font-size:0.9rem;color:var(--muted);">
+    <a href="../index.html">Atlas</a> &rsaquo;
+    <a href="../biomes/borealfen.html">Boreal Peat Fen</a> &rsaquo;
+    <span>DV_BogWillow_Log</span>
+  </div>
+  <div class="detail-layout">
+    <div><div class="detail-media"><div class="item-placeholder" style="height:280px;">No Concept Image</div></div>
+    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      
+      <button type="button" class="tool-btn" id="toggle-regen-btn" onclick="toggleRegenMode()">Regenerate Concept</button>
+      
+    </div>
+    <div class="inpaint-panel" id="regen-panel">
+      <div class="inpaint-bar">
+        <label style="font-size:0.78rem;color:var(--muted);">Preset:
+          <select id="regen-preset" style="background:#14171c;color:#f0e8d6;border:1px solid var(--border);border-radius:6px;padding:4px 6px;font-size:0.78rem;">
+            <option value="sketchbook-ortho" selected>sketchbook-ortho</option><option value="sketchbook-3q">sketchbook-3q</option><option value="sketchbook-humanoid">sketchbook-humanoid</option><option value="sketchbook-aquatic">sketchbook-aquatic</option><option value="sketchbook-legless">sketchbook-legless</option><option value="sketchbook-topdown">sketchbook-topdown</option><option value="raw">raw</option>
+          </select>
+        </label>
+        <label style="font-size:0.78rem;color:var(--muted);margin-left:auto;">Seed:
+          <input type="number" id="regen-seed" value="42" style="width:74px;background:#14171c;color:#f0e8d6;border:1px solid var(--border);border-radius:6px;padding:4px 6px;font-size:0.78rem;">
+          <button type="button" class="tool-btn" onclick="document.getElementById('regen-seed').value=Math.floor(Math.random()*90000)+1000">Random</button>
+        </label>
+      </div>
+      <div class="edit-field" style="margin-bottom:8px;">
+        <textarea id="regen-subject" style="min-height:66px;font-size:0.8rem;">3D generic asset (Vegetation) ready for Boreal Peat Fen.</textarea>
+      </div>
+      
+      <button type="button" class="tool-btn primary" onclick="runRegenConcept('borealfen', 'props', 'DV_BogWillow_Log')">Generate Concept</button>
+      <div class="inpaint-status" id="regen-status">Generates a fresh concept.png (backs up existing image to concept.bak.png).</div>
+    </div></div>
+    <div class="detail-panel">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
+        <span class="stat-pill">Prop</span>
+        
+        <code>DV_BogWillow_Log</code>
+      </div>
+      <h1 style="margin:0 0 10px;color:#f6efe0;font-size:1.75rem;">DV_BogWillow_Log</h1>
+      <p style="color:var(--muted);margin:0;">3D generic asset (Vegetation) ready for Boreal Peat Fen.</p>
+      
+      <h3 style="margin:18px 0 8px;color:#f4ebd8;">Object Files</h3><ul style="margin:0 0 0 18px;color:var(--muted);font-size:0.86rem;"><li><code>content/biomes/borealfen/props/DV_BogWillow_Log/model/mesh.fbx</code></li><li><code>content/biomes/borealfen/props/DV_BogWillow_Log/model/mesh.mtl</code></li><li><code>content/biomes/borealfen/props/DV_BogWillow_Log/model/mesh.obj</code></li></ul>
+      
+      <div id="yaml-viewer" style="display:none;margin-top:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:0.8rem;color:var(--muted);">
+          <span id="yaml-viewer-path"></span>
+          <button type="button" class="tool-btn" onclick="document.getElementById('yaml-viewer').style.display='none'">Close</button>
+        </div>
+        <pre id="yaml-viewer-code" style="margin:0;padding:12px;background:#14171c;border:1px solid var(--border);border-radius:8px;overflow:auto;max-height:360px;font-size:0.8rem;color:#dcd4c4;"></pre>
+      </div>
+      <div style="margin-top:22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <a href="../biomes/borealfen.html">&larr; Back to Boreal Peat Fen</a>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <button type="button" class="tool-btn" onclick="openConfig('borealfen', 'props', 'DV_BogWillow_Log')" title="Open content/biomes/borealfen/props/DV_BogWillow_Log/config.yaml">Open Config</button>
+          
+          <button type="button" class="archive-btn" onclick="toggleArchive('borealfen', 'props', 'DV_BogWillow_Log', true)">Mark for Archival</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+<script>
+async function toggleArchive(biomeSlug, bucket, itemId, archiveState) {
+  try {
+    const res = await fetch('/api/archive', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ biome: biomeSlug, bucket, id: itemId, archived: archiveState })
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    location.reload();
+  } catch (err) {
+    console.error('Archival update failed:', err);
+  }
+}
+</script>
+<script>
+async function openConfig(biomeSlug, bucket, itemId) {
+  const box = document.getElementById('yaml-viewer');
+  const pathEl = document.getElementById('yaml-viewer-path');
+  const codeEl = document.getElementById('yaml-viewer-code');
+  try {
+    const res = await fetch('/api/open_config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ biome: biomeSlug, bucket, id: itemId })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) throw new Error(data.error || ('HTTP ' + res.status));
+    if (box && pathEl && codeEl) {
+      pathEl.textContent = data.path + ' (opened in ' + data.opened_with + ')';
+      codeEl.textContent = data.yaml || '';
+      box.style.display = 'block';
+    }
+  } catch (err) {
+    if (box && pathEl && codeEl) {
+      pathEl.textContent = 'Error opening config';
+      codeEl.textContent = err.message;
+      box.style.display = 'block';
+    }
+  }
+}
+
+function toggleEditForm() {
+  const el = document.getElementById('creature-edit-form');
+  if (el) el.classList.toggle('open');
+}
+
+async function saveCreatureEdits(ev, biomeSlug, bucket, itemId) {
+  ev.preventDefault();
+  const st = document.getElementById('edit-status');
+  st.textContent = 'Saving...';
+  const attacks = document.getElementById('ed-attacks').value.split('\n')
+    .map(l => l.trim()).filter(Boolean).map(l => {
+      const idx = l.indexOf(':');
+      if (idx < 0) return { name: l, damage_types: [] };
+      return {
+        name: l.slice(0, idx).trim(),
+        damage_types: l.slice(idx + 1).split(',').map(x => x.trim()).filter(Boolean)
+      };
+    });
+  const drops = document.getElementById('ed-drops').value.split('\n')
+    .map(l => l.trim()).filter(Boolean).map(l => {
+      const parts = l.split(',').map(x => x.trim());
+      return {
+        prefab: parts[0] || '',
+        min: parseInt(parts[1] || '1', 10),
+        max: parseInt(parts[2] || '1', 10),
+        chance: parseFloat(parts[3] || '1.0')
+      };
+    }).filter(d => d.prefab);
+
+  const patch = {
+    name: document.getElementById('ed-name').value,
+    fantasy: {
+      summary: document.getElementById('ed-summary').value,
+      ecology_role: document.getElementById('ed-ecology').value
+    },
+    ai: {
+      temperament: document.getElementById('ed-temp').value,
+      ai_type: document.getElementById('ed-aitype').value,
+      pack_behavior: document.getElementById('ed-pack').value,
+      alert_range_m: parseFloat(document.getElementById('ed-alert').value),
+      tameable: document.getElementById('ed-tame').checked
+    },
+    stats: {
+      health: parseInt(document.getElementById('ed-hp').value, 10),
+      size_class: document.getElementById('ed-size').value,
+      walk_speed: parseFloat(document.getElementById('ed-walk').value),
+      run_speed: parseFloat(document.getElementById('ed-run').value)
+    },
+    spawning: {
+      time_of_day: document.getElementById('ed-tod').value,
+      max_spawned: parseInt(document.getElementById('ed-maxspawn').value, 10),
+      group_min: parseInt(document.getElementById('ed-gmin').value, 10),
+      group_max: parseInt(document.getElementById('ed-gmax').value, 10)
+    },
+    combat: {
+      attacks: attacks,
+      weaknesses: document.getElementById('ed-weak').value.split(',').map(x => x.trim()).filter(Boolean),
+      resistances: document.getElementById('ed-res').value.split(',').map(x => x.trim()).filter(Boolean)
+    },
+    drops: {
+      trophy_prefab: document.getElementById('ed-trophy').value.trim(),
+      items: drops
+    }
+  };
+
+  try {
+    const res = await fetch('/api/creature/update', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ biome: biomeSlug, bucket, id: itemId, patch })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) throw new Error(data.error || ('HTTP ' + res.status));
+    location.reload();
+  } catch (err) {
+    st.textContent = 'Error: ' + err.message;
+  }
+}
+
+let drawMode = 'rect';
+let shapes = [];
+let activeShape = null;
+
+function setDrawMode(mode) {
+  drawMode = mode;
+  const rBtn = document.getElementById('mode-rect-btn');
+  const lBtn = document.getElementById('mode-lasso-btn');
+  if (rBtn) rBtn.classList.toggle('active', mode === 'rect');
+  if (lBtn) lBtn.classList.toggle('active', mode === 'lasso');
+}
+
+function toggleInpaintMode() {
+  const panel = document.getElementById('inpaint-panel');
+  const canvas = document.getElementById('inpaint-canvas');
+  const link = document.getElementById('detail-img-link');
+  const img = document.getElementById('detail-img');
+  if (!panel || !canvas || !img) return;
+  const open = panel.classList.toggle('open');
+  canvas.style.display = open ? 'block' : 'none';
+  if (link) link.style.pointerEvents = open ? 'none' : 'auto';
+  if (open) {
+    canvas.width = img.clientWidth;
+    canvas.height = img.clientHeight;
+    redrawOverlay();
+  }
+}
+
+function clearInpaintMask() {
+  shapes = [];
+  activeShape = null;
+  redrawOverlay();
+}
+
+function redrawOverlay() {
+  const canvas = document.getElementById('inpaint-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const all = activeShape ? [...shapes, activeShape] : shapes;
+  ctx.fillStyle = 'rgba(229, 83, 75, 0.36)';
+  ctx.strokeStyle = '#ff6b6b';
+  ctx.lineWidth = 2;
+  for (const s of all) {
+    if (s.type === 'rect') {
+      const x = Math.min(s.x0, s.x1), y = Math.min(s.y0, s.y1);
+      const w = Math.abs(s.x1 - s.x0), h = Math.abs(s.y1 - s.y0);
+      ctx.fillRect(x, y, w, h);
+      ctx.strokeRect(x, y, w, h);
+    } else if (s.type === 'lasso' && s.pts.length > 1) {
+      ctx.beginPath();
+      ctx.moveTo(s.pts[0][0], s.pts[0][1]);
+      for (let i = 1; i < s.pts.length; i++) ctx.lineTo(s.pts[i][0], s.pts[i][1]);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+  }
+}
+
+(function initInpaintCanvas() {
+  const canvas = document.getElementById('inpaint-canvas');
+  if (!canvas) return;
+  const getPos = (e) => {
+    const r = canvas.getBoundingClientRect();
+    return [(e.clientX - r.left) * (canvas.width / r.width), (e.clientY - r.top) * (canvas.height / r.height)];
+  };
+  canvas.addEventListener('pointerdown', (e) => {
+    canvas.setPointerCapture(e.pointerId);
+    const [x, y] = getPos(e);
+    if (drawMode === 'rect') activeShape = { type: 'rect', x0: x, y0: y, x1: x, y1: y };
+    else activeShape = { type: 'lasso', pts: [[x, y]] };
+    redrawOverlay();
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!activeShape) return;
+    const [x, y] = getPos(e);
+    if (activeShape.type === 'rect') { activeShape.x1 = x; activeShape.y1 = y; }
+    else activeShape.pts.push([x, y]);
+    redrawOverlay();
+  });
+  canvas.addEventListener('pointerup', () => {
+    if (!activeShape) return;
+    shapes.push(activeShape);
+    activeShape = null;
+    redrawOverlay();
+  });
+})();
+
+async function runInpaint(imageRel) {
+  const st = document.getElementById('inpaint-status');
+  const img = document.getElementById('detail-img');
+  const canvas = document.getElementById('inpaint-canvas');
+  const prompt = (document.getElementById('inpaint-prompt').value || '').trim();
+  const context = (document.getElementById('inpaint-context')?.value || '').trim();
+  const include_context = Boolean(document.getElementById('inpaint-use-ctx')?.checked);
+  const strength = parseFloat(document.getElementById('inpaint-strength').value || '0.85');
+  if (!shapes.length) { st.textContent = 'Please draw at least one rectangle or lasso selection first.'; return; }
+  if (!prompt) { st.textContent = 'Please enter a prompt describing what should fill the selection.'; return; }
+
+  const mask = document.createElement('canvas');
+  mask.width = img.naturalWidth || canvas.width;
+  mask.height = img.naturalHeight || canvas.height;
+  const sx = mask.width / canvas.width;
+  const sy = mask.height / canvas.height;
+  const mctx = mask.getContext('2d');
+  mctx.fillStyle = '#000000';
+  mctx.fillRect(0, 0, mask.width, mask.height);
+  mctx.fillStyle = '#ffffff';
+  for (const s of shapes) {
+    if (s.type === 'rect') {
+      const x = Math.min(s.x0, s.x1) * sx, y = Math.min(s.y0, s.y1) * sy;
+      const w = Math.abs(s.x1 - s.x0) * sx, h = Math.abs(s.y1 - s.y0) * sy;
+      mctx.fillRect(x, y, w, h);
+    } else if (s.type === 'lasso' && s.pts.length > 2) {
+      mctx.beginPath();
+      mctx.moveTo(s.pts[0][0] * sx, s.pts[0][1] * sy);
+      for (let i = 1; i < s.pts.length; i++) mctx.lineTo(s.pts[i][0] * sx, s.pts[i][1] * sy);
+      mctx.closePath();
+      mctx.fill();
+    }
+  }
+
+  st.textContent = 'Submitting inpaint job...';
+  try {
+    const res = await fetch('/api/inpaint', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ image_rel: imageRel, mask_data_url: mask.toDataURL('image/png'), prompt, context, include_context, strength })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) throw new Error(data.error || ('HTTP ' + res.status));
+    const jobId = data.job_id;
+    st.textContent = 'Job ' + jobId + ' queued...';
+    const poll = setInterval(async () => {
+      const jr = await fetch('/api/jobs/' + jobId);
+      const jd = await jr.json();
+      st.textContent = jd.status.toUpperCase() + ': ' + (jd.log || '').split('\n').slice(-3).join(' ');
+      if (jd.status === 'done') {
+        clearInterval(poll);
+        clearInpaintMask();
+        const baseSrc = img.src.split('?')[0];
+        img.src = baseSrc + '?t=' + Date.now();
+        st.textContent = 'Inpaint complete! Reloading...';
+        setTimeout(() => location.replace(location.pathname + '?t=' + Date.now()), 500);
+      } else if (jd.status === 'error') {
+        clearInterval(poll);
+      }
+    }, 1500);
+  } catch (err) {
+    st.textContent = 'Error: ' + err.message;
+  }
+}
+
+async function revertInpaint(imageRel) {
+  try {
+    const res = await fetch('/api/inpaint/revert', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ image_rel: imageRel })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) throw new Error(data.error || ('HTTP ' + res.status));
+    location.reload();
+  } catch (err) {
+    console.error('Revert failed:', err);
+  }
+}
+
+function toggleRegenMode() {
+  const rp = document.getElementById('regen-panel');
+  if (rp) rp.classList.toggle('open');
+}
+
+async function runRegenConcept(biomeSlug, bucket, itemId) {
+  const st = document.getElementById('regen-status');
+  const subject = (document.getElementById('regen-subject')?.value || '').trim();
+  const preset = document.getElementById('regen-preset')?.value || 'sketchbook-ortho';
+  const seed = parseInt(document.getElementById('regen-seed')?.value || '42', 10);
+  const use_base_image = Boolean(document.getElementById('regen-use-base')?.checked);
+  if (!subject) { st.textContent = 'Please enter a subject description.'; return; }
+  st.textContent = 'Submitting concept generation job...';
+  try {
+    const res = await fetch('/api/regen_concept', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ biome: biomeSlug, bucket, id: itemId, subject, preset, seed, use_base_image })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) throw new Error(data.error || ('HTTP ' + res.status));
+    const jobId = data.job_id;
+    st.textContent = 'Job ' + jobId + ' queued...';
+    const poll = setInterval(async () => {
+      const jr = await fetch('/api/jobs/' + jobId);
+      const jd = await jr.json();
+      st.textContent = jd.status.toUpperCase() + ': ' + (jd.log || '').split('\n').slice(-3).join(' ');
+      if (jd.status === 'done') {
+        clearInterval(poll);
+        const img = document.getElementById('detail-img');
+        if (img) img.src = img.src.split('?')[0] + '?t=' + Date.now();
+        st.textContent = 'Concept generated! Reloading...';
+        setTimeout(() => location.replace(location.pathname + '?t=' + Date.now()), 500);
+      } else if (jd.status === 'error') {
+        clearInterval(poll);
+      }
+    }, 1500);
+  } catch (err) {
+    st.textContent = 'Error: ' + err.message;
+  }
+}
+</script>
+</body>
+</html>

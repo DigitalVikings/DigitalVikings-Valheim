@@ -1,0 +1,9 @@
+id: DV_GraniteTor
+name: Granite Tor & Slate Ridge
+biome: Alpine Moor
+category: Flora
+kind: Rock
+in_game: false
+archived: false
+description: Rock — Built 3D Mesh
+drops_html: <code>Stone x7–12</code>, <code>Flint x1–2</code> (<code>30%</code>)

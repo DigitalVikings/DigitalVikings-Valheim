@@ -1,0 +1,10 @@
+{
+    "name":  "VikingHusbandry",
+    "version_number":  "0.2.5",
+    "website_url":  "https://github.com/DigitalVikings/DigitalVikings-Valheim/tree/main/mods/VikingHusbandry",
+    "description":  "Active rodeo subdual taming, 4-state companion stances, chest-to-feeding-trough conversion, and anti-chute paddock density control.",
+    "dependencies":  [
+                         "denikson-BepInExPack_Valheim-5.4.2202",
+                         "ValheimModding-Jotunn-2.20.1"
+                     ]
+}

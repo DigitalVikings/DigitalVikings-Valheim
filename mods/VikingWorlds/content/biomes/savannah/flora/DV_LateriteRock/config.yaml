@@ -1,0 +1,10 @@
+id: DV_LateriteRock
+name: Laterite & Desert Sandstone
+biome: Savannah
+category: Flora
+kind: Rock / Ore
+in_game: false
+archived: false
+description: Rock / Ore — Vanilla Variant (red-ochre & sun-bleached stone)
+drops_html: <code>Stone x8–12</code>, <code>BlackMarble</code> / <code>Grausten x2–4</code>
+  (<code>35%</code>), rare deep <code>FlametalOre</code> vein

@@ -1,0 +1,54 @@
+id: DV_SerpentKinScout
+name: Saurian Blowgun Scout
+biome: Emerald Jungle
+category: Humanoid
+in_game: false
+archived: false
+fantasy:
+  summary: lithe Emerald Jungle jade-scale saurian lizardfolk scout with a elongated
+    reptilian lizard head and toothed snout, slit golden reptile eyes, spiny moss-green
+    and bronze head frill crest, strictly NOT a human face, gritty dark emerald-and-olive
+    scaled body, long thick reptilian tail, clawed digitigrade reptile feet, wearing
+    woven vine-and-jade shoulder guard, holding a dark bamboo venom blowgun and notched
+    obsidian belt knife
+  ecology_role: Hostile humanoid of Emerald Jungle
+ai:
+  temperament: Hostile
+  faction: Undead
+  ai_type: MonsterAI
+  pack_behavior: Pack
+  tameable: false
+  alert_range_m: 22.0
+stats:
+  health: 150
+  walk_speed: 2.2
+  run_speed: 5.2
+  size_class: Medium
+combat:
+  attacks:
+  - name: Primary Strike
+    damage_types:
+    - Slash
+    notes: Placeholder combat profile pending Phase 3 tuning.
+  weaknesses: []
+  resistances:
+  - Poison
+spawning:
+  time_of_day: POI
+  max_spawned: 4
+  group_min: 2
+  group_max: 4
+  altitude_min_m: 1.0
+  altitude_max_m: 120.0
+drops:
+  trophy_prefab: null
+  items:
+  - prefab: Coins
+    min: 4
+    max: 10
+    chance: 0.6
+  - prefab: IronScrap
+    min: 1
+    max: 2
+    chance: 0.35
+loadouts: []

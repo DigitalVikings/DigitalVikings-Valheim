@@ -1,0 +1,9 @@
+id: DV_DriftwoodLog
+name: Tidal Sandbar Driftwood
+biome: Coral Reef
+category: Flora
+kind: Destructible
+in_game: false
+archived: false
+description: Destructible — Vanilla Variant (sun-bleached log on tiny sandbars)
+drops_html: <code>Wood x5–8</code>, <code>FineWood x2–3</code> (<code>40%</code>)

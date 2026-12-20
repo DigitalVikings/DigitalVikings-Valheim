@@ -1,0 +1,51 @@
+id: DV_MireWeaver
+name: Fen Raft-Spider
+biome: Boreal Peat Fen
+category: Creature
+in_game: false
+archived: false
+fantasy:
+  summary: giant northern peat-fen diving raft-spider with velvety dark umber body
+    outlined by bright pale cream-gold lateral stripes, glossy glowing amber eyes,
+    eight long slender water-striding spider legs splayed symmetrically apart
+  ecology_role: Hostile creature of Boreal Peat Fen
+ai:
+  temperament: Hostile
+  faction: ForestMonsters
+  ai_type: MonsterAI
+  pack_behavior: Solitary
+  tameable: false
+  alert_range_m: 22.0
+stats:
+  health: 140
+  walk_speed: 2.2
+  run_speed: 5.2
+  size_class: Medium
+combat:
+  attacks:
+  - name: Primary Strike
+    damage_types:
+    - Slash
+    notes: Placeholder combat profile pending Phase 3 tuning.
+  weaknesses:
+  - Fire
+  resistances:
+  - Poison
+spawning:
+  time_of_day: Always
+  max_spawned: 4
+  group_min: 1
+  group_max: 3
+  altitude_min_m: 1.0
+  altitude_max_m: 120.0
+drops:
+  trophy_prefab: TrophyMireWeaver
+  items:
+  - prefab: LeatherScraps
+    min: 2
+    max: 4
+    chance: 1.0
+  - prefab: RawMeat
+    min: 1
+    max: 2
+    chance: 1.0

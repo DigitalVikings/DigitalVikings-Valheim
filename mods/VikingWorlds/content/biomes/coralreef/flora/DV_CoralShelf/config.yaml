@@ -1,0 +1,10 @@
+id: DV_CoralShelf
+name: Submerged Coral & Volcanic Spire
+biome: Coral Reef
+category: Flora
+kind: Submerged Rock/Prop
+in_game: false
+archived: false
+description: Submerged Rock/Prop — Built 3D Mesh (assets/coralreef/)
+drops_html: <code>Stone x5–9</code>, <code>Chitin x2–3</code> <em>(where reachable
+  on tidal bars)</em>

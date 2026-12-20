@@ -1,0 +1,48 @@
+# Local environment & IDE
+Environment.props
+.vs/
+*.user
+*.suo
+.env
+*.log
+.DS_Store
+Thumbs.db
+
+# Build & package outputs
+**/bin/
+**/obj/
+**/dist/
+__pycache__/
+*.pyc
+
+# Generated previews, reports & scratch
+tools/TooltipPreviewer/preview.html
+tests/VikingClimate.Tests/Reports/
+preview_out/
+
+# Heavy raw art (kept locally, excluded from public git)
+mods/*/assets_raw/
+mods/VikingWorlds/content/biomes/**/*.png
+mods/VikingWorlds/content/biomes/**/*.fbx
+mods/VikingWorlds/content/biomes/**/*.obj
+mods/VikingWorlds/content/biomes/**/*.mtl
+
+# AssetPipeline local venvs, caches & Unity generated dirs
+tools/AssetPipeline/.venv_2d/
+tools/AssetPipeline/.venv_3d/
+tools/AssetPipeline/Staging/
+tools/AssetPipeline/AI/.cache/
+tools/AssetPipeline/UnityProject/Library/
+tools/AssetPipeline/UnityProject/Temp/
+tools/AssetPipeline/UnityProject/Obj/
+tools/AssetPipeline/UnityProject/Logs/
+tools/AssetPipeline/UnityProject/BuildOutput/
+tools/AssetPipeline/UnityProject/UserSettings/
+tools/AssetPipeline/UnityProject/Assets/_Staging/
+tools/AssetPipeline/UnityProject/Assets/_Staging.meta
+tools/AssetPipeline/UnityProject/*.csproj
+tools/AssetPipeline/UnityProject/*.sln
+
+# Agent ephemeral state
+.agent/archive/
+.agent/cache/

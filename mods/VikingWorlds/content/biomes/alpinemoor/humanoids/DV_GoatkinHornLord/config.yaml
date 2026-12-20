@@ -1,0 +1,53 @@
+id: DV_GoatkinHornLord
+name: Goatkin Clan Warlord
+biome: Alpine Moor
+category: Humanoid
+in_game: false
+archived: false
+fantasy:
+  summary: towering alpha Alpine Moor caprine goatkin beastman warlord with a massive
+    scarred dark-charcoal shaggy mountain goat head, heavy furry goat snout, fierce
+    amber horizontal-slit goat eyes, colossal iron-banded spiraling ram horns, strictly
+    NOT a human face, broad shaggy furred chest clad in dark weathered highland iron
+    plate and tattered wolf-pelt tartan mantle, furred digitigrade goat legs with
+    cloven hooves, wielding a massive notched highland iron claymore greatsword
+  ecology_role: Hostile humanoid of Alpine Moor
+ai:
+  temperament: Hostile
+  faction: MountainMonsters
+  ai_type: MonsterAI
+  pack_behavior: Pack
+  tameable: false
+  alert_range_m: 22.0
+stats:
+  health: 220
+  walk_speed: 2.2
+  run_speed: 5.2
+  size_class: Medium
+combat:
+  attacks:
+  - name: Primary Strike
+    damage_types:
+    - Slash
+    notes: Placeholder combat profile pending Phase 3 tuning.
+  weaknesses: []
+  resistances: []
+spawning:
+  time_of_day: POI
+  max_spawned: 4
+  group_min: 2
+  group_max: 4
+  altitude_min_m: 1.0
+  altitude_max_m: 120.0
+drops:
+  trophy_prefab: null
+  items:
+  - prefab: Coins
+    min: 4
+    max: 10
+    chance: 0.6
+  - prefab: IronScrap
+    min: 1
+    max: 2
+    chance: 0.35
+loadouts: []
