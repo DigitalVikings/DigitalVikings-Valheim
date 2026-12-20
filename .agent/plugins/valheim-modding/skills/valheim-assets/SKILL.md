@@ -15,12 +15,12 @@ Choose the simplest tool that delivers genuinely appealing silhouettes and Valhe
 
 | Target Asset | Best Generation Stack | Key Helper |
 | :--- | :--- | :--- |
-| **Hero Weapons, Shields, Helmets, Trophies, Props** | 2D Concept (`generate_image`) → Crop/PBR (`valheim_textures.py --concept`) → RTX 5080 Image-to-3D (`.glb`) → Headless Blender Finishing & Projection | `AssetPipeline/AI/image_to_3d.py` + `valheim_adapter.py` |
-| **Architectural Build Pieces, Pillars, Runestones, Hard-Surface Tools** | Blender Modifiers / Curves / Booleans / Clean Bevels + Seamless Procedural PBR Atlas | `valheim_presets.py` + `valheim_textures.py` |
+| **Hero Weapons, Shields, Helmets, Trophies, Props** | 2D Concept (`generate_image`) → Crop/PBR (`valheim_textures.py --concept`) → RTX 5080 Image-to-3D (`.glb`) → Headless Blender Finishing & Projection | `tools/AssetPipeline/AI/image_to_3d.py` + `valheim_adapter.py` |
+| **Architectural Build Pieces, Pillars, Runestones, Hard-Surface Tools** | Blender Modifiers / Curves / Booleans / Clean Bevels + Shared Low-Res Atlas ([procedural_style_guide.md](references/procedural_style_guide.md)) | `valheim_presets.py` + `valheim_textures.py` |
 | **Armor / Cloaks (`attach_skin`)** | 3D mesh fitted around Valheim mannequin → Automated 53-bone weight transfer (`BoneReorder`-safe) | `valheim_rig.bind_armor_to_humanoid()` |
 | **Humanoid Combat Swings & Emotes** | Existing `.fbx`/`.bvh` motion retargeted onto Valheim's 53-bone Humanoid skeleton, OR expressive key-pose curves | `valheim_rig.py` (`set_bone_euler`, `export_runtime_anim`) |
 | **Procedural Magic / Elemental VFX** | `valheim_vfx.py` (4×256 RGBA sprites + `ShockwaveRing`/`SlashArc` meshes + EEVEE sheet) → `vfx[]` / `includeTrail` in `build_manifest.json` OR `ModAssetLoader.CreateRuntimeCompositeVfxPrefab` / `AttachWeaponTrail` | `valheim_vfx.py` + `ModAssetLoader` / `AssetBundleBuilder.cs` |
-| **Custom Biome Terrain, Trees & Clutter** | Seamless toroidal terrain PBR + 2×2 tiled proof + bark PBR + leaf/grass alpha-cutout cards + `Tree`/`Tree_Log`/`Tree_Stub` + `GrassClutter` (`UV2.y` / local-Y wind) + EEVEE biome sheet | `AssetPipeline/Blender/valheim_biome_art.py` |
+| **Custom Biome Terrain, Trees & Clutter** | Seamless toroidal terrain PBR + 2×2 tiled proof + bark PBR + leaf/grass alpha-cutout cards + `Tree`/`Tree_Log`/`Tree_Stub` + `GrassClutter` (`UV2.y` / local-Y wind) + EEVEE biome sheet | `tools/AssetPipeline/Blender/valheim_biome_art.py` |
 
 ---
 
@@ -79,4 +79,4 @@ Choose the simplest tool that delivers genuinely appealing silhouettes and Valhe
      - Zero floating caps, zero stretched/mirrored UV seams, clean edge bevel lighting, crisp icon silhouette.
      - If proportions or alignment look off, adjust `--euler` / `--grip-frac` / `--target-tris` or re-bake and re-render before handing off.
 5. **Runtime / Bundle Handoff**:
-   - Copy `<PrefabName>.obj`, `<Prefix>_*.png` (and `<PrefabName>.valheim_anim.json` if animated) to `<ModName>/assets/` for immediate Zero-Unity `ModAssetLoader` wiring, **and** keep `<PrefabName>.fbx` + `build_manifest.json` ready in `AssetPipeline/Staging/<ModName>/` for `scripts/build-asset-bundle.ps1`.
+   - Copy `<PrefabName>.obj`, `<Prefix>_*.png` (and `<PrefabName>.valheim_anim.json` if animated) to `mods/<ModName>/assets/` for immediate Zero-Unity `ModAssetLoader` wiring, **and** keep `<PrefabName>.fbx` + `build_manifest.json` ready in `tools/AssetPipeline/Staging/<ModName>/` for `tools/scripts/build-asset-bundle.ps1` (headless) or project-scoped `unityMCP` when Unity Editor is open on `tools/AssetPipeline/UnityProject`.
