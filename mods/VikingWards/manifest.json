@@ -1,12 +1,12 @@
 {
-    "name":  "VikingWards",
-    "version_number":  "0.2.1",
-    "website_url":  "https://github.com/DigitalVikings/DigitalVikings-Valheim/tree/main/mods/VikingWards",
-    "description":  "Transforms Wards into Divine Conduits with deity offerings, domestic sanctuary, creature deterrence, and VikingLib stat scaling.",
-    "dependencies":  [
-                         "denikson-BepInExPack_Valheim-5.4.2202",
-                         "ValheimModding-Jotunn-2.20.1",
-                         "DigitalVikings-VikingLib-0.5.0",
-                         "DigitalVikings-VikingHomage-0.1.1"
-                     ]
+  "name": "VikingWards",
+  "version_number": "0.3.0",
+  "website_url": "https://github.com/DigitalVikings/DigitalVikings-Valheim/tree/main/mods/VikingWards",
+  "description": "Transforms Wards into Divine Conduits with deity offerings, domestic sanctuary, creature deterrence, and VikingLib stat scaling.",
+  "dependencies": [
+    "denikson-BepInExPack_Valheim-5.4.2202",
+    "ValheimModding-Jotunn-2.20.1",
+    "DigitalVikings-VikingLib-0.6.0",
+    "DigitalVikings-VikingHomage-0.2.0"
+  ]
 }

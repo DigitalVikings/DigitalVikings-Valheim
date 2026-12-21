@@ -240,4 +240,85 @@ namespace VikingLib.Combat.Telemetry
             global::Console.instance?.Print($"[VikingLib] Test Last Stand is now {(_lastStandActive ? "ON (lethal hits leave you at 1 HP)" : "OFF")}.");
         }
     }
+
+    /// <summary>
+    /// In-game console command to inspect or adjust the Vigor long-term stamina system.
+    /// Usage: vl_vigor [status | set &lt;0-100&gt; | drain &lt;staminaPts&gt; | reset]
+    /// </summary>
+    public class VigorConsoleCommand : ConsoleCommand
+    {
+        public override string Name => "vl_vigor";
+        public override string Help => "Inspects or modifies Vigor. Usage: vl_vigor [status | set <0-100> | drain <staminaPts> | reset]";
+
+        public override void Run(string[] args)
+        {
+            var player = Player.m_localPlayer;
+            if (player == null)
+            {
+                global::Console.instance?.Print("[VikingLib] No local player found.");
+                return;
+            }
+
+            if (args.Length > 0)
+            {
+                string cmd = args[0].Trim().ToLowerInvariant();
+                switch (cmd)
+                {
+                    case "reset":
+                        VikingLib.Vigor.VigorManager.SetVigor(player, 1.0f);
+                        global::Console.instance?.Print("[VikingLib] Vigor restored to 100%.");
+                        return;
+
+                    case "set":
+                        if (args.Length > 1 && float.TryParse(args[1], out float pct))
+                        {
+                            VikingLib.Vigor.VigorManager.SetVigor(player, pct / 100f);
+                            global::Console.instance?.Print($"[VikingLib] Vigor set to {VikingLib.Vigor.VigorManager.GetVigor(player) * 100f:F1}%.");
+                        }
+                        else
+                        {
+                            global::Console.instance?.Print("[VikingLib] Usage: vl_vigor set <0-100>");
+                        }
+                        return;
+
+                    case "drain":
+                        if (args.Length > 1 && float.TryParse(args[1], out float stamPts) && stamPts >= 0f)
+                        {
+                            float cap = UnityEngine.Mathf.Max(1f, VikingLib.Vigor.VigorManager.GetVigorCapacity(player));
+                            VikingLib.Vigor.VigorManager.ModifyVigor(player, -(stamPts / cap));
+                            global::Console.instance?.Print($"[VikingLib] Simulated draining {stamPts:F0} stamina (cap {cap:F0}). Vigor is now {VikingLib.Vigor.VigorManager.GetVigor(player) * 100f:F1}%.");
+                        }
+                        else
+                        {
+                            global::Console.instance?.Print("[VikingLib] Usage: vl_vigor drain <staminaPts>");
+                        }
+                        return;
+
+                    case "status":
+                        break;
+
+                    default:
+                        global::Console.instance?.Print($"[VikingLib] Unknown argument '{cmd}'. Usage: vl_vigor [status | set <0-100> | drain <staminaPts> | reset]");
+                        return;
+                }
+            }
+
+            bool active = VikingLib.Vigor.VigorManager.IsActive;
+            float vigor = VikingLib.Vigor.VigorManager.GetVigor(player);
+            float vigorCap = VikingLib.Vigor.VigorManager.GetVigorCapacity(player);
+            float regenMult = VikingLib.Vigor.VigorManager.GetRegenMultiplier(player);
+            float capMult = VikingLib.Vigor.VigorManager.GetMaxStaminaMultiplier(player);
+            float effMax = player.GetMaxStamina();
+            float baseMax = capMult > 0.05f ? effMax / capMult : effMax;
+            bool resting = VikingLib.Vigor.VigorManager.IsLyingInBed(player);
+            bool sleeping = VikingLib.Vigor.VigorManager.IsTryingToSleep(player);
+
+            global::Console.instance?.Print(
+                $"[VikingLib] Vigor: {(active ? "ENABLED" : "DISABLED")} | " +
+                $"Current: {vigor * 100f:F1}% | Capacity (B): {vigorCap:F0} pts | " +
+                $"Regen Mult: x{regenMult:F2} | Cap Mult: x{capMult:F2} | " +
+                $"MaxStamina: {effMax:F1} / {baseMax:F1} | " +
+                $"Bed: {(resting ? (sleeping ? "Waiting to sleep" : "Resting") : "No")}");
+        }
+    }
 }

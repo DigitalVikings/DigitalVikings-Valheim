@@ -1,10 +1,10 @@
 {
-    "name":  "VikingLib",
-    "version_number":  "0.5.0",
-    "website_url":  "https://github.com/DigitalVikings/DigitalVikings-Valheim/tree/main/mods/VikingLib",
-    "description":  "Modular combat mechanics, canonical status effects, and damage calculation framework for Valheim.",
-    "dependencies":  [
-                         "denikson-BepInExPack_Valheim-5.4.2202",
-                         "ValheimModding-Jotunn-2.20.1"
-                     ]
+  "name": "VikingLib",
+  "version_number": "0.6.0",
+  "website_url": "https://github.com/DigitalVikings/DigitalVikings-Valheim/tree/main/mods/VikingLib",
+  "description": "Modular combat mechanics, canonical status effects, and damage calculation framework for Valheim.",
+  "dependencies": [
+    "denikson-BepInExPack_Valheim-5.4.2202",
+    "ValheimModding-Jotunn-2.20.1"
+  ]
 }

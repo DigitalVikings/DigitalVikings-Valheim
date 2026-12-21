@@ -2,6 +2,11 @@
 
 All notable changes to **XpandedPortal** will be documented in this file.
 
+## [1.2.0] - 2026-12-21
+
+### Added
+- **External Portal Recharge Integration**: Added support for companion mods (such as `VikingWards` Heimdall conduits) to control or require territory power for portal energy recharge.
+
 ## [1.1.3] - 2026-12-11
 
 ### Changed

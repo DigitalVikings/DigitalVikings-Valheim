@@ -98,6 +98,16 @@ namespace VikingLib.Stats
                 {
                     CharacterStatManager.AddModifier(player,
                         StatModifier.Flat(CharacterStats.MaxStamina, flatStam, foodName, null, FoodOwnerKey));
+
+                    if (Configuration.ModConfig.VigorEnabled != null && Configuration.ModConfig.VigorEnabled.Value)
+                    {
+                        float flatVigorCap = flatStam * Configuration.ModConfig.FoodStaminaToVigorFactor.Value;
+                        if (flatVigorCap > 0.01f)
+                        {
+                            CharacterStatManager.AddModifier(player,
+                                StatModifier.Flat(CharacterStats.VigorCapacity, flatVigorCap, foodName, null, FoodOwnerKey));
+                        }
+                    }
                 }
 
                 // 3. Eitr flat bonus

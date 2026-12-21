@@ -31,6 +31,7 @@ namespace VikingLib.Stats
             CharacterStatType.MaxStamina or
             CharacterStatType.MaxEitr or
             CharacterStatType.MaxCarryWeight or
+            CharacterStatType.VigorCapacity or
             CharacterStatType.HealthRegen or
             CharacterStatType.HealthRegenDelay or
             CharacterStatType.StaminaRegen or
@@ -926,6 +927,9 @@ namespace VikingLib.Stats
 
                 case CharacterStatType.MaxCarryWeight:
                     return player != null ? player.m_maxCarryWeight : 0f;
+
+                case CharacterStatType.VigorCapacity:
+                    return player != null ? Configuration.ModConfig.BaseVigorCapacity.Value : 0f;
 
                 // --- Food Effectiveness (defaults to 1.0x / 100%) ---
                 case CharacterStatType.FoodHealthEffectiveness:

@@ -2036,6 +2036,7 @@ namespace VikingLib.UI.Hub.Rendering
                 "stamina" => ToUnityColor(theme.StaminaBarFill),
                 "eitr" => ToUnityColor(theme.EitrBarFill),
                 "weight" => ToUnityColor(theme.WeightBarFill),
+                "vigor" => ToUnityColor(HubColor.FromHex("#4AA878")),
                 _ => ToUnityColor(theme.ProgressFill)
             };
         }

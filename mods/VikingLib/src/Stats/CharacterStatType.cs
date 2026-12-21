@@ -44,6 +44,7 @@ namespace VikingLib.Stats
         MaxStamina,
         MaxEitr,
         MaxCarryWeight,
+        VigorCapacity,                 // Total regenerated short-term stamina to deplete Vigor from 100% to 0% (configurable via BaseVigorCapacity)
 
         // --- Food Effectiveness (Standard 3-Tier, Tier 2 Additive % only, default 1.0x) ---
         FoodHealthEffectiveness,

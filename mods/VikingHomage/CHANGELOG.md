@@ -2,6 +2,14 @@
 
 All notable changes to **VikingHomage** will be documented in this file.
 
+## [0.2.0] - 2026-12-21
+
+### Added
+- **Favor Refund Overflow Grace**: Refunded deity Favor (such as from dismantling consecrated wards) can temporarily exceed your Favor cap with a timed grace window before decaying.
+
+### Changed
+- **Ward Interaction Priority**: Looking at a ward while pressing the `Q` spell hotkey now hands off cleanly to ward consecration instead of opening the spell wheel.
+
 ## [0.1.1] - 2026-12-11
 
 ### Changed

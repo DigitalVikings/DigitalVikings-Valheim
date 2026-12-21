@@ -1,10 +1,10 @@
 {
-    "name":  "XpandedPortal",
-    "version_number":  "1.1.3",
-    "website_url":  "https://github.com/DigitalVikings/DigitalVikings-Valheim/tree/main/mods/XpandedPortal",
-    "description":  "Lots of portal configuration options: targeted destination UI (inspired by XPortal), an energy \u0026 recharge system, travel restrictions, and server sync.",
-    "dependencies":  [
-                         "denikson-BepInExPack_Valheim-5.4.2202",
-                         "ValheimModding-Jotunn-2.20.1"
-                     ]
+  "name": "XpandedPortal",
+  "version_number": "1.2.0",
+  "website_url": "https://github.com/DigitalVikings/DigitalVikings-Valheim/tree/main/mods/XpandedPortal",
+  "description": "Lots of portal configuration options: targeted destination UI (inspired by XPortal), an energy \u0026 recharge system, travel restrictions, and server sync.",
+  "dependencies": [
+    "denikson-BepInExPack_Valheim-5.4.2202",
+    "ValheimModding-Jotunn-2.20.1"
+  ]
 }

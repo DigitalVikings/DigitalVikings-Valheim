@@ -1,4 +1,4 @@
-using BepInEx;
+﻿using BepInEx;
 using HarmonyLib;
 
 namespace VikingWards
@@ -13,7 +13,7 @@ namespace VikingWards
     {
         public const string ModGuid = "com.digitalvikings.vikingwards";
         public const string ModName = "VikingWards";
-        public const string ModVersion = "0.2.1";
+        public const string ModVersion = "0.3.0";
 
         private Harmony? _harmony;
 

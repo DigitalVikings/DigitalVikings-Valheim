@@ -31,6 +31,10 @@ namespace VikingLib.Stats
         public static readonly PhysicalStat MaxCarryWeight =
             new(CharacterStatType.MaxCarryWeight, "Max Carry Weight", "kg", "Maximum carry weight in kilograms.");
 
+        /// <summary>Total short-term stamina regenerated to deplete Vigor from 100% to 0% (configurable via BaseVigorCapacity).</summary>
+        public static readonly PhysicalStat VigorCapacity =
+            new(CharacterStatType.VigorCapacity, "Vigor Capacity", "pts", "Total short-term stamina regenerated to deplete Vigor from 100% to 0%.");
+
         /// <summary>Continuous health regeneration rate in HP per second (base 0 HP/s biological).</summary>
         public static readonly PhysicalStat HealthRegen =
             new(CharacterStatType.HealthRegen, "Health Regeneration", "HP/s", "Health regeneration in points per second.");

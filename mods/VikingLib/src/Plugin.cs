@@ -16,7 +16,7 @@ namespace VikingLib
     {
         public const string ModGuid = "com.digitalvikings.vikinglib";
         public const string ModName = "VikingLib";
-        public const string ModVersion = "0.5.0";
+        public const string ModVersion = "0.6.0";
 
         public static VikingLibPlugin Instance { get; private set; } = null!;
         public static ManualLogSource Log { get; internal set; } = null!;
@@ -49,6 +49,7 @@ namespace VikingLib
             CommandManager.Instance.AddConsoleCommand(new DumpAttacksConsoleCommand());
             CommandManager.Instance.AddConsoleCommand(new BuffTestConsoleCommand());
             CommandManager.Instance.AddConsoleCommand(new StatusEffectConsoleCommand());
+            CommandManager.Instance.AddConsoleCommand(new VigorConsoleCommand());
 
             // Listen for server synchronization events
             HookJotunnSync();

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using BepInEx;
 using BepInEx.Logging;
@@ -20,7 +20,7 @@ namespace VikingHomage
     {
         public const string ModGuid = "com.digitalvikings.vikinghomage";
         public const string ModName = "VikingHomage";
-        public const string ModVersion = "0.1.1";
+        public const string ModVersion = "0.2.0";
 
         public static ManualLogSource Log { get; private set; } = null!;
 

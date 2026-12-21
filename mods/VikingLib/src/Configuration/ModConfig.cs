@@ -74,6 +74,35 @@ namespace VikingLib.Configuration
         public static ConfigEntry<bool> EnableLayoutValidator { get; private set; } = null!;
         public static event System.Action? OnHubAppearanceChanged;
 
+        // 11 - Vigor
+        internal const float DefaultBaseVigorCapacity = 7500f;
+        internal const float DefaultFoodStaminaToVigorFactor = 150f;
+        internal const float DefaultCircadianDrainPerDay = 0.08f;
+        internal const float DefaultVigorRegenFloor = 0.50f;
+        internal const float DefaultVigorRegenExponent = 0.25f;
+        internal const float DefaultVigorMaxStaminaFloor = 0.50f;
+        internal const float DefaultVigorMaxStaminaExponent = 0.25f;
+        internal const float DefaultBedRestRecoveryPerSecond = 0.0125f;
+        internal const float DefaultDeathVigorTax = 0.25f;
+
+        public static ConfigEntry<bool> VigorEnabled { get; private set; } = null!;
+        public static ConfigEntry<float> BaseVigorCapacity { get; private set; } = null!;
+        public static ConfigEntry<float> FoodStaminaToVigorFactor { get; private set; } = null!;
+        public static ConfigEntry<float> CircadianDrainPerDay { get; private set; } = null!;
+        public static ConfigEntry<float> VigorRegenFloor { get; private set; } = null!;
+        public static ConfigEntry<float> VigorRegenExponent { get; private set; } = null!;
+        public static ConfigEntry<float> VigorMaxStaminaFloor { get; private set; } = null!;
+        public static ConfigEntry<float> VigorMaxStaminaExponent { get; private set; } = null!;
+        public static ConfigEntry<float> BedRestRecoveryPerSecond { get; private set; } = null!;
+        public static ConfigEntry<float> DeathVigorTax { get; private set; } = null!;
+        public static ConfigEntry<KeyCode> BedSetSpawnModifierKey { get; private set; } = null!;
+        public static ConfigEntry<bool> ShowVigorHud { get; private set; } = null!;
+        public static ConfigEntry<bool> ShowStaminaCapOverlay { get; private set; } = null!;
+        public static ConfigEntry<bool> VigorHudUseCustomPosition { get; private set; } = null!;
+        public static ConfigEntry<float> VigorHudPosX { get; private set; } = null!;
+        public static ConfigEntry<float> VigorHudPosY { get; private set; } = null!;
+        public static ConfigEntry<float> VigorHudScale { get; private set; } = null!;
+
         public static void Init(ConfigFile config)
         {
             var orphanedEntries = ConfigHelper.GetOrphanedEntries(config);
@@ -783,6 +812,195 @@ namespace VikingLib.Configuration
 
             HubTheme.SettingChanged += (_, _) => OnHubAppearanceChanged?.Invoke();
             HubFont.SettingChanged += (_, _) => OnHubAppearanceChanged?.Invoke();
+
+            // 11 - Vigor
+            VigorEnabled = ConfigHelper.Bind(
+                config,
+                "11 - Vigor",
+                "Enabled",
+                true,
+                "Master toggle for the Vigor long-term stamina system and two-step bed resting.",
+                order: 100,
+                isAdminOnly: true
+            );
+
+            BaseVigorCapacity = ConfigHelper.Bind(
+                config,
+                "11 - Vigor",
+                "BaseVigorCapacity",
+                DefaultBaseVigorCapacity,
+                "Unfed base Vigor Capacity in stamina points (total regenerated short-term stamina to deplete Vigor from 100% to 0%).",
+                order: 70,
+                acceptableValues: new AcceptableValueRange<float>(100f, 50000f),
+                isAdminOnly: true
+            );
+
+            FoodStaminaToVigorFactor = ConfigHelper.Bind(
+                config,
+                "11 - Vigor",
+                "FoodStaminaToVigorFactor",
+                DefaultFoodStaminaToVigorFactor,
+                "Vigor Capacity points added per 1 point of active food stamina (with defaults, ~2-3 active days well-fed and longer late-game).",
+                order: 68,
+                acceptableValues: new AcceptableValueRange<float>(0f, 500f),
+                isAdminOnly: true
+            );
+
+            CircadianDrainPerDay = ConfigHelper.Bind(
+                config,
+                "11 - Vigor",
+                "CircadianDrainPerDay",
+                DefaultCircadianDrainPerDay,
+                "Passive Vigor fraction drained per full Valheim day while awake (0.0 to 1.0, e.g. 0.10 = 10%/day).",
+                order: 65,
+                acceptableValues: new AcceptableValueRange<float>(0f, 1f),
+                isAdminOnly: true
+            );
+
+            VigorRegenFloor = ConfigHelper.Bind(
+                config,
+                "11 - Vigor",
+                "VigorRegenFloor",
+                DefaultVigorRegenFloor,
+                "Minimum stamina regeneration multiplier at 0% Vigor (alpha in alpha + (1 - alpha) * x^beta).",
+                order: 60,
+                acceptableValues: new AcceptableValueRange<float>(0.05f, 1f),
+                isAdminOnly: true
+            );
+
+            VigorRegenExponent = ConfigHelper.Bind(
+                config,
+                "11 - Vigor",
+                "VigorRegenExponent",
+                DefaultVigorRegenExponent,
+                "Curve exponent (beta) shaping how stamina regeneration tapers as Vigor drops (lower values keep regen higher until low Vigor).",
+                order: 59,
+                acceptableValues: new AcceptableValueRange<float>(0.1f, 3f),
+                isAdminOnly: true
+            );
+
+            VigorMaxStaminaFloor = ConfigHelper.Bind(
+                config,
+                "11 - Vigor",
+                "VigorMaxStaminaFloor",
+                DefaultVigorMaxStaminaFloor,
+                "Minimum Max Stamina multiplier at 0% Vigor (1.0 disables max-stamina capping).",
+                order: 55,
+                acceptableValues: new AcceptableValueRange<float>(0.1f, 1f),
+                isAdminOnly: true
+            );
+
+            VigorMaxStaminaExponent = ConfigHelper.Bind(
+                config,
+                "11 - Vigor",
+                "VigorMaxStaminaExponent",
+                DefaultVigorMaxStaminaExponent,
+                "Curve exponent (beta) shaping how Max Stamina tapers as Vigor drops (lower values keep Max Stamina higher until low Vigor).",
+                order: 54,
+                acceptableValues: new AcceptableValueRange<float>(0.1f, 3f),
+                isAdminOnly: true
+            );
+
+            BedRestRecoveryPerSecond = ConfigHelper.Bind(
+                config,
+                "11 - Vigor",
+                "BedRestRecoveryPerSecond",
+                DefaultBedRestRecoveryPerSecond,
+                "Vigor fraction recovered per second while lying awake in a bed (fraction/s, e.g. 0.01 = 1%/s).",
+                order: 50,
+                acceptableValues: new AcceptableValueRange<float>(0f, 0.25f),
+                isAdminOnly: true
+            );
+
+            DeathVigorTax = ConfigHelper.Bind(
+                config,
+                "11 - Vigor",
+                "DeathVigorTax",
+                DefaultDeathVigorTax,
+                "Vigor fraction lost on death (never restores Vigor).",
+                order: 45,
+                acceptableValues: new AcceptableValueRange<float>(0f, 1f),
+                isAdminOnly: true
+            );
+
+            BedSetSpawnModifierKey = ConfigHelper.Bind(
+                config,
+                "11 - Vigor",
+                "BedSetSpawnModifierKey",
+                KeyCode.LeftAlt,
+                "Modifier key held with Use (E) on a bed to claim or set spawn point (LeftAlt also accepts RightAlt; LeftShift also accepts RightShift).",
+                order: 30,
+                isAdminOnly: false
+            );
+
+            ShowVigorHud = ConfigHelper.Bind(
+                config,
+                "11 - Vigor",
+                "ShowVigorHud",
+                true,
+                "Show the independent Vigor HUD bar near the minimap.",
+                order: 25,
+                isAdminOnly: false
+            );
+
+            ShowStaminaCapOverlay = ConfigHelper.Bind(
+                config,
+                "11 - Vigor",
+                "ShowStaminaCapOverlay",
+                false,
+                "Show the darkened Vigor-exhaustion cap overlay on the stamina bar when Max Stamina is reduced.",
+                order: 24,
+                isAdminOnly: false
+            );
+
+            VigorHudUseCustomPosition = ConfigHelper.Bind(
+                config,
+                "11 - Vigor",
+                "VigorHudUseCustomPosition",
+                false,
+                "Override automatic below-minimap anchoring with custom X/Y coordinates.",
+                order: 20,
+                isAdminOnly: false
+            );
+
+            VigorHudPosX = ConfigHelper.Bind(
+                config,
+                "11 - Vigor",
+                "VigorHudPosX",
+                -30f,
+                "Custom top-right anchored X offset in pixels for the Vigor HUD bar.",
+                order: 19,
+                isAdminOnly: false
+            );
+
+            VigorHudPosY = ConfigHelper.Bind(
+                config,
+                "11 - Vigor",
+                "VigorHudPosY",
+                -242f,
+                "Custom top-right anchored Y offset in pixels for the Vigor HUD bar.",
+                order: 18,
+                isAdminOnly: false
+            );
+
+            VigorHudScale = ConfigHelper.Bind(
+                config,
+                "11 - Vigor",
+                "VigorHudScale",
+                1.0f,
+                "Visual scale multiplier for the Vigor HUD bar.",
+                order: 17,
+                acceptableValues: new AcceptableValueRange<float>(0.5f, 2.0f),
+                isAdminOnly: false
+            );
+
+            VigorEnabled.SettingChanged += (_, _) => VikingLib.Vigor.VigorManager.OnConfigChanged();
+            BaseVigorCapacity.SettingChanged += (_, _) => VikingLib.Vigor.VigorManager.OnConfigChanged();
+            FoodStaminaToVigorFactor.SettingChanged += (_, _) => VikingLib.Vigor.VigorManager.OnConfigChanged();
+            VigorRegenFloor.SettingChanged += (_, _) => VikingLib.Vigor.VigorManager.OnConfigChanged();
+            VigorRegenExponent.SettingChanged += (_, _) => VikingLib.Vigor.VigorManager.OnConfigChanged();
+            VigorMaxStaminaFloor.SettingChanged += (_, _) => VikingLib.Vigor.VigorManager.OnConfigChanged();
+            VigorMaxStaminaExponent.SettingChanged += (_, _) => VikingLib.Vigor.VigorManager.OnConfigChanged();
 
             ConfigHelper.SaveIfMigrated(config, migratedAny);
         }

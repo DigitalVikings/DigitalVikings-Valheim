@@ -45,8 +45,11 @@ namespace VikingLib.UI.Hub
             float stam = player.GetStamina();
             float maxStam = player.GetMaxStamina();
             float armor = CharacterStatManager.GetStat(player, CharacterStatType.BodyArmor);
+            string vigorSegment = VikingLib.Vigor.VigorManager.IsActive
+                ? $" • Vigor {VikingLib.Vigor.VigorManager.GetVigor(player) * 100f:0}%"
+                : string.Empty;
             return new HubPortalSummary(
-                statusLine: $"HP {hp:0}/{maxHp:0} • Stam {stam:0}/{maxStam:0} • Armor {armor:0}",
+                statusLine: $"HP {hp:0}/{maxHp:0} • Stam {stam:0}/{maxStam:0} • Armor {armor:0}{vigorSegment}",
                 subtitle: "Vitals, Resistances & Modifiers");
         }
 
@@ -233,6 +236,48 @@ namespace VikingLib.UI.Hub
                 IsExpanded = ctx.IsExpanded("Bar_Stamina"),
                 Breakdown = BuildFoodVitalBreakdown(player, "Stamina", "Base Stamina", player.m_baseStamina, food => food.m_stamina, "pts")
             });
+
+            if (VikingLib.Vigor.VigorManager.IsActive)
+            {
+                float vigor = VikingLib.Vigor.VigorManager.GetVigor(player);
+                float vigorPct = vigor * 100f;
+                float regenMult = VikingLib.Vigor.VigorManager.GetRegenMultiplier(player);
+                float capMult = VikingLib.Vigor.VigorManager.GetMaxStaminaMultiplier(player);
+                StatTrace capTrace = CharacterStatManager.GetTrace(player, CharacterStatType.VigorCapacity);
+                var vigorBreakdown = new StatBreakdown();
+                vigorBreakdown.Entries.Add(new StatBreakdownEntry("Vigor Capacity", $"{capTrace.FinalValue:F0} pts", "flat"));
+                vigorBreakdown.Entries.Add(new StatBreakdownEntry("Base Capacity", $"{capTrace.BaseValue:F0} pts", "flat"));
+                for (int i = 0; i < capTrace.FlatModifiers.Count; i++)
+                {
+                    var (src, val) = capTrace.FlatModifiers[i];
+                    vigorBreakdown.Entries.Add(new StatBreakdownEntry(src, $"{(val >= 0 ? "+" : "")}{val:F0} pts", "flat"));
+                }
+                for (int i = 0; i < capTrace.IncreasedModifiers.Count; i++)
+                {
+                    var (src, val) = capTrace.IncreasedModifiers[i];
+                    vigorBreakdown.Entries.Add(new StatBreakdownEntry(src, $"{(val >= 0 ? "+" : "")}{val * 100f:F0}%", "increased"));
+                }
+                for (int i = 0; i < capTrace.Multipliers.Count; i++)
+                {
+                    var (src, val) = capTrace.Multipliers[i];
+                    vigorBreakdown.Entries.Add(new StatBreakdownEntry(src, $"×{val:F2}", "multiplier"));
+                }
+                vigorBreakdown.Entries.Add(new StatBreakdownEntry("Stamina Regen Mult", $"×{regenMult:F2}", regenMult < 0.999f ? "negative" : "muted"));
+                vigorBreakdown.Entries.Add(new StatBreakdownEntry("Max Stamina Cap", $"×{capMult:F2}", capMult < 0.999f ? "negative" : "muted"));
+                vigorBreakdown.Entries.Add(new StatBreakdownEntry("Circadian Drain", $"{Configuration.ModConfig.CircadianDrainPerDay.Value * 100f:F0}% / day", "muted"));
+
+                card.Children.Add(new ProgressBarNode
+                {
+                    Id = "Bar_Vigor",
+                    Label = "Vigor",
+                    Value = vigorPct,
+                    Max = 100f,
+                    ValueText = $"{vigorPct:F0}%",
+                    ToneKey = "vigor",
+                    IsExpanded = ctx.IsExpanded("Bar_Vigor"),
+                    Breakdown = vigorBreakdown
+                });
+            }
 
             float maxEitr = player.GetMaxEitr();
             if (maxEitr > 0f)

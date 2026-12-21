@@ -5,7 +5,7 @@
 ![Combat Dossier](https://raw.githubusercontent.com/DigitalVikings/DigitalVikings-Valheim/main/mods/VikingLib/combat_dossier.png)
 ![Staggered Target Combat](https://raw.githubusercontent.com/DigitalVikings/DigitalVikings-Valheim/main/mods/VikingLib/staggered_greyling.png)
 
-> ⚠️ **Pre-Release (v0.5.0)**: This framework is in active development. Features, internal APIs, and balance defaults may evolve between minor releases. Back up your character and world saves before testing.
+> ⚠️ **Pre-Release**: This framework is in active development. Features, internal APIs, and balance defaults may evolve between minor releases. Back up your character and world saves before testing.
 
 ---
 
@@ -24,6 +24,7 @@ VikingLib intercepts and standardizes combat math, poise, status effects, and re
 - **Armor Mitigation & Elemental Armor Absorption**: Supports both asymptotic `LinearEHP` (`Damage = Incoming / (1 + Armor / K + Eff)`) and `VanillaPiecewise` armor formulas, alongside a configurable `ElementalArmorAbsorptionRatio` (`0.0`–`1.0`) governing how much physical body armor absorbs elemental and magic damage (Fire, Frost, Lightning, Poison, Spirit).
 - **Status Effects & Logout Persistence**: Provides a builder API for stacked, multi-slice, charged, and barrier-capable status effects. Automatically persists active temporary buffs (Forsaken powers, meads, potions, and custom VikingLib effects) across logout and reconnection via `Player.m_customData`.
 - **Configurable Stamina Regeneration Modes**: Choose between `Vanilla`, `Flat`, `Always On` (no recovery lockout), or `Custom` stamina regeneration presets with server-authoritative tuning.
+- **Vigor (Long-Term Stamina) & Two-Step Bed Resting**: Toggleable two-pool stamina system where regenerating stamina and staying awake gradually deplete **Vigor** (`0–100%`), tapering stamina regeneration and maximum stamina according to customizable curves. Active food stamina scales `VigorCapacity`, pressing `Use` (`E`) on a bed lets you lie down and recover Vigor (even during daytime), pressing `Use` again at night sleeps, and `Alt + Use` claims or sets your spawn point. Displays a dedicated minimap-anchored Vigor HUD bar and an optional darkened exhaustion cap overlay on the stamina bar.
 - **Visual Item Dossiers, Landscape Crafting Panel & VikingHub**:
   - Replaces vanilla item tooltips and crafting/upgrade screens with wood-and-bronze visual dossiers featuring attack arc/reach radars, textured elemental damage bars, block/parry bars, food stat bars, and thrown bomb AoE details backed by a unified Valheim 1.0 item genealogy.
   - Adds a live **Character Stats** breakdown, trophy-unlocked **Creature Combat Dossiers**, and modular downstream mod tabs inside **VikingHub** and Hugin's Compendium.
@@ -35,7 +36,7 @@ VikingLib intercepts and standardizes combat math, poise, status effects, and re
 
 | Category | Representative Tokens | Description |
 | :--- | :--- | :--- |
-| **Vitals & Recovery** | `MaxHealth`, `MaxStamina`, `MaxEitr`, `MaxCarryWeight`, `HealthRegen`, `StaminaRegen`, `EitrRegen`, `FoodDurationMultiplier` | Physical pools, regeneration rates, combat regen delays, and food scaling. |
+| **Vitals & Recovery** | `MaxHealth`, `MaxStamina`, `MaxEitr`, `MaxCarryWeight`, `VigorCapacity`, `HealthRegen`, `StaminaRegen`, `EitrRegen`, `FoodDurationMultiplier` | Physical pools, Vigor endurance capacity, regeneration rates, combat regen delays, and food scaling. |
 | **Delivery & Stance** | `DamagePhysical`, `DamageElemental`, `DamageMelee`, `DamageRanged`, `DamageMagic`, `DamageOneHanded`, `DamageTwoHanded` | Umbrella damage multipliers across combat stances and delivery methods. |
 | **Techniques & Triad** | `AttackSpeed`, `CriticalStrikeChance`, `CriticalStrikeMultiplier`, `DamageSecondaryAttack`, `DamageComboFinisher`, `DamageSneak`, `CleaveEfficiency`, `StaggerDamage`, `SlashBleedPercent`, `ParryPoiseMultiplier`, `BowDrawSpeed`, `CrossbowReloadSpeed` | Modifiers altering attack tempo, multi-crits, bleed/poise mechanics, stealth, and ranged handling. |
 | **Situational Contexts** | `DamageAgainstBosses`, `DamageAgainstStaggered`, `DamageAgainstAirborne`, `DamageAgainstAfflicted`, `DamageExecute`, `DamageFirstStrike`, `DamageBerserk`, `DamageFlawless`, `DamageAtNight`, `DamageWhileAirborne` | Dynamic combat context modifiers evaluated in Phase 1 from live attacker/target states. |
@@ -59,6 +60,7 @@ VikingLib includes developer commands accessible in the Valheim console (`F5`):
 | **`vl_log`** | `vl_log [off \| player \| all]` | Configures live combat telemetry logging to the BepInEx console. |
 | **`vl_armor`** | `vl_armor [linear \| piecewise \| k <value>]` | Views or switches the active armor mitigation model and `LinearEHP` scaling constant `K`. |
 | **`vl_se`** | `vl_se [apply <name> [stacks] [duration] \| list \| clear [name] \| info <name>]` | Inspects, applies, or clears registered VikingLib status effects on the local player. |
+| **`vl_vigor`** | `vl_vigor [status \| set <0-100> \| drain <staminaPts> \| reset]` | Inspects current Vigor status/capacity or adjusts Vigor for testing. |
 | **`vl_dump_attacks`** | `vl_dump_attacks` | Exports all weapon attack configurations from `ObjectDB` to `VanillaWeaponAttacks.json`. |
 
 </details>
