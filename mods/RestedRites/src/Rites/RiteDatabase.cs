@@ -145,10 +145,8 @@ namespace RestedRites.Rites
                 () => ModConfig.Gjall_ElementalMagicDamage.Value, "%", "+{0}{1} Elemental Magic Damage",
                 Increased(CharacterStats.DamageElementalMagic, "Gjall's Inferno")));
             Register(new TrophyRite(TrophyId.Seeker, "TrophySeeker", "Razor Precision", "Seeker", "Mistlands",
-                () => ModConfig.Seeker_CriticalStrikeChance.Value, "%", "+{0}{1} Critical Strike Chance",
-                (p, val, owner) => new[] {
-                    StatModifier.Flat(CharacterStats.CriticalStrikeChance, val * 0.01f, "Razor Precision", null, owner)
-                }));
+                () => ModConfig.Seeker_ParryWindowPercent.Value, "%", "+{0}{1} Parry Duration",
+                Increased(CharacterStats.ParryWindow, "Razor Precision")));
             Register(new TrophyRite(TrophyId.SeekerSoldier, "TrophySeekerBrute", "Carapace Ward", "Seeker Soldier", "Mistlands",
                 () => 1f, "s", "-80% Damage on First Hit ({0}{1} CD)",
                 null)); // Handled via DamagePipeline.OnHitTaken

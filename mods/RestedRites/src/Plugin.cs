@@ -17,10 +17,11 @@ namespace RestedRites
     {
         public const string ModGuid = "com.digitalvikings.restedrites";
         public const string ModName = "RestedRites";
-        public const string ModVersion = "0.4.1";
+        public const string ModVersion = "0.5.0";
 
         internal static ManualLogSource Log = null!;
         private Harmony _harmony = null!;
+        private readonly TrophyRiteTooltipContributor _tooltipContributor = new();
 
         private void Awake()
         {
@@ -36,8 +37,9 @@ namespace RestedRites
             // Initialize VikingLib adapter and pipeline subscriptions
             RestedRites.Services.RestedRitesStatAdapter.Init();
 
-            // Register Rites tab in VikingHub
+            // Register Rites tab in VikingHub and trophy tooltip contributor in VikingLib
             VikingHubRegistry.RegisterTab(new RitesHubTab());
+            VikingLib.UI.Tooltip.TooltipDocumentPipeline.RegisterContributor(_tooltipContributor);
 
             // Apply Harmony patches
             _harmony = new Harmony(ModGuid);
@@ -62,6 +64,7 @@ namespace RestedRites
 
         private void OnDestroy()
         {
+            VikingLib.UI.Tooltip.TooltipDocumentPipeline.UnregisterContributor(_tooltipContributor);
             VikingHubRegistry.UnregisterTab(RitesHubTab.TabId);
             _harmony?.UnpatchSelf();
         }

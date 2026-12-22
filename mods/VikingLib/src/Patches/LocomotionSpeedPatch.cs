@@ -21,8 +21,6 @@ namespace VikingLib.Patches
         [HarmonyPrefix]
         public static bool PrefixCharacterGetJogSpeedFactor(Character __instance, ref float __result)
         {
-            if (!ModConfig.ModEnabled.Value || !ModConfig.EnableCharacterStats.Value) return true;
-
             __result = CharacterStatManager.GetStat(__instance, CharacterStatType.JogSpeed);
             return false;
         }
@@ -31,8 +29,6 @@ namespace VikingLib.Patches
         [HarmonyPrefix]
         public static bool PrefixPlayerGetJogSpeedFactor(Player __instance, ref float __result)
         {
-            if (!ModConfig.ModEnabled.Value || !ModConfig.EnableCharacterStats.Value) return true;
-
             __result = CharacterStatManager.GetStat(__instance, CharacterStatType.JogSpeed);
             return false;
         }
@@ -45,8 +41,6 @@ namespace VikingLib.Patches
         [HarmonyPrefix]
         public static bool PrefixCharacterGetRunSpeedFactor(Character __instance, ref float __result)
         {
-            if (!ModConfig.ModEnabled.Value || !ModConfig.EnableCharacterStats.Value) return true;
-
             float jogFactor = CharacterStatManager.GetStat(__instance, CharacterStatType.JogSpeed);
             float runFactor = CharacterStatManager.GetStat(__instance, CharacterStatType.RunSpeed);
             __result = jogFactor * runFactor;
@@ -57,14 +51,6 @@ namespace VikingLib.Patches
         [HarmonyPrefix]
         public static bool PrefixPlayerGetRunSpeedFactor(Player __instance, ref float __result)
         {
-            if (!VanillaSkillIntegration.EnableLocomotionSpeedScaling && (!ModConfig.ModEnabled.Value || !ModConfig.EnableCharacterStats.Value))
-            {
-                __result = 1f * (1f + __instance.GetEquipmentMovementModifier() * 1.5f);
-                return false;
-            }
-
-            if (!ModConfig.ModEnabled.Value || !ModConfig.EnableCharacterStats.Value) return true;
-
             float jogFactor = CharacterStatManager.GetStat(__instance, CharacterStatType.JogSpeed);
             float runFactor = CharacterStatManager.GetStat(__instance, CharacterStatType.RunSpeed);
             __result = jogFactor * runFactor;
@@ -100,22 +86,12 @@ namespace VikingLib.Patches
 
         public static float GetWalkSpeed(Character character)
         {
-            if (!ModConfig.ModEnabled.Value || !ModConfig.EnableCharacterStats.Value)
-            {
-                return character.m_walkSpeed;
-            }
-
             float jogFactor = CharacterStatManager.GetStat(character, CharacterStatType.JogSpeed);
             return CharacterStatManager.GetStat(character, CharacterStatType.WalkSpeed) * jogFactor;
         }
 
         public static float GetCrouchSpeed(Character character)
         {
-            if (!ModConfig.ModEnabled.Value || !ModConfig.EnableCharacterStats.Value)
-            {
-                return character.m_crouchSpeed;
-            }
-
             float jogFactor = CharacterStatManager.GetStat(character, CharacterStatType.JogSpeed);
             return CharacterStatManager.GetStat(character, CharacterStatType.CrouchSpeed) * jogFactor;
         }
@@ -128,11 +104,7 @@ namespace VikingLib.Patches
         [HarmonyPrefix]
         public static bool PrefixApplyStatusEffectSpeedMods()
         {
-            if (ModConfig.ModEnabled.Value && ModConfig.EnableCharacterStats.Value)
-            {
-                return false;
-            }
-            return true;
+            return false;
         }
     }
 }

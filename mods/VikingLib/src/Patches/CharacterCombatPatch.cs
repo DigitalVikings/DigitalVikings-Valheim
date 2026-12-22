@@ -19,7 +19,7 @@ namespace VikingLib.Patches
         {
             __state = null;
 
-            if (!ModConfig.ModEnabled.Value || hit == null || __instance == null) return;
+            if (hit == null || __instance == null) return;
 
             // Only evaluate calculations on the authoritative network owner of the target
             if (!__instance.IsOwner()) return;
@@ -30,12 +30,29 @@ namespace VikingLib.Patches
 
             if (hit.m_dodgeable && __instance.IsDodgeInvincible())
             {
-                DamagePipeline.RaiseDodge(__instance, hit.GetAttacker(), hit);
+                Character? attacker = hit.GetAttacker();
+                DamagePipeline.RaiseDodge(__instance, attacker, hit);
+
+                // Dodging an enemy attack leaves the attacker Exposed to Pierce
+                if (Combat.Defense.Layers.CombatRulesRegistry.StaggerOverhaulEnabled &&
+                    Combat.Defense.Layers.CombatRulesRegistry.EnablePierceExposed &&
+                    __instance.IsPlayer() &&
+                    attacker != null &&
+                    !attacker.IsPlayer() &&
+                    !attacker.IsDead() &&
+                    Combat.Defense.EntityDefenseRegistry.CanBeExposed(attacker))
+                {
+                    StatusEffects.StatusEffectRegistry.Apply(
+                        attacker,
+                        StatusEffects.CanonicalStatusEffects.ExposedId,
+                        customDuration: Combat.Defense.Layers.CombatRulesRegistry.ExposedDurationSeconds);
+                }
                 return;
             }
 
             // Execute the VikingLib pipeline
             __state = DamagePipeline.ProcessCharacterHit(__instance, hit);
+            __state.TargetHealthBeforeHit = __instance.GetHealth();
 
             if (__state.IsCancelled)
             {
@@ -52,7 +69,7 @@ namespace VikingLib.Patches
         /// </summary>
         public static float GetVanillaStaggerMultiplier()
         {
-            return ModConfig.ModEnabled.Value ? 1.0f : 2.0f;
+            return 1.0f;
         }
 
         /// <summary>
@@ -64,7 +81,7 @@ namespace VikingLib.Patches
         public static bool ShouldTriggerVanillaStaggerCrit(Character? target)
         {
             if (target == null) return false;
-            if (ModConfig.ModEnabled.Value && ModConfig.StaggerOverhaulEnabled.Value)
+            if (Combat.Defense.Layers.CombatRulesRegistry.StaggerOverhaulEnabled)
             {
                 return false;
             }
@@ -79,14 +96,8 @@ namespace VikingLib.Patches
         /// </summary>
         public static void SafeApplyResistance(HitData hit, HitData.DamageModifiers modifiers, out HitData.DamageModifier significantModifier)
         {
-            if (ModConfig.ModEnabled.Value)
-            {
-                var clone = hit.Clone();
-                clone.ApplyResistance(modifiers, out significantModifier);
-                return;
-            }
-
-            hit.ApplyResistance(modifiers, out significantModifier);
+            var clone = hit.Clone();
+            clone.ApplyResistance(modifiers, out significantModifier);
         }
 
         /// <summary>
@@ -95,12 +106,28 @@ namespace VikingLib.Patches
         /// </summary>
         public static void SafeApplyArmor(HitData hit, float ac)
         {
-            if (ModConfig.ModEnabled.Value)
+            // Intentionally suppressed: VikingLib's Defense Stack owns armor mitigation.
+        }
+
+        /// <summary>
+        /// Suppresses vanilla world difficulty multiplication inside Character.ApplyDamage while
+        /// periodic DoT ticks (Bleed, Poison) are applying pre-mitigated damage.
+        /// </summary>
+        [System.ThreadStatic]
+        internal static bool SuppressApplyDamageDifficulty;
+
+        /// <summary>
+        /// Neutralizes vanilla HitData.ApplyModifier calls inside RPC_Damage and ApplyDamage
+        /// while VikingLib's DamagePipeline is active (since difficulty, backstab, and stagger
+        /// multipliers are already applied inside DamagePipeline Phase 1).
+        /// </summary>
+        public static void SafeApplyPipelineModifier(HitData hit, float mod)
+        {
+            if (DamagePipeline.IsActive || SuppressApplyDamageDifficulty)
             {
                 return;
             }
-
-            hit.ApplyArmor(ac);
+            hit.ApplyModifier(mod);
         }
 
         [HarmonyTranspiler]
@@ -109,7 +136,7 @@ namespace VikingLib.Patches
             var isStaggeringMethod = AccessTools.Method(typeof(Character), nameof(Character.IsStaggering));
             var shouldTriggerHelper = AccessTools.Method(typeof(CharacterCombatPatch), nameof(ShouldTriggerVanillaStaggerCrit));
             var applyModMethod = AccessTools.Method(typeof(HitData), nameof(HitData.ApplyModifier), new[] { typeof(float) });
-            var staggerHelper = AccessTools.Method(typeof(CharacterCombatPatch), nameof(GetVanillaStaggerMultiplier));
+            var safeApplyModMethod = AccessTools.Method(typeof(CharacterCombatPatch), nameof(SafeApplyPipelineModifier));
             var applyResistanceMethod = AccessTools.Method(typeof(HitData), nameof(HitData.ApplyResistance),
                 new[] { typeof(HitData.DamageModifiers), typeof(HitData.DamageModifier).MakeByRefType() });
             var safeResistanceMethod = AccessTools.Method(typeof(CharacterCombatPatch), nameof(SafeApplyResistance));
@@ -129,12 +156,13 @@ namespace VikingLib.Patches
                     list[i] = newInst;
                 }
 
-                // 2. Defensive fallback: replace ldc.r4 2 before HitData.ApplyModifier with 1.0f
-                if (i < list.Count - 1 &&
-                    list[i].opcode == OpCodes.Ldc_R4 && Mathf.Approximately((float)list[i].operand, 2.0f) &&
-                    list[i + 1].Calls(applyModMethod))
+                // 2. Neutralize vanilla HitData.ApplyModifier calls (difficulty, backstab, stagger) while DamagePipeline is active
+                if (list[i].Calls(applyModMethod))
                 {
-                    list[i] = new CodeInstruction(OpCodes.Call, staggerHelper);
+                    var newInst = new CodeInstruction(OpCodes.Call, safeApplyModMethod);
+                    newInst.labels.AddRange(list[i].labels);
+                    newInst.blocks.AddRange(list[i].blocks);
+                    list[i] = newInst;
                 }
 
                 // 3. Neutralize vanilla ApplyResistance to avoid double resistance reduction
@@ -158,18 +186,42 @@ namespace VikingLib.Patches
             return list;
         }
 
+        [HarmonyPatch(typeof(Character), nameof(Character.ApplyDamage))]
+        [HarmonyTranspiler]
+        public static IEnumerable<CodeInstruction> TranspileApplyDamage(IEnumerable<CodeInstruction> instructions)
+        {
+            var applyModMethod = AccessTools.Method(typeof(HitData), nameof(HitData.ApplyModifier), new[] { typeof(float) });
+            var safeApplyModMethod = AccessTools.Method(typeof(CharacterCombatPatch), nameof(SafeApplyPipelineModifier));
+
+            var list = new List<CodeInstruction>(instructions);
+            for (int i = 0; i < list.Count; i++)
+            {
+                if (list[i].Calls(applyModMethod))
+                {
+                    var newInst = new CodeInstruction(OpCodes.Call, safeApplyModMethod);
+                    newInst.labels.AddRange(list[i].labels);
+                    newInst.blocks.AddRange(list[i].blocks);
+                    list[i] = newInst;
+                }
+            }
+            return list;
+        }
+
         [HarmonyPostfix]
         public static void Postfix(Character __instance, HitData hit, DamageContext? __state)
         {
             if (__state == null) return;
 
-            // Spawn native critical strike visual and sound effects if hit was a critical strike
-            if (__state.Flags.HasFlag(DamageFlags.CriticalHit))
+            // Spawn native critical strike visual and sound effects if hit was a critical strike or Exposed Vital Strike
+            if (__state.Flags.HasFlag(DamageFlags.CriticalHit) || __state.Flags.HasFlag(DamageFlags.ExposedStrike))
             {
                 Character? attacker = hit.GetAttacker();
                 __instance.m_critHitEffects.Create(hit.m_point, Quaternion.identity, __instance.transform, 1f, -1,
                     attacker?.GetZDOID() ?? ZDOID.None);
             }
+
+            // Evaluate pain-based Flinch breakpoints (75%, 50%, 25% by default) before finalizing telemetry
+            Combat.Stagger.FlinchManager.OnDirectDamageApplied(__state, __state.TargetHealthBeforeHit);
 
             DamagePipeline.FinalizeHit(__state);
         }
@@ -185,9 +237,9 @@ namespace VikingLib.Patches
         [HarmonyPrefix]
         public static bool Prefix(Character __instance, float damage, Vector3 forceDirection, HitData hit, ref bool __result)
         {
-            if (!ModConfig.ModEnabled.Value || !ModConfig.StaggerOverhaulEnabled.Value || __instance == null)
+            if (__instance == null)
             {
-                return true; // Fall back to vanilla
+                return true;
             }
 
             // Only evaluate on the authoritative network owner
@@ -203,38 +255,59 @@ namespace VikingLib.Patches
                 return false;
             }
 
+            var curCtx = DamagePipeline.CurrentContext;
+            if (curCtx != null && curCtx.BlockHandledStagger && curCtx.Target == __instance && hit != null)
+            {
+                // TerminalLayer already evaluated defender stagger for this hit; prevent double-stagger
+                __result = false;
+                return false;
+            }
+
+            if (!Combat.Stagger.StaggerManager.CanBeStaggered(__instance))
+            {
+                __result = false;
+                return false;
+            }
+
             Character? attacker = hit?.GetAttacker();
             float poiseAmount;
             if (hit != null)
             {
-                bool isEnemyAttacker = attacker == null || !attacker.IsPlayer();
-
-                if (isEnemyAttacker && ModConfig.EnemyPhysicalInflictsStagger.Value)
+                if (!Combat.Defense.Layers.CombatRulesRegistry.StaggerOverhaulEnabled)
                 {
-                    // Non-player enemies inflict poise damage with all physical damage types (Blunt, Slash, Pierce)
-                    poiseAmount = hit.m_damage.GetTotalPhysicalDamage() * hit.m_staggerMultiplier;
+                    // Vanilla-faithful stagger damage: Blunt + Slash + Pierce + Lightning
+                    poiseAmount = hit.m_damage.GetTotalStaggerDamage() * hit.m_staggerMultiplier;
                 }
                 else
                 {
-                    // Player attacks: blunt always inflicts poise; slash/pierce inflict poise only if their respective triad perk is disabled
-                    float amount = hit.m_damage.m_blunt;
+                    bool isEnemyAttacker = attacker == null || !attacker.IsPlayer();
 
-                    if (!ModConfig.EnableSlashBleed.Value)
+                    if (isEnemyAttacker && Combat.Defense.Layers.CombatRulesRegistry.EnemyPhysicalInflictsStagger)
                     {
-                        amount += hit.m_damage.m_slash;
+                        // Non-player enemies inflict poise damage with all physical damage types (Blunt, Slash, Pierce)
+                        poiseAmount = hit.m_damage.GetTotalPhysicalDamage() * hit.m_staggerMultiplier;
                     }
-
-                    if (!ModConfig.EnablePiercePrecision.Value)
+                    else
                     {
-                        amount += hit.m_damage.m_pierce;
-                    }
+                        // Player attacks: blunt always inflicts poise; slash/pierce inflict poise only if their respective triad perk is disabled
+                        float amount = hit.m_damage.m_blunt;
 
-                    poiseAmount = amount * hit.m_staggerMultiplier;
+                        if (!Combat.Defense.Layers.CombatRulesRegistry.EnableSlashBleed)
+                        {
+                            amount += hit.m_damage.m_slash;
+                        }
+
+                        if (!Combat.Defense.Layers.CombatRulesRegistry.EnablePierceExposed)
+                        {
+                            amount += hit.m_damage.m_pierce;
+                        }
+
+                        poiseAmount = amount * hit.m_staggerMultiplier;
+                    }
                 }
             }
             else
             {
-                // When hit is null (e.g. from BlockAttack when a defender's block is overwhelmed)
                 poiseAmount = damage;
             }
 
@@ -244,6 +317,7 @@ namespace VikingLib.Patches
                 return false;
             }
 
+            float prevPoise = Combat.Stagger.StaggerManager.GetCurrentPoise(__instance);
             bool brokePoise = Combat.Stagger.StaggerManager.AddPoiseDamage(__instance, poiseAmount, forceDirection, attacker);
 
             var ctx = DamagePipeline.CurrentContext;
@@ -258,13 +332,6 @@ namespace VikingLib.Patches
                     if (brokePoise)
                     {
                         ctx.CausedStagger = true;
-                        ctx.Trace?.RecordStep(DamagePhase.PostHitProcs, "Poise Damage",
-                            $"Inflicted {poiseAmount:F1} Poise damage -> STAGGERED ({targetName} poise broken: {threshold:F1}/{threshold:F1})", poiseAmount);
-                    }
-                    else
-                    {
-                        ctx.Trace?.RecordStep(DamagePhase.PostHitProcs, "Poise Damage",
-                            $"Inflicted {poiseAmount:F1} Poise damage ({currentPoise:F1}/{threshold:F1} [{(currentPoise / threshold):P0}])", poiseAmount);
                     }
 
                     if (ctx.Trace != null)
@@ -272,22 +339,32 @@ namespace VikingLib.Patches
                         var poiseRec = ctx.PoiseRecord ?? new Combat.Telemetry.PoiseTraceRecord();
                         poiseRec.TargetName = targetName;
                         poiseRec.EffectiveThreshold = threshold;
+                        poiseRec.PreviousPoise = prevPoise;
                         poiseRec.CurrentPoise = currentPoise;
                         poiseRec.BrokePoise = brokePoise;
                         poiseRec.FinalPoiseDamage = poiseAmount;
 
                         float basePoise = hit.m_damage.m_blunt;
                         bool isEnemyAttacker = attacker == null || !attacker.IsPlayer();
-                        if (isEnemyAttacker && ModConfig.EnemyPhysicalInflictsStagger.Value)
+                        if (isEnemyAttacker && Combat.Defense.Layers.CombatRulesRegistry.EnemyPhysicalInflictsStagger)
                         {
                             basePoise = hit.m_damage.GetTotalPhysicalDamage();
                         }
                         else
                         {
-                            if (!ModConfig.EnableSlashBleed.Value) basePoise += hit.m_damage.m_slash;
-                            if (!ModConfig.EnablePiercePrecision.Value) basePoise += hit.m_damage.m_pierce;
+                            if (!Combat.Defense.Layers.CombatRulesRegistry.EnableSlashBleed) basePoise += hit.m_damage.m_slash;
+                            if (!Combat.Defense.Layers.CombatRulesRegistry.EnablePierceExposed) basePoise += hit.m_damage.m_pierce;
                         }
                         poiseRec.BasePoiseDamage = basePoise;
+
+                        // Refresh weapon stagger multiplier in case an archetype override adjusted it after priority 75
+                        if (hit.m_staggerMultiplier > 0f && System.Math.Abs(hit.m_staggerMultiplier - 1.0f) > 0.001f && poiseRec.MultiplierSources.Count == 0)
+                        {
+                            poiseRec.MultiplierProduct *= hit.m_staggerMultiplier;
+                            string srcName = !string.IsNullOrEmpty(ctx.Trace.WeaponName) ? ctx.Trace.WeaponName : "Weapon";
+                            if (!string.IsNullOrEmpty(ctx.Trace.AttackDisplayName)) srcName += $" [{ctx.Trace.AttackDisplayName}]";
+                            poiseRec.MultiplierSources.Add($"x{hit.m_staggerMultiplier:F2} ('{srcName} Multiplier')");
+                        }
 
                         ctx.Trace.RecordPoise(poiseRec);
                     }
@@ -316,7 +393,7 @@ namespace VikingLib.Patches
         public static void Postfix(Character __instance, bool __result)
         {
             // Fallback for vanilla mode: flag CausedStagger if vanilla broke poise
-            if (__result && (!ModConfig.ModEnabled.Value || !ModConfig.StaggerOverhaulEnabled.Value))
+            if (__result && (!Combat.Defense.Layers.CombatRulesRegistry.StaggerOverhaulEnabled))
             {
                 var ctx = DamagePipeline.CurrentContext;
                 if (ctx != null && ctx.Target == __instance)
@@ -337,19 +414,20 @@ namespace VikingLib.Patches
         [HarmonyPrefix]
         public static bool Prefix(Character __instance, float dt)
         {
-            if (!ModConfig.ModEnabled.Value || !ModConfig.StaggerOverhaulEnabled.Value || __instance == null)
+            if (__instance == null)
             {
-                return true; // Fall back to vanilla linear decay
+                return true;
             }
 
             Combat.Stagger.StaggerManager.Update(__instance, dt);
-            return false; // Skip vanilla linear decay
+            Combat.Stagger.FlinchManager.Update(__instance, dt);
+            return false;
         }
     }
 
     /// <summary>
-    /// Overrides Character.GetStaggerTreshold with decoupled poise thresholds from CreatureStaggerTable
-    /// and scales with CharacterStatType.StaggerResistance.
+    /// Overrides Character.GetStaggerTreshold with StaggerManager.GetEffectiveThreshold
+    /// across both Vanilla and Overhaul modes.
     /// </summary>
     [HarmonyPatch(typeof(Character), "GetStaggerTreshold")]
     public static class CharacterGetStaggerTresholdPatch
@@ -357,20 +435,28 @@ namespace VikingLib.Patches
         [HarmonyPostfix]
         public static void Postfix(Character __instance, ref float __result)
         {
-            if (!ModConfig.ModEnabled.Value || __instance == null) return;
+            if (__instance == null) return;
 
-            if (ModConfig.StaggerOverhaulEnabled.Value)
-            {
-                __result = Combat.Stagger.StaggerManager.GetEffectiveThreshold(__instance);
+            __result = Combat.Stagger.StaggerManager.GetEffectiveThreshold(__instance);
+        }
+    }
+
+    /// <summary>
+    /// Feeds VikingLib's poise percentage (or remaining stagger duration while staggered)
+    /// into Character.GetStaggerPercentage so Hud.UpdateStagger always mirrors StaggerManager.
+    /// </summary>
+    [HarmonyPatch(typeof(Character), nameof(Character.GetStaggerPercentage))]
+    public static class CharacterGetStaggerPercentagePatch
+    {
+        [HarmonyPostfix]
+        public static void Postfix(Character __instance, ref float __result)
+        {
+            if (__instance == null)
                 return;
-            }
 
-            // Legacy fallback
-            float resistance = Stats.CharacterStatManager.GetStat(__instance, Stats.CharacterStatType.StaggerResistance);
-            if (Mathf.Abs(resistance - 1f) > 0.001f)
-            {
-                __result = Mathf.Max(1f, __result * resistance);
-            }
+            __result = Combat.Stagger.StaggerManager.IsStaggering(__instance)
+                ? Combat.Stagger.StaggerManager.GetStaggerFraction(__instance)
+                : Combat.Stagger.StaggerManager.GetPoisePercentage(__instance);
         }
     }
 
@@ -387,7 +473,7 @@ namespace VikingLib.Patches
         {
             if (__result || __instance == null) return;
 
-            if (ModConfig.ModEnabled.Value && ModConfig.StaggerOverhaulEnabled.Value &&
+            if (Combat.Defense.Layers.CombatRulesRegistry.StaggerOverhaulEnabled &&
                 Combat.Stagger.StaggerManager.IsStaggering(__instance))
             {
                 __result = true;
@@ -405,7 +491,7 @@ namespace VikingLib.Patches
         [HarmonyPrefix]
         public static bool Prefix(Character __instance, long sender, Vector3 forceDirection)
         {
-            if (!ModConfig.ModEnabled.Value || !ModConfig.StaggerOverhaulEnabled.Value || __instance == null)
+            if (!Combat.Defense.Layers.CombatRulesRegistry.StaggerOverhaulEnabled || __instance == null)
                 return true;
 
             if (forceDirection.magnitude > 0.01f)
@@ -440,6 +526,7 @@ namespace VikingLib.Patches
             if (__instance != null)
             {
                 Combat.Stagger.StaggerManager.Reset(__instance);
+                Combat.Stagger.FlinchManager.Reset(__instance);
             }
         }
     }
@@ -456,6 +543,8 @@ namespace VikingLib.Patches
             if (__instance != null)
             {
                 Combat.Stagger.StaggerManager.Reset(__instance);
+                Combat.Stagger.FlinchManager.Reset(__instance);
+                Combat.Block.GuardStaminaManager.Reset(__instance);
             }
         }
     }
@@ -472,12 +561,17 @@ namespace VikingLib.Patches
             if (__instance != null)
             {
                 Combat.Stagger.StaggerManager.Reset(__instance);
+                Combat.Stagger.FlinchManager.Reset(__instance);
+                if (__instance is Player player)
+                {
+                    Combat.Block.GuardStaminaManager.Reset(player);
+                }
             }
         }
     }
 
     /// <summary>
-    /// Pauses monster AI updates while staggered or artificially stunned.
+    /// Pauses monster AI updates while staggered, artificially stunned, or briefly flinching.
     /// </summary>
     [HarmonyPatch(typeof(BaseAI), nameof(BaseAI.UpdateAI))]
     public static class BaseAIUpdateAIPatch
@@ -485,11 +579,12 @@ namespace VikingLib.Patches
         [HarmonyPrefix]
         public static bool Prefix(BaseAI __instance)
         {
-            if (!ModConfig.ModEnabled.Value || !ModConfig.StaggerOverhaulEnabled.Value || __instance == null)
+            if (!Combat.Defense.Layers.CombatRulesRegistry.StaggerOverhaulEnabled || __instance == null)
                 return true;
 
             var character = Stats.CharacterStatsHelper.GetCharacter(__instance);
-            if (character != null && (Combat.Stagger.StaggerManager.IsStaggering(character) || character.IsStaggering()))
+            if (character != null &&
+                (Combat.Stagger.StaggerManager.IsStaggering(character) || character.IsStaggering()))
             {
                 __instance.StopMoving();
                 return false;
@@ -500,172 +595,40 @@ namespace VikingLib.Patches
     }
 
     /// <summary>
-    /// Transpiles Humanoid.BlockAttack parrying to replace instantaneous stagger bypass with a
-    /// calibrated Parry Poise Burst (BlockPower * ParryMultiplier * ParryPoiseMultiplier) fed into StaggerManager.
+    /// Prevents players from raising or maintaining guard while at 0 stamina when GuardStaminaEnabled is active.
     /// </summary>
-    [HarmonyPatch(typeof(Humanoid), "BlockAttack")]
-    public static class HumanoidBlockAttackPatch
+    [HarmonyPatch(typeof(Humanoid), nameof(Humanoid.IsBlocking))]
+    public static class HumanoidIsBlockingPatch
     {
-        internal static bool ParryRaisedInCurrentBlock;
-
-        public static void ExecuteParryPoise(Character attacker, HitData hit, Humanoid defender)
+        [HarmonyPostfix]
+        public static void Postfix(Humanoid __instance, ref bool __result)
         {
-            if (attacker == null || hit == null || defender == null) return;
-
-            if (!ModConfig.ModEnabled.Value || !ModConfig.StaggerOverhaulEnabled.Value)
+            if (!__result || __instance == null) return;
+            if (!Combat.Block.GuardStaminaManager.CanMaintainOrRaiseGuard(__instance))
             {
-                // Vanilla fallback
-                if (attacker.m_staggerWhenBlocked)
-                {
-                    attacker.Stagger(-hit.m_dir);
-                }
-                DamagePipeline.RaiseParry(defender, attacker, hit);
-                ParryRaisedInCurrentBlock = true;
-                return;
-            }
-
-            // Calculate Parry Poise Damage: BlockPower * ParryMultiplier * ParryPoiseMultiplier * ShieldParryPoiseMultiplier
-            ItemDrop.ItemData? blocker = Stats.CharacterStatsHelper.GetCurrentBlocker(defender);
-            float blockPower = blocker != null
-                ? blocker.GetBlockPower(defender.GetSkillFactor(Skills.SkillType.Blocking))
-                : 10f;
-            float parryMult = blocker?.m_shared.m_timedBlockBonus ?? 1.5f;
-            float statMult = Stats.CharacterStatManager.GetStat(defender, Stats.CharacterStatType.ParryPoiseMultiplier);
-            float configParryMult = Combat.Stagger.StaggerManager.GetShieldPoiseMultiplier(blocker, isParry: true);
-            float parryPoiseDamage = blockPower * parryMult * statMult * configParryMult;
-
-            Vector3 forceDir = -hit.m_dir;
-            bool broke = Combat.Stagger.StaggerManager.AddPoiseDamage(attacker, parryPoiseDamage, forceDir, defender);
-            DamagePipeline.RaiseParry(defender, attacker, hit);
-            ParryRaisedInCurrentBlock = true;
-
-            if (DamageText.instance != null && parryPoiseDamage > 0.5f)
-            {
-                DamageText.instance.ShowText(DamageText.TextType.Bonus, attacker.GetTopPoint() + Vector3.up * 0.5f, $"Parry Poise {parryPoiseDamage:0}", defender.IsPlayer());
-            }
-
-            var ctx = DamagePipeline.CurrentContext;
-            if (ctx != null && ctx.Trace != null)
-            {
-                float threshold = Combat.Stagger.StaggerManager.GetEffectiveThreshold(attacker);
-                string attackerName = attacker.GetHoverName();
-                string blockerName = blocker?.m_shared?.m_name != null
-                    ? (Localization.instance != null ? Localization.instance.Localize(blocker.m_shared.m_name) : blocker.m_shared.m_name)
-                    : "Shield";
-
-                if (broke)
-                {
-                    ctx.Trace.RecordStep(DamagePhase.TargetDefenses, "Parry Poise Counter",
-                        $"Inflicted {parryPoiseDamage:F1} Parry Poise via {blockerName} -> STAGGERED ({attackerName} poise broken: {threshold:F1}/{threshold:F1})", parryPoiseDamage);
-                }
-                else
-                {
-                    float currentPoise = Combat.Stagger.StaggerManager.GetCurrentPoise(attacker);
-                    ctx.Trace.RecordStep(DamagePhase.TargetDefenses, "Parry Poise Counter",
-                        $"Inflicted {parryPoiseDamage:F1} Parry Poise via {blockerName} ({currentPoise:F1}/{threshold:F1} [{(currentPoise / threshold):P0}])", parryPoiseDamage);
-                }
+                __result = false;
             }
         }
+    }
 
-        [HarmonyTranspiler]
-        public static IEnumerable<CodeInstruction> TranspileBlockAttack(IEnumerable<CodeInstruction> instructions)
+    /// <summary>
+    /// Drives GuardStaminaManager Raise/Hold/Lower transitions and SE_ParryStance buff from Humanoid.UpdateBlock.
+    /// </summary>
+    [HarmonyPatch(typeof(Humanoid), "UpdateBlock")]
+    public static class HumanoidUpdateBlockPatch
+    {
+        [HarmonyPrefix]
+        public static void Prefix(Humanoid __instance, out bool __state)
         {
-            var staggerMethod = AccessTools.Method(typeof(Character), nameof(Character.Stagger), new[] { typeof(Vector3) });
-            var parryPoiseHelper = AccessTools.Method(typeof(HumanoidBlockAttackPatch), nameof(ExecuteParryPoise));
-            var staggerWhenBlockedField = AccessTools.Field(typeof(Character), nameof(Character.m_staggerWhenBlocked));
-
-            var list = new List<CodeInstruction>(instructions);
-            for (int i = 0; i < list.Count - 6; i++)
-            {
-                // Find: ldarg.2, ldfld m_staggerWhenBlocked, brfalse(.s), ldarg.2, ldarg.1, ldfld m_dir, call op_UnaryNegation, callvirt Stagger
-                if (list[i].opcode == OpCodes.Ldarg_2 &&
-                    list[i + 1].LoadsField(staggerWhenBlockedField) &&
-                    (list[i + 2].opcode == OpCodes.Brfalse_S || list[i + 2].opcode == OpCodes.Brfalse))
-                {
-                    int staggerIndex = -1;
-                    for (int j = i + 3; j <= i + 10 && j < list.Count; j++)
-                    {
-                        if (list[j].Calls(staggerMethod))
-                        {
-                            staggerIndex = j;
-                            break;
-                        }
-                    }
-
-                    if (staggerIndex != -1)
-                    {
-                        var labels = list[i].labels;
-                        int countToRemove = staggerIndex - i + 1;
-                        list.RemoveRange(i, countToRemove);
-
-                        var firstInst = new CodeInstruction(OpCodes.Ldarg_2);
-                        firstInst.labels.AddRange(labels);
-
-                        list.InsertRange(i, new[]
-                        {
-                            firstInst,
-                            new CodeInstruction(OpCodes.Ldarg_1),
-                            new CodeInstruction(OpCodes.Ldarg_0),
-                            new CodeInstruction(OpCodes.Call, parryPoiseHelper)
-                        });
-                        break;
-                    }
-                }
-            }
-            return list;
+            __state = __instance != null && Stats.CharacterStatsHelper.GetInternalBlockingState(__instance);
         }
 
         [HarmonyPostfix]
-        public static void PostfixBlockAttack(Humanoid __instance, HitData hit, Character attacker, bool __result)
+        public static void Postfix(Humanoid __instance, float dt, bool __state)
         {
-            if (!__result || !ModConfig.ModEnabled.Value || !ModConfig.StaggerOverhaulEnabled.Value || !ModConfig.ShieldPoiseRetaliationEnabled.Value)
-                return;
-
-            if (__instance == null || !__instance.IsPlayer() || attacker == null || attacker.IsDead() || hit == null || hit.m_ranged)
-                return;
-
-            // Retrieve active blocking equipment
-            ItemDrop.ItemData? blocker = Stats.CharacterStatsHelper.GetCurrentBlocker(__instance);
-            if (blocker == null || blocker.m_shared.m_itemType != ItemDrop.ItemData.ItemType.Shield)
-                return;
-
-            // Retaliate with poise damage on standard block
-            float skillFactor = __instance.GetSkillFactor(Skills.SkillType.Blocking);
-            float blockPower = blocker.GetBlockPower(skillFactor);
-            float ratio = Combat.Stagger.StaggerManager.GetShieldPoiseMultiplier(blocker, isParry: false);
-            float blockPoiseDamage = blockPower * ratio;
-
-            if (blockPoiseDamage <= 0.001f) return;
-
-            Vector3 forceDir = -hit.m_dir;
-            bool broke = Combat.Stagger.StaggerManager.AddPoiseDamage(attacker, blockPoiseDamage, forceDir, __instance);
-
-            if (DamageText.instance != null)
-            {
-                DamageText.instance.ShowText(DamageText.TextType.Bonus, attacker.GetTopPoint() + Vector3.up * 0.5f, $"Poise {blockPoiseDamage:0}", true);
-            }
-
-            var ctx = DamagePipeline.CurrentContext;
-            if (ctx?.Trace != null)
-            {
-                float threshold = Combat.Stagger.StaggerManager.GetEffectiveThreshold(attacker);
-                string attackerName = attacker.GetHoverName();
-                string blockerName = blocker.m_shared?.m_name != null
-                    ? (Localization.instance != null ? Localization.instance.Localize(blocker.m_shared.m_name) : blocker.m_shared.m_name)
-                    : "Shield";
-
-                if (broke)
-                {
-                    ctx.Trace.RecordStep(DamagePhase.TargetDefenses, "Shield Block Poise Retaliation",
-                        $"Inflicted {blockPoiseDamage:F1} Block Poise via {blockerName} -> STAGGERED ({attackerName} poise broken: {threshold:F1}/{threshold:F1})", blockPoiseDamage);
-                }
-                else
-                {
-                    float currentPoise = Combat.Stagger.StaggerManager.GetCurrentPoise(attacker);
-                    ctx.Trace.RecordStep(DamagePhase.TargetDefenses, "Shield Block Poise Retaliation",
-                        $"Inflicted {blockPoiseDamage:F1} Block Poise via {blockerName} ({currentPoise:F1}/{threshold:F1} [{(currentPoise / threshold):P0}])", blockPoiseDamage);
-                }
-            }
+            if (__instance == null) return;
+            bool nowBlocking = Stats.CharacterStatsHelper.GetInternalBlockingState(__instance);
+            Combat.Block.GuardStaminaManager.UpdateGuard(__instance, __state, nowBlocking, dt);
         }
     }
 }

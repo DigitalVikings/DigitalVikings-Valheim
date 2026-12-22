@@ -464,7 +464,18 @@ namespace VikingLib.UI.Tooltip.Model
                     cleaveTone));
             }
 
-            if (Math.Abs(step.BackstabBonus - DefaultBackstabBonus) > FloatEpsilon)
+            if (Combat.Defense.Layers.CombatRulesRegistry.StaggerOverhaulEnabled)
+            {
+                if (step.BackstabBonus > 1.01f)
+                {
+                    pills.Add(new TooltipPill(
+                        "backstab_knife",
+                        string.Format(CultureInfo.InvariantCulture, "{0}x", FormatNumber(step.BackstabBonus)),
+                        string.Empty,
+                        TooltipTone.Positive));
+                }
+            }
+            else if (Math.Abs(step.BackstabBonus - DefaultBackstabBonus) > FloatEpsilon)
             {
                 TooltipTone backstabTone = step.BackstabBonus > DefaultBackstabBonus
                     ? TooltipTone.Positive

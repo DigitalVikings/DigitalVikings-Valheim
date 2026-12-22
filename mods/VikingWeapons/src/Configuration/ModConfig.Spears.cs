@@ -4,7 +4,8 @@ namespace VikingWeapons.Configuration
 {
     public static partial class ModConfig
     {
-        public const string SectionSpears = "08 - Spears";
+        public const string SectionSpears = "11 - Spears";
+        private static readonly string[] LegacySpears = { "08 - Spears", "5. Spears" };
 
         public static ConfigEntry<bool> SpearOverhaulEnabled = null!;
         public static ConfigEntry<bool> SpearModelFlipEnabled = null!;
@@ -29,7 +30,7 @@ namespace VikingWeapons.Configuration
                 true,
                 "Enables the Spear archetype overhaul.",
                 order: 100,
-                legacySection: "5. Spears"
+                legacySections: LegacySpears
             );
             SpearModelFlipEnabled = Bind(
                 config,
@@ -38,7 +39,7 @@ namespace VikingWeapons.Configuration
                 true,
                 "Flips equipped 1H spears 180 degrees in the hand so the spearhead points forward during thrusts.",
                 order: 85,
-                legacySection: "5. Spears"
+                legacySections: LegacySpears
             );
             SpearModelFlipArmorStand = Bind(
                 config,
@@ -47,7 +48,7 @@ namespace VikingWeapons.Configuration
                 false,
                 "Whether to apply the spear flip to armor stands (default false keeps spears upright on stands).",
                 order: 80,
-                legacySection: "5. Spears"
+                legacySections: LegacySpears
             );
             SpearPrimaryAnimation = Bind(
                 config,
@@ -56,7 +57,8 @@ namespace VikingWeapons.Configuration
                 "sword_secondary",
                 "Primary attack animation trigger ('sword_secondary' for forward poke, 'knife_stab', or 'spear_poke').",
                 order: 70,
-                legacySection: "5. Spears"
+                isAdvanced: true,
+                legacySections: LegacySpears
             );
             SpearPokeSpeedMultiplier = Bind(
                 config,
@@ -65,7 +67,8 @@ namespace VikingWeapons.Configuration
                 0.45f,
                 "Playback speed multiplier for the forward spear poke animation (default 0.45x provides a balanced, natural thrust cadence).",
                 order: 65,
-                legacySection: "5. Spears"
+                isAdvanced: true,
+                legacySections: LegacySpears
             );
             SpearPrimaryReach = Bind(
                 config,
@@ -74,7 +77,8 @@ namespace VikingWeapons.Configuration
                 1.9f,
                 "Attack range (reach in meters) for spear primary poke (native spear reach is 1.9m).",
                 order: 60,
-                legacySection: "5. Spears"
+                isAdvanced: true,
+                legacySections: LegacySpears
             );
             SpearPrimaryHeight = Bind(
                 config,
@@ -83,7 +87,8 @@ namespace VikingWeapons.Configuration
                 1.0f,
                 "Vertical attack height in meters for spear primary poke (1.0m matches waist/chest underhand thrust; native overhand was 1.5m).",
                 order: 55,
-                legacySection: "5. Spears"
+                isAdvanced: true,
+                legacySections: LegacySpears
             );
             SpearModelFlipAngleX = Bind(
                 config,
@@ -92,7 +97,8 @@ namespace VikingWeapons.Configuration
                 180f,
                 "Euler X rotation offset applied to equipped spears.",
                 order: 40,
-                legacySection: "5. Spears"
+                isAdvanced: true,
+                legacySections: LegacySpears
             );
             SpearModelFlipAngleY = Bind(
                 config,
@@ -101,7 +107,8 @@ namespace VikingWeapons.Configuration
                 0f,
                 "Euler Y rotation offset applied to equipped spears.",
                 order: 35,
-                legacySection: "5. Spears"
+                isAdvanced: true,
+                legacySections: LegacySpears
             );
             SpearModelFlipAngleZ = Bind(
                 config,
@@ -110,7 +117,8 @@ namespace VikingWeapons.Configuration
                 0f,
                 "Euler Z rotation offset applied to equipped spears.",
                 order: 30,
-                legacySection: "5. Spears"
+                isAdvanced: true,
+                legacySections: LegacySpears
             );
             SpearModelPositionOffsetX = Bind(
                 config,
@@ -119,7 +127,8 @@ namespace VikingWeapons.Configuration
                 0f,
                 "Local X position offset applied to equipped spears.",
                 order: 25,
-                legacySection: "5. Spears"
+                isAdvanced: true,
+                legacySections: LegacySpears
             );
             SpearModelPositionOffsetY = Bind(
                 config,
@@ -128,7 +137,8 @@ namespace VikingWeapons.Configuration
                 0f,
                 "Local Y position offset applied to equipped spears.",
                 order: 20,
-                legacySection: "5. Spears"
+                isAdvanced: true,
+                legacySections: LegacySpears
             );
             SpearModelPositionOffsetZ = Bind(
                 config,
@@ -137,7 +147,8 @@ namespace VikingWeapons.Configuration
                 0f,
                 "Local Z position offset applied to equipped spears.",
                 order: 15,
-                legacySection: "5. Spears"
+                isAdvanced: true,
+                legacySections: LegacySpears
             );
         }
     }

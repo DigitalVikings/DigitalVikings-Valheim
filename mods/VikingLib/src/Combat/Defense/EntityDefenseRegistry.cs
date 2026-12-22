@@ -11,24 +11,12 @@ namespace VikingLib.Combat.Defense
     {
         private static readonly ConcurrentDictionary<string, EntityDefenseData> _registry = new(StringComparer.OrdinalIgnoreCase);
 
-        private static readonly ConcurrentDictionary<string, byte> _bloodlessPrefabs = new(StringComparer.OrdinalIgnoreCase)
-        {
-            ["Skeleton"] = 1,
-            ["Skeleton_Poison"] = 1,
-            ["Skeleton_NoArcher"] = 1,
-            ["Skeleton_Hildir"] = 1,
-            ["Ghost"] = 1,
-            ["Wraith"] = 1,
-            ["StoneGolem"] = 1,
-            ["Blob"] = 1,
-            ["BlobElite"] = 1,
-            ["BlobTar"] = 1,
-            ["Surtling"] = 1,
-            ["Charred_Melee"] = 1,
-            ["Charred_Archer"] = 1,
-            ["Charred_Mage"] = 1,
-            ["Charred_Twitcher"] = 1
-        };
+        // Creature immunity listings are populated by downstream mods (such as VikingFoes).
+        private static readonly ConcurrentDictionary<string, byte> _bloodlessPrefabs = new(StringComparer.OrdinalIgnoreCase);
+
+        private static readonly ConcurrentDictionary<string, byte> _concussionImmunePrefabs = new(StringComparer.OrdinalIgnoreCase);
+
+        private static readonly ConcurrentDictionary<string, byte> _exposeImmunePrefabs = new(StringComparer.OrdinalIgnoreCase);
 
         /// <summary>
         /// Registers a prefab name as a bloodless entity immune to bleed status effects.
@@ -37,6 +25,24 @@ namespace VikingLib.Combat.Defense
         {
             if (string.IsNullOrWhiteSpace(prefabName)) return;
             _bloodlessPrefabs[prefabName.Trim()] = 1;
+        }
+
+        /// <summary>
+        /// Registers a prefab name as immune to concussion/poise stagger buildup.
+        /// </summary>
+        public static void RegisterConcussionImmune(string prefabName)
+        {
+            if (string.IsNullOrWhiteSpace(prefabName)) return;
+            _concussionImmunePrefabs[prefabName.Trim()] = 1;
+        }
+
+        /// <summary>
+        /// Registers a prefab name as immune to Exposed weak-point openings.
+        /// </summary>
+        public static void RegisterExposeImmune(string prefabName)
+        {
+            if (string.IsNullOrWhiteSpace(prefabName)) return;
+            _exposeImmunePrefabs[prefabName.Trim()] = 1;
         }
 
         /// <summary>
@@ -105,6 +111,86 @@ namespace VikingLib.Combat.Defense
         }
 
         /// <summary>
+        /// Checks whether a prefab or creature name is registered as concussion/poise-immune.
+        /// </summary>
+        public static bool IsConcussionImmune(string? nameOrPrefab)
+        {
+            if (string.IsNullOrWhiteSpace(nameOrPrefab)) return false;
+            string clean = nameOrPrefab.Replace("(Clone)", "").Trim();
+            return _concussionImmunePrefabs.ContainsKey(clean);
+        }
+
+        /// <summary>
+        /// Checks whether a character is immune to concussion/poise buildup (e.g. Blobs/Slimes).
+        /// </summary>
+        public static bool IsConcussionImmune(Character character) =>
+            MatchesPrefabSet(character, _concussionImmunePrefabs);
+
+        /// <summary>
+        /// Determines whether a character can accumulate poise/concussion stagger.
+        /// </summary>
+        public static bool CanBeConcussed(Character character)
+        {
+            if ((object)character == null) return false;
+            try { if (character.IsDead()) return false; } catch { }
+            return !IsConcussionImmune(character);
+        }
+
+        /// <summary>
+        /// Checks whether a prefab or creature name is registered as immune to Exposed weak-point openings.
+        /// </summary>
+        public static bool IsExposeImmune(string? nameOrPrefab)
+        {
+            if (string.IsNullOrWhiteSpace(nameOrPrefab)) return false;
+            string clean = nameOrPrefab.Replace("(Clone)", "").Trim();
+            return _exposeImmunePrefabs.ContainsKey(clean);
+        }
+
+        /// <summary>
+        /// Checks whether a character is immune to Exposed weak-point openings (e.g. Blobs/Slimes).
+        /// </summary>
+        public static bool IsExposeImmune(Character character) =>
+            MatchesPrefabSet(character, _exposeImmunePrefabs);
+
+        /// <summary>
+        /// Determines whether a character can receive the Exposed weak-point debuff.
+        /// </summary>
+        public static bool CanBeExposed(Character character)
+        {
+            if ((object)character == null) return false;
+            try { if (character.IsDead()) return false; } catch { }
+            return !IsExposeImmune(character);
+        }
+
+        private static bool MatchesPrefabSet(Character character, ConcurrentDictionary<string, byte> set)
+        {
+            if ((object)character == null) return false;
+
+            try
+            {
+                if (character.gameObject != null)
+                {
+                    string prefab = global::Utils.GetPrefabName(character.gameObject);
+                    if (!string.IsNullOrWhiteSpace(prefab) && set.ContainsKey(prefab.Replace("(Clone)", "").Trim()))
+                        return true;
+                }
+            }
+            catch { }
+
+            if (!string.IsNullOrWhiteSpace(character.m_name) && set.ContainsKey(character.m_name.Replace("(Clone)", "").Trim()))
+                return true;
+
+            try
+            {
+                if (!string.IsNullOrWhiteSpace(character.name) && set.ContainsKey(character.name.Replace("(Clone)", "").Trim()))
+                    return true;
+            }
+            catch { }
+
+            return false;
+        }
+
+        /// <summary>
         /// Registers or updates base defensive statistics for a specific prefab name.
         /// </summary>
         public static void Register(string prefabName, EntityDefenseData defenseData)
@@ -143,13 +229,13 @@ namespace VikingLib.Combat.Defense
             if (character.IsPlayer())
             {
                 fallback.PhysicalArmor = character.GetBodyArmor();
-                float elementalRatio = Configuration.ModConfig.ElementalArmorAbsorptionRatio?.Value ?? 1.0f;
+                float elementalRatio = Defense.Layers.CombatRulesRegistry.ElementalArmorAbsorptionRatio;
                 fallback.MagicArmor = fallback.PhysicalArmor * elementalRatio;
             }
             else if (Game.m_worldLevel > 0 && Game.instance != null)
             {
                 fallback.PhysicalArmor = Game.m_worldLevel * Game.instance.m_worldLevelEnemyBaseAC;
-                float elementalRatio = Configuration.ModConfig.ElementalArmorAbsorptionRatio?.Value ?? 1.0f;
+                float elementalRatio = Defense.Layers.CombatRulesRegistry.ElementalArmorAbsorptionRatio;
                 fallback.MagicArmor = fallback.PhysicalArmor * elementalRatio;
             }
 
@@ -291,7 +377,7 @@ namespace VikingLib.Combat.Defense
             var data = new EntityDefenseData();
 
             // 1. Establish base armor
-            float elementalRatio = Configuration.ModConfig.ElementalArmorAbsorptionRatio?.Value ?? 1.0f;
+            float elementalRatio = Defense.Layers.CombatRulesRegistry.ElementalArmorAbsorptionRatio;
             if (character.IsPlayer())
             {
                 data.PhysicalArmor = registered.PhysicalArmor + character.GetBodyArmor();

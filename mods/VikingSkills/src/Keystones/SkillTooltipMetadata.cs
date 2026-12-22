@@ -36,10 +36,6 @@ namespace VikingSkills.Keystones
     {
         private static readonly SkillTooltipKeystoneInfo[] _all =
         {
-            // Swords (1)
-            new("sword_40_bleed", 1, "Severing Gash",
-                "Critical hits with swords inflict bleeding wounds over 10s."),
-
             // Knives (2)
             new("knife_100_flurry", 2, "Blood Flurry",
                 "Slaying an enemy grants Flurry (+15% attack speed, +10% move speed for 8s)."),

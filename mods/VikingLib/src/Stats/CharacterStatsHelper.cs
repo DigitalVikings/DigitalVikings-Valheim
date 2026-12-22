@@ -94,6 +94,33 @@ namespace VikingLib.Stats
             return list;
         }
 
+        public static List<ItemDrop.ItemData> GetEquippedArmorPieces(Humanoid? humanoid)
+        {
+            var list = new List<ItemDrop.ItemData>(4);
+            if (humanoid == null) return list;
+
+            var helmet = HelmetItemRef(humanoid);
+            if (helmet != null) list.Add(helmet);
+            var chest = ChestItemRef(humanoid);
+            if (chest != null) list.Add(chest);
+            var legs = LegItemRef(humanoid);
+            if (legs != null) list.Add(legs);
+            var shoulder = ShoulderItemRef(humanoid);
+            if (shoulder != null) list.Add(shoulder);
+            return list;
+        }
+
+        // --- SE_Shield Accessors ---
+        private static readonly AccessTools.FieldRef<SE_Shield, float> ShieldTotalAbsorbRef =
+            AccessTools.FieldRefAccess<SE_Shield, float>("m_totalAbsorbDamage");
+
+        private static readonly AccessTools.FieldRef<SE_Shield, float> ShieldDamageRef =
+            AccessTools.FieldRefAccess<SE_Shield, float>("m_damage");
+
+        public static float GetShieldTotalAbsorb(SE_Shield shield) => ShieldTotalAbsorbRef(shield);
+
+        public static ref float GetShieldDamageRef(SE_Shield shield) => ref ShieldDamageRef(shield);
+
         public static ItemDrop.ItemData? GetCurrentBlocker(Humanoid? humanoid)
         {
             if (humanoid == null) return null;
@@ -106,10 +133,48 @@ namespace VikingLib.Stats
         public static float GetBlockTimer(Humanoid? humanoid) =>
             humanoid != null ? HumanoidBlockTimerRef(humanoid) : -1f;
 
+        private static readonly AccessTools.FieldRef<Humanoid, bool> HumanoidInternalBlockingStateRef =
+            AccessTools.FieldRefAccess<Humanoid, bool>("m_internalBlockingState");
+
+        public static bool GetInternalBlockingState(Humanoid? humanoid) =>
+            humanoid != null && HumanoidInternalBlockingStateRef(humanoid);
+
+        private static readonly AccessTools.FieldRef<Humanoid, int> HumanoidBlockChargesRef =
+            AccessTools.FieldRefAccess<Humanoid, int>("m_blockCharges");
+
+        private static readonly AccessTools.FieldRef<Humanoid, float> HumanoidBlockChargeRemoveTimerRef =
+            AccessTools.FieldRefAccess<Humanoid, float>("m_blockChargeRemoveTimer");
+
+        private static readonly AccessTools.FieldRef<Humanoid, VisEquipment?> HumanoidVisEquipmentRef =
+            AccessTools.FieldRefAccess<Humanoid, VisEquipment?>("m_visEquipment");
+
+        public static ref int GetBlockChargesRef(Humanoid humanoid) => ref HumanoidBlockChargesRef(humanoid);
+
+        public static ref float GetBlockChargeRemoveTimerRef(Humanoid humanoid) => ref HumanoidBlockChargeRemoveTimerRef(humanoid);
+
+        public static VisEquipment? GetVisEquipment(Humanoid? humanoid) =>
+            humanoid != null ? HumanoidVisEquipmentRef(humanoid) : null;
+
+        private static readonly AccessTools.FieldRef<Character, BaseAI?> CharacterBaseAIRef =
+            AccessTools.FieldRefAccess<Character, BaseAI?>("m_baseAI");
+
+        public static BaseAI? GetBaseAI(Character? character) =>
+            character != null ? CharacterBaseAIRef(character) : null;
+
+        private static readonly AccessTools.FieldRef<Player, float> PlayerStaminaRef =
+            AccessTools.FieldRefAccess<Player, float>("m_stamina");
+
+        public static ref float GetPlayerStaminaRef(Player player) => ref PlayerStaminaRef(player);
+
         public delegate bool BlockAttackDelegate(Humanoid humanoid, HitData hit, Character? attacker);
 
         public static readonly BlockAttackDelegate BlockAttackInvoker =
             AccessTools.MethodDelegate<BlockAttackDelegate>(AccessTools.Method(typeof(Humanoid), "BlockAttack", new[] { typeof(HitData), typeof(Character) }));
+
+        public delegate bool AddStaggerDamageDelegate(Character character, float damage, Vector3 forceDirection, HitData? hit);
+
+        public static readonly AddStaggerDamageDelegate AddStaggerDamageInvoker =
+            AccessTools.MethodDelegate<AddStaggerDamageDelegate>(AccessTools.Method(typeof(Character), "AddStaggerDamage", new[] { typeof(float), typeof(Vector3), typeof(HitData) }));
 
         // --- BaseAI Accessors ---
         private static readonly AccessTools.FieldRef<BaseAI, Character?> BaseAICharacterRef =

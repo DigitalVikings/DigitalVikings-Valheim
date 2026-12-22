@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using BepInEx;
 using BepInEx.Logging;
@@ -24,7 +24,7 @@ namespace VikingNutrition
     {
         public const string ModGuid = "com.digitalvikings.vikingnutrition";
         public const string ModName = "VikingNutrition";
-        public const string ModVersion = "0.1.1";
+        public const string ModVersion = "0.1.2";
 
         public static ManualLogSource Log { get; private set; } = null!;
 

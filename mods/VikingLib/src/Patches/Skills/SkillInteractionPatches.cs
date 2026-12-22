@@ -134,7 +134,7 @@ namespace VikingLib.Patches.SkillChannels
         {
             float factor = VanillaSkillIntegration.EnableBuildAndCraftScaling ? skillFactor : 0f;
             float radius = Mathf.Lerp(minRadius, maxRadius, factor);
-            if (Player.m_localPlayer != null && ModConfig.ModEnabled.Value && ModConfig.EnableCharacterStats.Value)
+            if (Player.m_localPlayer != null)
             {
                 float mod = CharacterStatManager.GetStat(Player.m_localPlayer, CharacterStatType.HarvestRadius);
                 radius *= Mathf.Max(0.1f, mod);
@@ -184,7 +184,7 @@ namespace VikingLib.Patches.SkillChannels
 
         public static float GetCraftingSkillFactor(Character character, global::Skills.SkillType skillType)
         {
-            if (character != null && ModConfig.ModEnabled.Value && ModConfig.EnableCharacterStats.Value)
+            if (character != null)
             {
                 float yield = CharacterStatManager.GetStat(character, CharacterStatType.CraftingYield);
                 return (yield - 1.0f) / 0.25f;
@@ -215,7 +215,7 @@ namespace VikingLib.Patches.SkillChannels
 
         public static float GetForagingSkillFactor(Character character, global::Skills.SkillType skillType, Pickable pickable)
         {
-            if (character != null && pickable != null && pickable.m_maxLevelBonusChance > 0f && ModConfig.ModEnabled.Value && ModConfig.EnableCharacterStats.Value)
+            if (character != null && pickable != null && pickable.m_maxLevelBonusChance > 0f)
             {
                 float yield = CharacterStatManager.GetStat(character, CharacterStatType.ForagingYield);
                 return (yield - 1.0f) / pickable.m_maxLevelBonusChance;
@@ -246,7 +246,7 @@ namespace VikingLib.Patches.SkillChannels
 
         public static float GetCookingSkillFactor(Character character, global::Skills.SkillType skillType)
         {
-            if (character != null && ModConfig.ModEnabled.Value && ModConfig.EnableCharacterStats.Value)
+            if (character != null)
             {
                 float yield = CharacterStatManager.GetStat(character, CharacterStatType.CookingYield);
                 return (yield - 1.0f) / 0.25f;
@@ -282,7 +282,7 @@ namespace VikingLib.Patches.SkillChannels
         {
             float factor = VanillaSkillIntegration.EnableBuildAndCraftScaling ? skillFactor : 0f;
             float drain = Mathf.Lerp(minDrain, maxDrain, factor);
-            if (Player.m_localPlayer != null && ModConfig.ModEnabled.Value && ModConfig.EnableCharacterStats.Value)
+            if (Player.m_localPlayer != null)
             {
                 drain = CharacterStatManager.GetEffectiveActionCost(drain, Player.m_localPlayer, CharacterStatType.FishingStaminaEfficiency);
             }
@@ -296,7 +296,6 @@ namespace VikingLib.Patches.SkillChannels
         public static void PostfixGenerateDropList(CharacterDrop __instance, ref List<KeyValuePair<GameObject, int>> __result)
         {
             if (__result == null || __result.Count == 0) return;
-            if (!ModConfig.ModEnabled.Value || !ModConfig.EnableCharacterStats.Value) return;
 
             var player = Player.m_localPlayer;
             if (player == null) return;
@@ -330,7 +329,7 @@ namespace VikingLib.Patches.SkillChannels
         [HarmonyPrefix]
         public static void PrefixPickableRPC_Pick(Pickable __instance, long sender, int bonus)
         {
-            if (!ModConfig.ModEnabled.Value || ModConfig.LogDropYields == null || !ModConfig.LogDropYields.Value) return;
+            if (ModConfig.LogDropYields == null || !ModConfig.LogDropYields.Value) return;
             if (__instance == null) return;
             var nview = __instance.GetComponent<ZNetView>();
             if (nview == null || !nview.IsValid() || !nview.IsOwner() || s_pickablePickedRef(__instance)) return;
@@ -357,7 +356,7 @@ namespace VikingLib.Patches.SkillChannels
         [HarmonyPrefix]
         public static void PrefixCookingStationRPC_RemoveDoneItem(CookingStation __instance, long sender, Vector3 userPoint, int amount)
         {
-            if (!ModConfig.ModEnabled.Value || ModConfig.LogDropYields == null || !ModConfig.LogDropYields.Value) return;
+            if (ModConfig.LogDropYields == null || !ModConfig.LogDropYields.Value) return;
             if (__instance == null) return;
             var nview = __instance.GetComponent<ZNetView>();
             if (nview == null || !nview.IsValid() || !nview.IsOwner()) return;
@@ -379,7 +378,7 @@ namespace VikingLib.Patches.SkillChannels
         public static void PrefixDoCrafting(InventoryGui __instance, Player player, out (string Name, int PreCount, float Yield)? __state)
         {
             __state = null;
-            if (!ModConfig.ModEnabled.Value || ModConfig.LogDropYields == null || !ModConfig.LogDropYields.Value) return;
+            if (ModConfig.LogDropYields == null || !ModConfig.LogDropYields.Value) return;
             if (__instance == null || player == null) return;
 
             float yield = CharacterStatManager.GetStat(player, CharacterStatType.CraftingYield);

@@ -19,7 +19,7 @@ namespace VikingLib.Patches
         /// <summary>
         /// Current binary protocol schema version.
         /// </summary>
-        public const byte ProtocolVersion = 1;
+        public const byte ProtocolVersion = 4;
 
         /// <summary>
         /// Appends VikingLib hit metadata to the ZPackage stream during serialization.

@@ -61,13 +61,17 @@ namespace VikingLib.Combat.Telemetry
     }
 
     /// <summary>
-    /// In-game console command to view or configure the active armor mitigation model.
-    /// Usage: vl_armor [linear | piecewise | k &lt;value&gt;]
+    /// In-game console command to view or configure the active armor mitigation model via a session-only
+    /// CombatRulesRegistry override (does not mutate downstream mod configs).
+    /// Usage: vl_armor [linear | piecewise | k &lt;value&gt; | reset]
     /// </summary>
     public class ArmorConsoleCommand : ConsoleCommand
     {
+        internal const string ConsoleOverrideOwnerId = "com.digitalvikings.vikinglib.console";
+        internal static readonly Defense.Layers.CombatRulesOverride ConsoleOverride = new();
+
         public override string Name => "vl_armor";
-        public override string Help => "Views or sets the active armor mitigation model. Usage: vl_armor [linear | piecewise | k <value>]";
+        public override string Help => "Views or overrides the active armor mitigation model in memory. Usage: vl_armor [linear | piecewise | k <value> | reset]";
 
         public override void Run(string[] args)
         {
@@ -79,36 +83,113 @@ namespace VikingLib.Combat.Telemetry
                     case "linear":
                     case "linearehp":
                     case "ehp":
-                        ModConfig.ArmorModel.Value = ArmorMitigationModel.LinearEHP;
-                        global::Console.instance?.Print($"[VikingLib] Armor mitigation model set to: LinearEHP (K = {ModConfig.ArmorScaleConstant.Value:F1})");
+                        ConsoleOverride.ArmorModel = ArmorMitigationModel.LinearEHP;
+                        Defense.Layers.CombatRulesRegistry.RegisterOverride(ConsoleOverrideOwnerId, ConsoleOverride);
+                        global::Console.instance?.Print($"[VikingLib] Armor mitigation override set to: LinearEHP (K = {Defense.Layers.CombatRulesRegistry.ArmorScaleConstant:F1})");
                         return;
 
                     case "piecewise":
                     case "vanilla":
                     case "vanillapiecewise":
-                        ModConfig.ArmorModel.Value = ArmorMitigationModel.VanillaPiecewise;
-                        global::Console.instance?.Print("[VikingLib] Armor mitigation model set to: VanillaPiecewise");
+                        ConsoleOverride.ArmorModel = ArmorMitigationModel.VanillaPiecewise;
+                        Defense.Layers.CombatRulesRegistry.RegisterOverride(ConsoleOverrideOwnerId, ConsoleOverride);
+                        global::Console.instance?.Print("[VikingLib] Armor mitigation override set to: VanillaPiecewise");
                         return;
 
                     case "k":
                         if (args.Length > 1 && float.TryParse(args[1], out float newK) && newK > 0f)
                         {
-                            ModConfig.ArmorScaleConstant.Value = newK;
-                            global::Console.instance?.Print($"[VikingLib] LinearEHP ArmorScaleConstant (K) set to: {newK:F1}");
+                            ConsoleOverride.ArmorScaleConstant = newK;
+                            Defense.Layers.CombatRulesRegistry.RegisterOverride(ConsoleOverrideOwnerId, ConsoleOverride);
+                            global::Console.instance?.Print($"[VikingLib] LinearEHP ArmorScaleConstant (K) override set to: {newK:F1}");
                         }
                         else
                         {
-                            global::Console.instance?.Print($"[VikingLib] Current K constant: {ModConfig.ArmorScaleConstant.Value:F1}. Usage: vl_armor k <number>");
+                            global::Console.instance?.Print($"[VikingLib] Current K constant: {Defense.Layers.CombatRulesRegistry.ArmorScaleConstant:F1}. Usage: vl_armor k <number>");
                         }
                         return;
 
+                    case "reset":
+                        ConsoleOverride.ArmorModel = null;
+                        ConsoleOverride.ArmorScaleConstant = null;
+                        global::Console.instance?.Print("[VikingLib] Cleared armor console override.");
+                        return;
+
                     default:
-                        global::Console.instance?.Print($"[VikingLib] Unknown argument '{arg}'. Valid options: linear, piecewise, k <value>");
+                        global::Console.instance?.Print($"[VikingLib] Unknown argument '{arg}'. Valid options: linear, piecewise, k <value>, reset");
                         return;
                 }
             }
 
-            global::Console.instance?.Print($"[VikingLib] Current Armor Model: {ModConfig.ArmorModel.Value} (K = {ModConfig.ArmorScaleConstant.Value:F1})");
+            global::Console.instance?.Print($"[VikingLib] Current Armor Model: {Defense.Layers.CombatRulesRegistry.ArmorModel} (K = {Defense.Layers.CombatRulesRegistry.ArmorScaleConstant:F1})");
+        }
+    }
+
+    /// <summary>
+    /// In-game developer command to switch CombatRulesRegistry between vanilla defaults and the full overhaul
+    /// preset in memory without requiring VikingWeapons installed.
+    /// Usage: vl_preset [vanilla | overhaul | status]
+    /// </summary>
+    public class PresetConsoleCommand : ConsoleCommand
+    {
+        public override string Name => "vl_preset";
+        public override string Help => "Switches VikingLib combat rules in memory for testing. Usage: vl_preset [vanilla | overhaul | status]";
+
+        public override void Run(string[] args)
+        {
+            if (args.Length > 0)
+            {
+                string arg = args[0].Trim().ToLowerInvariant();
+                switch (arg)
+                {
+                    case "vanilla":
+                    case "reset":
+                        Defense.Layers.CombatRulesRegistry.UnregisterOverride(ArmorConsoleCommand.ConsoleOverrideOwnerId);
+                        global::Console.instance?.Print("[VikingLib] Cleared console combat preset override (falling back to active mod/vanilla defaults).");
+                        return;
+
+                    case "overhaul":
+                        var preset = new Defense.Layers.CombatRulesOverride
+                        {
+                            BlockModel = BlockMitigationModel.Linear,
+                            ArmorModel = ArmorMitigationModel.LinearEHP,
+                            ArmorScaleConstant = 60.0f,
+                            ElementalArmorAbsorptionRatio = 0.0f,
+                            CleaveMode = CleaveScalingMode.Geometric,
+                            TerrainReducesCleaveDamage = true,
+                            StaggerOverhaulEnabled = true,
+                            EnemyPhysicalInflictsStagger = true,
+                            EnableSlashBleed = true,
+                            EnablePierceExposed = true,
+                            FlinchEnabled = true,
+                            ParryStanceEnabled = true,
+                            LayeredDurabilityEnabled = true,
+                            ArmorWearRatio = 1.0f,
+                            WorldObjectToolWearEnabled = true,
+                            PoisonMode = PoisonModel.MultiSliceStacking
+                        };
+                        Defense.Layers.CombatRulesRegistry.RegisterOverride(ArmorConsoleCommand.ConsoleOverrideOwnerId, preset);
+                        global::Console.instance?.Print("[VikingLib] Applied in-memory Combat Overhaul preset override.");
+                        return;
+
+                    case "status":
+                        break;
+
+                    default:
+                        global::Console.instance?.Print($"[VikingLib] Unknown preset '{arg}'. Valid options: vanilla, overhaul, status");
+                        return;
+                }
+            }
+
+            var owners = Defense.Layers.CombatRulesRegistry.GetActiveOverrideOwners();
+            string ownersText = owners.Count > 0 ? string.Join(", ", owners) : "(none - hardcoded vanilla defaults)";
+            global::Console.instance?.Print(
+                $"[VikingLib] Active overrides: {ownersText}\n" +
+                $"  Block={Defense.Layers.CombatRulesRegistry.BlockModel}, Armor={Defense.Layers.CombatRulesRegistry.ArmorModel}, " +
+                $"StaggerOverhaul={Defense.Layers.CombatRulesRegistry.StaggerOverhaulEnabled}, " +
+                $"LayeredDurability={Defense.Layers.CombatRulesRegistry.LayeredDurabilityEnabled}, " +
+                $"ToolWear={Defense.Layers.CombatRulesRegistry.WorldObjectToolWearEnabled}, " +
+                $"Poison={Defense.Layers.CombatRulesRegistry.PoisonMode}");
         }
     }
 
@@ -177,8 +258,6 @@ namespace VikingLib.Combat.Telemetry
             VikingLib.Stats.CharacterStats.DamageMagic.AddIncreased(player, 0.20f, "Test Stance (Magic +20%)", owner: BuffOwner);
 
             // 2. Attack Styles & Techniques
-            VikingLib.Stats.CharacterStats.CriticalStrikeChance.AddFlat(player, 0.15f, "Test Style (Crit Chance +15%)", owner: BuffOwner);
-            VikingLib.Stats.CharacterStats.CriticalStrikeMultiplier.AddMultiplier(player, 1.33f, "Test Style (Crit Mult x1.33)", owner: BuffOwner);
             VikingLib.Stats.CharacterStats.DamageSecondaryAttack.AddIncreased(player, 0.30f, "Test Style (Secondary +30%)", owner: BuffOwner);
             VikingLib.Stats.CharacterStats.DamageComboFinisher.AddIncreased(player, 0.25f, "Test Style (Finisher +25%)", owner: BuffOwner);
             VikingLib.Stats.CharacterStats.StaggerDamage.AddIncreased(player, 0.50f, "Test Style (Stagger Power +50%)", owner: BuffOwner);

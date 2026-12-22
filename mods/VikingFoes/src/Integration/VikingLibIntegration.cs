@@ -24,8 +24,8 @@ namespace VikingFoes.Integration
             // 1. Register creature defenses (resistances & armor) into VikingLib's EntityDefenseRegistry
             RegisterDefenses();
 
-            // 2. Register inanimate non-flesh objects into VikingLib's bloodless registry
-            RegisterBloodlessObjects();
+            // 2. Register creature & inanimate object immunities (bloodless, concussion, exposed)
+            RegisterImmunities();
 
             // 3. Register custom poise thresholds into VikingLib's CreatureStaggerTable
             RegisterPoiseProfiles();
@@ -33,13 +33,25 @@ namespace VikingFoes.Integration
             // 4. Register custom cleave ratios into VikingLib's CreatureCleaveTable
             RegisterCleaveProfiles();
 
-            // 5. Register Phase 2 AttackerModifier to convert physical damage types via ctx.ConvertDamage
+            // 5. Wire FlinchManager providers to FoeRegistry
+            FlinchManager.FlinchEligibilityProvider = character =>
+            {
+                string prefab = FoeRegistry.GetCleanPrefabName(character);
+                return FoeRegistry.TryGet(prefab, out var def) ? def.CanFlinch : null;
+            };
+            FlinchManager.FlinchBreakpointsProvider = character =>
+            {
+                string prefab = FoeRegistry.GetCleanPrefabName(character);
+                return FoeRegistry.TryGet(prefab, out var def) ? def.FlinchBreakpoints : null;
+            };
+
+            // 6. Register Phase 2 AttackerModifier to convert physical damage types via ctx.ConvertDamage
             DamagePipeline.RegisterAttackerModifier(100, HandleMonsterAttackerModifier);
 
-            // 6. Register Phase 6 PostHitProcs to apply custom on-hit status afflictions via DamagePipeline.ApplyOnHitStatus
+            // 7. Register Phase 6 PostHitProcs to apply custom on-hit status afflictions via DamagePipeline.ApplyOnHitStatus
             DamagePipeline.RegisterHandler(DamagePhase.PostHitProcs, priority: 50, HandleMonsterPostHitProcs);
 
-            VikingFoesPlugin.Log?.LogInfo("[VikingFoes] Successfully hooked VikingLib DamagePipeline, EntityDefenseRegistry, CreatureStaggerTable, and CreatureCleaveTable.");
+            VikingFoesPlugin.Log?.LogInfo("[VikingFoes] Successfully hooked VikingLib DamagePipeline, EntityDefenseRegistry, CreatureStaggerTable, CreatureCleaveTable, and FlinchManager.");
         }
 
         private static void RegisterDefenses()
@@ -48,27 +60,51 @@ namespace VikingFoes.Integration
             {
                 if (def.Resistances.Count > 0 || def.PhysicalArmor > 0f || def.MagicArmor > 0f)
                 {
-                    EntityDefenseRegistry.Register(def.PrefabName, def.ToEntityDefenseData());
-                    VikingFoesPlugin.Log?.LogDebug($"[VikingFoes] Registered defense profile for '{def.PrefabName}' with {def.Resistances.Count} resistances.");
+                    var defenseData = def.ToEntityDefenseData();
+                    EntityDefenseRegistry.Register(def.PrefabName, defenseData);
+                    foreach (var variant in def.VariantPrefabs)
+                    {
+                        EntityDefenseRegistry.Register(variant, defenseData);
+                    }
+                    VikingFoesPlugin.Log?.LogDebug($"[VikingFoes] Registered defense profile for '{def.PrefabName}' (+{def.VariantPrefabs.Count} variants) with {def.Resistances.Count} resistances.");
                 }
             }
         }
 
-        private static void RegisterBloodlessObjects()
+        private static void RegisterImmunities()
         {
-            string[] bloodlessObjects = new[]
+            foreach (var def in FoeRegistry.GetAll())
+            {
+                RegisterSingleImmunities(def.PrefabName, def);
+                foreach (var variant in def.VariantPrefabs)
+                {
+                    RegisterSingleImmunities(variant, def);
+                }
+            }
+
+            string[] inanimateSpawners = new[]
             {
                 "Greydwarf_spawner",
                 "Spawner_GreydwarfNest",
                 "BonePileSpawner",
+                "BonePileSpawner_swamp",
                 "Spawner_BonePile"
             };
 
-            foreach (var obj in bloodlessObjects)
+            foreach (var obj in inanimateSpawners)
             {
                 EntityDefenseRegistry.RegisterBloodless(obj);
+                EntityDefenseRegistry.RegisterConcussionImmune(obj);
+                EntityDefenseRegistry.RegisterExposeImmune(obj);
             }
-            VikingFoesPlugin.Log?.LogDebug($"[VikingFoes] Registered {bloodlessObjects.Length} inanimate spawner prefabs as bloodless entities.");
+            VikingFoesPlugin.Log?.LogDebug($"[VikingFoes] Registered creature immunities and {inanimateSpawners.Length} inanimate spawner prefabs.");
+        }
+
+        private static void RegisterSingleImmunities(string prefabName, Core.FoeDefinition def)
+        {
+            if (def.IsBloodless) EntityDefenseRegistry.RegisterBloodless(prefabName);
+            if (def.IsConcussionImmune) EntityDefenseRegistry.RegisterConcussionImmune(prefabName);
+            if (def.IsExposeImmune) EntityDefenseRegistry.RegisterExposeImmune(prefabName);
         }
 
         private static void RegisterPoiseProfiles()
@@ -83,6 +119,15 @@ namespace VikingFoes.Integration
                         def.StaggerDurationMultiplier,
                         def.HasNativeAnimation
                     );
+                    foreach (var variant in def.VariantPrefabs)
+                    {
+                        CreatureStaggerTable.Register(
+                            variant,
+                            def.PoiseThreshold.Value,
+                            def.StaggerDurationMultiplier,
+                            def.HasNativeAnimation
+                        );
+                    }
                     VikingFoesPlugin.Log?.LogDebug($"[VikingFoes] Registered poise profile for '{def.PrefabName}': Poise={def.PoiseThreshold.Value}, DurationMult={def.StaggerDurationMultiplier}x, NativeAnim={def.HasNativeAnimation}");
                 }
             }
@@ -95,6 +140,10 @@ namespace VikingFoes.Integration
                 if (def.Cleave.HasValue)
                 {
                     CreatureCleaveTable.Register(def.PrefabName, def.Cleave.Value);
+                    foreach (var variant in def.VariantPrefabs)
+                    {
+                        CreatureCleaveTable.Register(variant, def.Cleave.Value);
+                    }
                     VikingFoesPlugin.Log?.LogDebug($"[VikingFoes] Registered cleave profile for '{def.PrefabName}': Cleave={def.Cleave.Value * 100f:F0}%");
                 }
             }

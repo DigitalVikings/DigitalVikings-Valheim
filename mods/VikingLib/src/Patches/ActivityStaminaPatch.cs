@@ -57,15 +57,6 @@ namespace VikingLib.Patches
 
         public static float GetRunStaminaDrainRate(Player player)
         {
-            if (!ModConfig.ModEnabled.Value || !ModConfig.EnableCharacterStats.Value)
-            {
-                float skillFactor = player.GetSkillFactor(Skills.SkillType.Run);
-                float drain = player.m_runStaminaDrain * Mathf.Lerp(1f, 0.5f, skillFactor);
-                drain = drain - drain * player.GetEquipmentMovementModifier() + drain * player.GetEquipmentRunStaminaModifier();
-                player.GetSEMan()?.ModifyRunStaminaDrain(drain, ref drain, Vector3.zero, true);
-                return drain;
-            }
-
             return CharacterStatManager.GetEffectiveActionCost(player.m_runStaminaDrain, player, CharacterStatType.SprintEfficiency);
         }
 
@@ -105,13 +96,6 @@ namespace VikingLib.Patches
 
         public static float GetJumpStaminaCost(Player player)
         {
-            if (!ModConfig.ModEnabled.Value || !ModConfig.EnableCharacterStats.Value)
-            {
-                float cost = player.m_jumpStaminaUsage - player.m_jumpStaminaUsage * player.GetEquipmentMovementModifier() + player.m_jumpStaminaUsage * player.GetEquipmentJumpStaminaModifier();
-                player.GetSEMan()?.ModifyJumpStaminaUsage(cost, ref cost, true);
-                return cost;
-            }
-
             return CharacterStatManager.GetEffectiveActionCost(player.m_jumpStaminaUsage, player, CharacterStatType.JumpEfficiency);
         }
 
@@ -122,8 +106,6 @@ namespace VikingLib.Patches
         [HarmonyPrefix]
         public static bool PrefixGetDodgeStaminaUse(Player __instance, ref float __result)
         {
-            if (!ModConfig.ModEnabled.Value || !ModConfig.EnableCharacterStats.Value) return true;
-
             __result = CharacterStatManager.GetEffectiveActionCost(__instance.m_dodgeStaminaUsage, __instance, CharacterStatType.DodgeEfficiency);
             return false;
         }
@@ -162,16 +144,6 @@ namespace VikingLib.Patches
 
         public static float GetSneakStaminaDrain(Player player, float dt)
         {
-            if (!ModConfig.ModEnabled.Value || !ModConfig.EnableCharacterStats.Value)
-            {
-                float skillFactor = player.GetSkillFactor(Skills.SkillType.Sneak);
-                float skillScale = Mathf.Lerp(1f, 0.25f, Mathf.Pow(skillFactor, 0.5f));
-                float drain = dt * player.m_sneakStaminaDrain * skillScale;
-                drain += drain * player.GetEquipmentSneakStaminaModifier();
-                player.GetSEMan()?.ModifySneakStaminaUsage(drain, ref drain, true);
-                return drain;
-            }
-
             float rate = CharacterStatManager.GetEffectiveActionCost(player.m_sneakStaminaDrain, player, CharacterStatType.SneakEfficiency);
             return rate * dt;
         }
@@ -183,7 +155,6 @@ namespace VikingLib.Patches
         [HarmonyPrefix]
         public static bool PrefixGetAttackStamina(Attack __instance, ref float __result)
         {
-            if (!ModConfig.ModEnabled.Value || !ModConfig.EnableCharacterStats.Value) return true;
             if (__instance.m_attackStamina <= 0f)
             {
                 __result = 0f;
@@ -221,16 +192,6 @@ namespace VikingLib.Patches
                 return false;
             }
 
-            if (!ModConfig.ModEnabled.Value || !ModConfig.EnableCharacterStats.Value)
-            {
-                if (!VanillaSkillIntegration.EnableAttackCostScaling)
-                {
-                    __result = baseCost;
-                    return false;
-                }
-                return true;
-            }
-
             bool isSecondary = (weapon?.m_shared?.m_secondaryAttack == __instance) ||
                                HumanoidAttackHelper.IsCurrentAttackSecondary(character as Humanoid);
             float finalCost = CharacterStatManager.GetEffectiveWeaponAttackCost(baseCost, character, weapon, isSecondary, CharacterStatType.AttackEitrEfficiency);
@@ -254,16 +215,6 @@ namespace VikingLib.Patches
             if (character != null && __instance.m_attackHealthPercentage > 0f)
             {
                 baseCost += character.GetHealth() * __instance.m_attackHealthPercentage / 100f;
-            }
-
-            if (!ModConfig.ModEnabled.Value || !ModConfig.EnableCharacterStats.Value)
-            {
-                if (!VanillaSkillIntegration.EnableAttackCostScaling)
-                {
-                    __result = baseCost;
-                    return false;
-                }
-                return true;
             }
 
             var weapon = HumanoidAttackHelper.GetWeapon(__instance);
@@ -312,15 +263,6 @@ namespace VikingLib.Patches
 
         public static float GetSwimStaminaDrainRate(Player player)
         {
-            if (!ModConfig.ModEnabled.Value || !ModConfig.EnableCharacterStats.Value)
-            {
-                float skillFactor = VanillaSkillIntegration.EnableLocomotionStaminaScaling ? player.GetSkillFactor(Skills.SkillType.Swim) : 0f;
-                float drain = Mathf.Lerp(player.m_swimStaminaDrainMinSkill, player.m_swimStaminaDrainMaxSkill, skillFactor);
-                drain += drain * player.GetEquipmentSwimStaminaModifier();
-                player.GetSEMan()?.ModifySwimStaminaUsage(drain, ref drain, true);
-                return drain;
-            }
-
             return CharacterStatManager.GetEffectiveActionCost(player.m_swimStaminaDrainMinSkill, player, CharacterStatType.SwimEfficiency);
         }
 
@@ -331,8 +273,6 @@ namespace VikingLib.Patches
         [HarmonyPostfix]
         public static void PostfixModifyBlockStaminaUsage(SEMan __instance, float baseStaminaUse, ref float staminaUse)
         {
-            if (!ModConfig.ModEnabled.Value || !ModConfig.EnableCharacterStats.Value) return;
-
             var character = _semanCharacterRef(__instance);
             if (character == null) return;
 

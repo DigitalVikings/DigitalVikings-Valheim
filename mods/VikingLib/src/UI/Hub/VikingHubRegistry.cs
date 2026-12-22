@@ -122,7 +122,7 @@ namespace VikingLib.UI.Hub
         /// </summary>
         public static void OpenHubFromInventory(string? tabId = null)
         {
-            if (!Configuration.ModConfig.ModEnabled.Value || !HasTabs || Player.m_localPlayer == null) return;
+            if (!HasTabs || Player.m_localPlayer == null) return;
 
             VikingHubDialog.IsTransitioningInventory = true;
             try

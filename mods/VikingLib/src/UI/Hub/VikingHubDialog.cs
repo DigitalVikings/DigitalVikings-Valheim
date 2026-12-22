@@ -113,7 +113,6 @@ namespace VikingLib.UI.Hub
 
         public static void Show(string? tabId, bool openedFromInventory)
         {
-            if (!ModConfig.ModEnabled.Value) return;
             if (!VikingHubRegistry.HasTabs) return;
             if (Player.m_localPlayer == null) return;
 
@@ -462,7 +461,7 @@ namespace VikingLib.UI.Hub
         {
             if (!gameObject.activeSelf || _activeTab == null) return;
 
-            float interval = ModConfig.GlossaryRefreshInterval.Value;
+            float interval = 1.0f;
             if (interval < 0.25f) interval = 1.0f;
 
             if (Time.unscaledTime - _lastRefreshTime >= interval)

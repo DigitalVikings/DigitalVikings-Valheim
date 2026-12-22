@@ -2,6 +2,11 @@
 
 All notable changes to **VikingNutrition** will be documented in this file.
 
+## [0.1.2] - 2026-12-22
+
+### Changed
+- Aligned food duration scaling with `VikingLib` 0.7.
+
 ## [0.1.1] - 2026-12-20
 
 ### Added

@@ -39,7 +39,7 @@ namespace VikingLib.Patches.SkillChannels
 
         public static float CalculateBowDrawDuration(float minDuration, float maxDuration, float skillFactor, Humanoid humanoid)
         {
-            if (humanoid != null && ModConfig.ModEnabled.Value && ModConfig.EnableCharacterStats.Value)
+            if (humanoid != null)
             {
                 float speed = CharacterStatManager.GetStat(humanoid, CharacterStatType.BowDrawSpeed);
                 return minDuration / Mathf.Max(0.01f, speed);
@@ -60,7 +60,7 @@ namespace VikingLib.Patches.SkillChannels
             }
 
             float reloadTime = __instance.m_shared.m_attack.m_reloadTime;
-            if (Player.m_localPlayer != null && ModConfig.ModEnabled.Value && ModConfig.EnableCharacterStats.Value)
+            if (Player.m_localPlayer != null)
             {
                 float reloadSpeed = CharacterStatManager.GetStat(Player.m_localPlayer, CharacterStatType.CrossbowReloadSpeed);
                 __result = reloadTime / Mathf.Max(0.01f, reloadSpeed);
@@ -84,8 +84,6 @@ namespace VikingLib.Patches.SkillChannels
         [HarmonyPostfix]
         public static void PostfixQueueReloadAction(Player __instance)
         {
-            if (!ModConfig.ModEnabled.Value || !ModConfig.EnableCharacterStats.Value) return;
-
             var queue = _actionQueueRef(__instance);
             if (queue == null || queue.Count == 0) return;
 
@@ -150,13 +148,7 @@ namespace VikingLib.Patches.SkillChannels
         public static float GetEffectiveBlockPower(ItemDrop.ItemData item, float skillFactor, Humanoid humanoid)
         {
             float baseBlock = item.GetBaseBlockPower(item.m_quality);
-            if (ModConfig.ModEnabled.Value && ModConfig.EnableCharacterStats.Value)
-            {
-                return baseBlock * CharacterStatManager.GetStat(humanoid, CharacterStatType.BlockPowerMultiplier);
-            }
-
-            float factor = VanillaSkillIntegration.EnableBlockPowerScaling ? skillFactor : 0f;
-            return item.GetBlockPower(factor);
+            return baseBlock * CharacterStatManager.GetStat(humanoid, CharacterStatType.BlockPowerMultiplier);
         }
 
         public static float GetBlockSkillLevel(Character character, global::Skills.SkillType skillType)
@@ -169,7 +161,7 @@ namespace VikingLib.Patches.SkillChannels
         [HarmonyPostfix]
         public static void PostfixBlockAttack(Humanoid __instance, bool __result)
         {
-            if (__result && ModConfig.ModEnabled.Value)
+            if (__result)
             {
                 VikingLib.StatusEffects.StatusEffectRegistry.ConsumeCharges(__instance, VikingLib.StatusEffects.ChargeConsumeTrigger.BlockParry);
             }
@@ -179,7 +171,7 @@ namespace VikingLib.Patches.SkillChannels
         [HarmonyPrefix]
         public static bool PrefixGetBlockPowerTooltip(ItemDrop.ItemData __instance, int quality, ref float __result)
         {
-            if (Player.m_localPlayer != null && ModConfig.ModEnabled.Value && ModConfig.EnableCharacterStats.Value)
+            if (Player.m_localPlayer != null)
             {
                 float baseBlock = __instance.GetBaseBlockPower(quality);
                 __result = baseBlock * CharacterStatManager.GetStat(Player.m_localPlayer, CharacterStatType.BlockPowerMultiplier);
@@ -225,7 +217,7 @@ namespace VikingLib.Patches.SkillChannels
             float factor = VanillaSkillIntegration.EnableDamageRollScaling ? skillFactor : 0f;
             float spread = Mathf.Lerp(minSpread, maxSpread, factor);
             var character = HumanoidAttackHelper.GetCharacter(attack);
-            if (character != null && ModConfig.ModEnabled.Value && ModConfig.EnableCharacterStats.Value)
+            if (character != null)
             {
                 float precisionMultiplier = CharacterStatManager.GetEffectiveSpreadMultiplier(character);
                 spread *= precisionMultiplier;
@@ -250,7 +242,7 @@ namespace VikingLib.Patches.SkillChannels
                 drain -= drain * 0.33f * factor;
             }
 
-            if (Player.m_localPlayer != null && ModConfig.ModEnabled.Value && ModConfig.EnableCharacterStats.Value)
+            if (Player.m_localPlayer != null)
             {
                 drain = CharacterStatManager.GetEffectiveActionCost(drain, Player.m_localPlayer, CharacterStatType.BowDrawStaminaEfficiency);
             }
@@ -276,7 +268,7 @@ namespace VikingLib.Patches.SkillChannels
                 drain -= drain * 0.33f * factor;
             }
 
-            if (Player.m_localPlayer != null && ModConfig.ModEnabled.Value && ModConfig.EnableCharacterStats.Value)
+            if (Player.m_localPlayer != null)
             {
                 drain = CharacterStatManager.GetEffectiveActionCost(drain, Player.m_localPlayer, CharacterStatType.BowDrawEitrEfficiency);
             }

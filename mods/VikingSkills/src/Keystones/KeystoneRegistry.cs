@@ -69,7 +69,7 @@ namespace VikingSkills.Keystones
             Register(KeystoneDefinition.Stat("sword_20_melee", Skills.SkillType.Swords, 20, 1, "Honored Blade", "Increases all melee weapon damage by 4%.", "ᚢ", CharacterStatType.DamageMelee, 0.04f));
 
             Register(KeystoneDefinition.Stat("sword_40_speed", Skills.SkillType.Swords, 40, 0, "Blade Tempo", "Increases sword attack speed by 8%.", "ᚦ", CharacterStatType.AttackSpeed, 0.08f));
-            Register(new KeystoneDefinition("sword_40_bleed", Skills.SkillType.Swords, 40, 1, "Severing Gash", "Critical hits with swords inflict bleeding wounds over 10s.", "ᚨ"));
+            Register(KeystoneDefinition.Stat("sword_40_bleed", Skills.SkillType.Swords, 40, 1, "Swift Blade", "Increases attack speed across all weapons by 3%.", "ᚨ", CharacterStatType.AttackSpeed, 0.03f));
 
             Register(KeystoneDefinition.Stat("sword_60_dmg", Skills.SkillType.Swords, 60, 0, "Swordmaster", "Increases sword damage by 10%.", "ᚱ", CharacterStatType.DamageSwords, 0.10f));
             Register(KeystoneDefinition.Stat("sword_60_finisher", Skills.SkillType.Swords, 60, 1, "Flurry Finisher", "Increases 3rd combo attack damage by 12%.", "ᚲ", CharacterStatType.DamageComboFinisher, 0.12f));
@@ -77,16 +77,12 @@ namespace VikingSkills.Keystones
             Register(KeystoneDefinition.MultiStat("sword_80_master", Skills.SkillType.Swords, 80, 0, "Dancing Steel", "Increases sword damage by 8% and stamina efficiency by 6%.", "ᚷ",
                 (CharacterStatType.DamageSwords, 0.08f, ModifierTier.IncreasedPercent),
                 (CharacterStatType.SwordsEfficiency, 0.06f, ModifierTier.IncreasedPercent)));
-            Register(KeystoneDefinition.MultiStat("sword_80_crit", Skills.SkillType.Swords, 80, 1, "Keen Slicer", "Increases critical strike chance by 6% and critical damage by 10%.", "ᚹ",
-                (CharacterStatType.CriticalStrikeChance, 0.06f, ModifierTier.IncreasedPercent),
-                (CharacterStatType.CriticalStrikeMultiplier, 0.10f, ModifierTier.IncreasedPercent)));
+            Register(KeystoneDefinition.Stat("sword_80_crit", Skills.SkillType.Swords, 80, 1, "Keen Footwork", "Increases movement speed by 4%.", "ᚹ", CharacterStatType.JogSpeed, 0.04f));
 
             Register(KeystoneDefinition.MultiStat("sword_100_apex", Skills.SkillType.Swords, 100, 0, "Tyr's Vanguard", "Increases sword damage by 10% and attack speed by 8%.", "ᚺ",
                 (CharacterStatType.DamageSwords, 0.10f, ModifierTier.IncreasedPercent),
                 (CharacterStatType.AttackSpeed, 0.08f, ModifierTier.IncreasedPercent)));
-            Register(KeystoneDefinition.MultiStat("sword_100_lethal", Skills.SkillType.Swords, 100, 1, "Lethal Precision", "Increases critical strike chance by 8% and critical damage by 15%.", "ᚾ",
-                (CharacterStatType.CriticalStrikeChance, 0.08f, ModifierTier.IncreasedPercent),
-                (CharacterStatType.CriticalStrikeMultiplier, 0.15f, ModifierTier.IncreasedPercent)));
+            Register(KeystoneDefinition.Stat("sword_100_lethal", Skills.SkillType.Swords, 100, 1, "Lethal Precision", "Increases execute damage against low-health enemies by 8%.", "ᚾ", CharacterStatType.DamageExecute, 0.08f));
 
             // 2. Axes
             Register(KeystoneDefinition.Stat("axe_20_eff", Skills.SkillType.Axes, 20, 0, "Woodman's Grip", "Reduces axe stamina drain by 10%.", "ᚠ", CharacterStatType.AxesEfficiency, 0.10f));
@@ -108,7 +104,7 @@ namespace VikingSkills.Keystones
             Register(KeystoneDefinition.Stat("axe_80_cleave", Skills.SkillType.Axes, 80, 1, "Scythe of War", "Reduces multi-target cleave damage penalty by 10%.", "ᚹ", CharacterStatType.CleaveEfficiency, 0.10f));
 
             Register(KeystoneDefinition.Stat("axe_100_fury", Skills.SkillType.Axes, 100, 0, "Berserker's Pace", "Increases axe attack speed by 15%.", "ᚺ", CharacterStatType.AttackSpeed, 0.15f));
-            Register(KeystoneDefinition.Stat("axe_100_crit", Skills.SkillType.Axes, 100, 1, "Yggdrasil's Ruin", "Increases critical strike damage multiplier by 15%.", "ᚾ", CharacterStatType.CriticalStrikeMultiplier, 0.15f));
+            Register(KeystoneDefinition.Stat("axe_100_crit", Skills.SkillType.Axes, 100, 1, "Yggdrasil's Ruin", "Increases execute damage against low-health enemies by 8%.", "ᚾ", CharacterStatType.DamageExecute, 0.08f));
 
             // 3. Clubs
             Register(KeystoneDefinition.Stat("club_20_eff", Skills.SkillType.Clubs, 20, 0, "Dense Grip", "Reduces club stamina drain by 10%.", "ᚠ", CharacterStatType.ClubsEfficiency, 0.10f));
@@ -147,9 +143,7 @@ namespace VikingSkills.Keystones
                 (CharacterStatType.DamagePolearms, 0.06f, ModifierTier.IncreasedPercent),
                 (CharacterStatType.AttackSpeed, 0.06f, ModifierTier.IncreasedPercent),
                 (CharacterStatType.PolearmsEfficiency, 0.06f, ModifierTier.IncreasedPercent)));
-            Register(KeystoneDefinition.MultiStat("polearm_100_crit", Skills.SkillType.Polearms, 100, 1, "Valkyrie Impaler", "Increases critical strike chance by 6% and critical damage by 10%.", "ᚾ",
-                (CharacterStatType.CriticalStrikeChance, 0.06f, ModifierTier.IncreasedPercent),
-                (CharacterStatType.CriticalStrikeMultiplier, 0.10f, ModifierTier.IncreasedPercent)));
+            Register(KeystoneDefinition.Stat("polearm_100_crit", Skills.SkillType.Polearms, 100, 1, "Valkyrie Impaler", "Increases piercing damage by 6%.", "ᚾ", CharacterStatType.DamagePiercing, 0.06f));
 
             // 5. Spears
             Register(KeystoneDefinition.Stat("spear_20_eff", Skills.SkillType.Spears, 20, 0, "Light Haft", "Reduces spear stamina drain by 10%.", "ᚠ", CharacterStatType.SpearsEfficiency, 0.10f));
@@ -178,7 +172,7 @@ namespace VikingSkills.Keystones
             Register(KeystoneDefinition.MultiStat("knife_40_crouch", Skills.SkillType.Knives, 40, 0, "Prowler's Stride", "Increases crouch movement speed by 15% and knife damage by 4%.", "ᚦ",
                 (CharacterStatType.CrouchSpeed, 0.15f, ModifierTier.IncreasedPercent),
                 (CharacterStatType.DamageKnives, 0.04f, ModifierTier.IncreasedPercent)));
-            Register(KeystoneDefinition.Stat("knife_40_crit", Skills.SkillType.Knives, 40, 1, "Throat Slicer", "Increases critical strike chance by 6%.", "ᚨ", CharacterStatType.CriticalStrikeChance, 0.06f));
+            Register(KeystoneDefinition.Stat("knife_40_crit", Skills.SkillType.Knives, 40, 1, "Quick Hands", "Increases attack speed across all weapons by 3%.", "ᚨ", CharacterStatType.AttackSpeed, 0.03f));
 
             Register(KeystoneDefinition.MultiStat("knife_60_tempo", Skills.SkillType.Knives, 60, 0, "Flashing Daggers", "Increases attack speed by 6% and melee damage by 4%.", "ᚱ",
                 (CharacterStatType.AttackSpeed, 0.06f, ModifierTier.IncreasedPercent),
@@ -309,7 +303,7 @@ namespace VikingSkills.Keystones
             Register(KeystoneDefinition.MultiStat("elemental_100_archmage", Skills.SkillType.ElementalMagic, 100, 0, "Archmage Ascendance", "Increases elemental spell damage by 12% and Eitr efficiency by 10%.", "ᚺ",
                 (CharacterStatType.DamageElementalMagic, 0.12f, ModifierTier.IncreasedPercent),
                 (CharacterStatType.ElementalMagicEitrEfficiency, 0.10f, ModifierTier.IncreasedPercent)));
-            Register(KeystoneDefinition.Stat("elemental_100_crit", Skills.SkillType.ElementalMagic, 100, 1, "Arcane Overload", "Increases critical strike chance with magic spells by 8%.", "ᚾ", CharacterStatType.CriticalStrikeChance, 0.08f));
+            Register(KeystoneDefinition.Stat("elemental_100_crit", Skills.SkillType.ElementalMagic, 100, 1, "Arcane Overload", "Increases damage against bosses by 10%.", "ᚾ", CharacterStatType.DamageAgainstBosses, 0.10f));
 
             // 13. Blood Magic
             Register(KeystoneDefinition.Stat("blood_20_health", Skills.SkillType.BloodMagic, 20, 0, "Vital Spark", "Reduces health cost of blood spells by 12%.", "ᚠ", CharacterStatType.BloodMagicHealthEfficiency, 0.12f));

@@ -83,7 +83,7 @@ namespace VikingLib.Patches
         [HarmonyPostfix]
         public static void PostfixApplyDamage(Character __instance, HitData hit)
         {
-            if (!ModConfig.ModEnabled.Value || !ModConfig.EnableCharacterStats.Value) return;
+            if (!ModConfig.ContinuousHealthRegenEnabled.Value) return;
             if (__instance == null || hit == null) return;
 
             // Filter out periodic damage-over-time ticks and environmental hazards:
@@ -124,7 +124,7 @@ namespace VikingLib.Patches
         [HarmonyPostfix]
         public static void PostfixCustomFixedUpdate(Character __instance, float dt)
         {
-            if (!ModConfig.ModEnabled.Value || !ModConfig.EnableCharacterStats.Value) return;
+            if (!ModConfig.ContinuousHealthRegenEnabled.Value) return;
             if (__instance == null || __instance.IsDead()) return;
 
             var nview = CharacterStatsHelper.GetNView(__instance);
@@ -268,17 +268,6 @@ namespace VikingLib.Patches
 
         public static float CalculateStaminaRegenRate(Player player, float actionFactor)
         {
-            if (!ModConfig.ModEnabled.Value || !ModConfig.EnableCharacterStats.Value)
-            {
-                // Vanilla fallback calculation
-                float maxStam = Mathf.Max(1f, player.GetMaxStamina());
-                float dyn = player.m_staminaRegen + (1f - (player.GetStamina() / maxStam)) * player.m_staminaRegen * player.m_staminaRegenTimeMultiplier;
-                dyn *= actionFactor;
-                float seMult = 1f;
-                player.GetSEMan()?.ModifyStaminaRegen(ref seMult);
-                return dyn * seMult;
-            }
-
             // In AlwaysOn (zero lockout) mode, weapon attacks and dodges do not pause stamina regeneration;
             // still respect encumbered, swimming in deep water, wall-running, and blocking (0.8x).
             if (actionFactor <= 0.001f)
@@ -293,24 +282,18 @@ namespace VikingLib.Patches
                 }
             }
 
+            // Pause stamina regeneration while actively blocking under a GuardStamina CostProvider
+            if (Combat.Block.GuardStaminaManager.IsActiveFor(player, CharacterStatsHelper.GetCurrentBlocker(player)) && player.IsBlocking())
+            {
+                return 0f;
+            }
+
             float regen = CharacterStatManager.GetStat(player, CharacterStatType.StaminaRegen);
             return regen * actionFactor;
         }
 
         public static float CalculateEitrRegenRate(Player player, float actionFactor)
         {
-            if (!ModConfig.ModEnabled.Value || !ModConfig.EnableCharacterStats.Value)
-            {
-                // Vanilla fallback calculation
-                float maxEitr = Mathf.Max(1f, player.GetMaxEitr());
-                float dyn = player.m_eiterRegen + (1f - (player.GetEitr() / maxEitr)) * player.m_eiterRegen;
-                dyn *= actionFactor;
-                float seMult = 1f;
-                player.GetSEMan()?.ModifyEitrRegen(ref seMult);
-                seMult += player.GetEquipmentEitrRegenModifier();
-                return dyn * seMult;
-            }
-
             float regen = CharacterStatManager.GetStat(player, CharacterStatType.EitrRegen);
             return regen * actionFactor;
         }
@@ -340,9 +323,21 @@ namespace VikingLib.Patches
 
         public static void InterceptPulsedFoodHeal(Character character, float amount, bool showText)
         {
-            // If continuous health regen is active in VikingLib, skip the 10s pulse heal to prevent double healing
-            if (ModConfig.ModEnabled.Value && ModConfig.EnableCharacterStats.Value)
+            // Continuous health regen owns healing directly; suppress pulsed heal to prevent double healing
+            if (ModConfig.ContinuousHealthRegenEnabled.Value)
             {
+                return;
+            }
+
+            // Pulsed (vanilla-cadence) mode still flows through VikingLib's HealthRegen stat pipeline
+            if (character is Player player)
+            {
+                VanillaFoodAdapter.SyncFood(player);
+                float pulseHeal = CharacterStatManager.GetStat(player, CharacterStatType.HealthRegen) * 10.0f;
+                if (pulseHeal > 0.001f)
+                {
+                    character.Heal(pulseHeal, showText);
+                }
                 return;
             }
 
@@ -371,11 +366,6 @@ namespace VikingLib.Patches
 
         public static float GetStaminaRegenDelay(Player player)
         {
-            if (!ModConfig.ModEnabled.Value || !ModConfig.EnableCharacterStats.Value)
-            {
-                return player.m_staminaRegenDelay;
-            }
-
             return CharacterStatManager.GetStat(player, CharacterStatType.StaminaRegenDelay);
         }
 
@@ -386,8 +376,6 @@ namespace VikingLib.Patches
         [HarmonyPrefix]
         public static bool PrefixGetTotalFoodValue(Player __instance, ref float hp, ref float stamina, ref float eitr)
         {
-            if (!ModConfig.ModEnabled.Value || !ModConfig.EnableCharacterStats.Value) return true;
-
             VanillaFoodAdapter.SyncFood(__instance);
             hp = CharacterStatManager.GetStat(__instance, CharacterStatType.MaxHealth);
             stamina = CharacterStatManager.GetStat(__instance, CharacterStatType.MaxStamina);
@@ -402,7 +390,6 @@ namespace VikingLib.Patches
         [HarmonyPostfix]
         public static void PostfixUpdateFood(Player __instance)
         {
-            if (!ModConfig.ModEnabled.Value || !ModConfig.EnableCharacterStats.Value) return;
             VanillaFoodAdapter.SyncFood(__instance);
         }
 
@@ -410,7 +397,6 @@ namespace VikingLib.Patches
         [HarmonyPostfix]
         public static void PostfixClearFood(Player __instance)
         {
-            if (!ModConfig.ModEnabled.Value || !ModConfig.EnableCharacterStats.Value) return;
             VanillaFoodAdapter.SyncFood(__instance);
         }
 
@@ -418,10 +404,10 @@ namespace VikingLib.Patches
         [HarmonyPostfix]
         public static void PostfixOnSpawned(Player __instance)
         {
-            if (!ModConfig.ModEnabled.Value || !ModConfig.EnableCharacterStats.Value) return;
             VanillaFoodAdapter.SyncFood(__instance);
             VanillaEquipmentAdapter.SyncEquipment(__instance);
             ResetDamageTimer(__instance);
+            Combat.Block.GuardStaminaManager.Reset(__instance);
         }
 
         /// <summary>
@@ -431,8 +417,6 @@ namespace VikingLib.Patches
         [HarmonyPrefix]
         public static bool PrefixGetBodyArmor(Player __instance, ref float __result)
         {
-            if (!ModConfig.ModEnabled.Value || !ModConfig.EnableCharacterStats.Value) return true;
-
             __result = CharacterStatManager.GetStat(__instance, CharacterStatType.BodyArmor);
             return false;
         }
@@ -444,8 +428,6 @@ namespace VikingLib.Patches
         [HarmonyPrefix]
         public static bool PrefixGetMaxCarryWeight(Player __instance, ref float __result)
         {
-            if (!ModConfig.ModEnabled.Value || !ModConfig.EnableCharacterStats.Value) return true;
-
             float limit = CharacterStatManager.GetStat(__instance, CharacterStatType.MaxCarryWeight);
             limit *= Game.m_carryWeightRate;
             __result = limit;

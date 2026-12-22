@@ -19,10 +19,6 @@ namespace VikingWeapons.Families
         public float SwordSecondaryDamageMultiplier { get; set; } = 3.0f;
         public float SwordSecondaryCleave { get; set; } = 0.25f;
         public bool SwordSecondaryPierce { get; set; } = true;
-        public bool SwordRiposteEnabled { get; set; } = true;
-        public float SwordRiposteWindowSeconds { get; set; } = 2.5f;
-        public float SwordRiposteSpeedMultiplier { get; set; } = 1.4f;
-        public float SwordRiposteDamageMultiplier { get; set; } = 1.35f;
 
         // 1H Axes
         public float AxePrimaryCleave { get; set; } = 0.35f;
@@ -69,6 +65,7 @@ namespace VikingWeapons.Families
         public float KnifeFinisherMultiplier { get; set; } = 2.0f;
         public float KnifeSecondaryDamageMultiplier { get; set; } = 3.0f;
         public float KnifeSecondaryCleave { get; set; } = 0.375f;
+        public float KnifeSecondaryUnawareMultiplier { get; set; } = 6.0f;
 
         // Unarmed / Fist Weapons
         public bool FistSecondaryBluntDamage { get; set; } = true;
@@ -219,7 +216,10 @@ namespace VikingWeapons.Families
             if (t.KnifeFinisherPierceDamage) p3.OverrideDamageType = DamageType.Pierce;
             profile.Steps["primary_3"] = p3;
 
-            var sec = new AttackStepModifiers(t.KnifeSecondaryDamageMultiplier, t.KnifeSecondaryCleave);
+            var sec = new AttackStepModifiers(t.KnifeSecondaryDamageMultiplier, t.KnifeSecondaryCleave)
+            {
+                UnawareMultiplier = t.KnifeSecondaryUnawareMultiplier
+            };
             if (t.KnifeSecondaryPierceDamage) sec.OverrideDamageType = DamageType.Pierce;
             profile.Steps["secondary"] = sec;
             return profile;
@@ -255,10 +255,6 @@ namespace VikingWeapons.Families
         public static (string Title, string Body, string? TargetAttack)? TryGetPassiveCallout(string familyId, WeaponFamilyTuning t) =>
             (familyId ?? string.Empty).ToLowerInvariant() switch
             {
-                "sword_1h" when t.SwordRiposteEnabled => (
-                    "Parry Riposte",
-                    BuildRiposteBody(t),
-                    "Secondary"),
                 "axe_1h" when t.AxeSecondaryLogChopMultiplier > 1.01f => (
                     "Timber Cleave",
                     $"Deals {t.AxeSecondaryLogChopMultiplier:0.#}x chop damage to fallen logs.",
@@ -269,18 +265,5 @@ namespace VikingWeapons.Families
                     "Secondary"),
                 _ => null
             };
-
-        private static string BuildRiposteBody(WeaponFamilyTuning t)
-        {
-            int spdPct = (int)Math.Round((t.SwordRiposteSpeedMultiplier - 1f) * 100f, MidpointRounding.AwayFromZero);
-            bool hasDmg = t.SwordRiposteDamageMultiplier > 1.001f;
-            if (spdPct > 0 && hasDmg)
-                return $"Parrying opens a {t.SwordRiposteWindowSeconds:0.#}s window for a +{spdPct}% faster, {t.SwordRiposteDamageMultiplier:0.##}x Pierce secondary thrust.";
-            if (spdPct > 0)
-                return $"Parrying opens a {t.SwordRiposteWindowSeconds:0.#}s window for a +{spdPct}% faster secondary thrust.";
-            if (hasDmg)
-                return $"Parrying opens a {t.SwordRiposteWindowSeconds:0.#}s window for a {t.SwordRiposteDamageMultiplier:0.##}x Pierce secondary thrust.";
-            return $"Parrying opens a {t.SwordRiposteWindowSeconds:0.#}s window for a riposte secondary thrust.";
-        }
     }
 }

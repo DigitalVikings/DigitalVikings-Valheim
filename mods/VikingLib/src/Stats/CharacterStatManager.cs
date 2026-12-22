@@ -43,7 +43,9 @@ namespace VikingLib.Stats
             CharacterStatType.SwimSpeed or
             CharacterStatType.BodyArmor or
             CharacterStatType.ParryWindow or
+#pragma warning disable CS0618
             CharacterStatType.CriticalStrikeChance or
+#pragma warning restore CS0618
             CharacterStatType.HealthOnKill or
             CharacterStatType.StaminaOnKill or
             CharacterStatType.EitrOnKill or
@@ -878,27 +880,8 @@ namespace VikingLib.Stats
             return finalCount;
         }
 
-        /// <summary>
-        /// Evaluates multi-tier critical strike damage multiplier supporting uncapped Over-Crit (>100% crit chance).
-        /// <para>
-        /// Every whole 1.0 (100%) guarantees a crit tier, and remaining fractional chance rolls for an additional tier:
-        /// <c>Multiplier = 1.0 + (Tiers) × (critMultiplier - 1.0)</c>.
-        /// </para>
-        /// </summary>
-        public static float CalculateCritMultiplier(float critChance, float critMultiplier)
-        {
-            if (critChance <= 0.0001f || critMultiplier <= 1.0001f) return 1.0f;
-
-            int guaranteedTiers = Mathf.FloorToInt(critChance);
-            float remainder = critChance - guaranteedTiers;
-            int bonusTier = (remainder > 0.0001f && UnityEngine.Random.value < remainder) ? 1 : 0;
-            int totalTiers = guaranteedTiers + bonusTier;
-
-            if (totalTiers <= 0) return 1.0f;
-
-            float perTierBonus = critMultiplier - 1.0f;
-            return 1.0f + (totalTiers * perTierBonus);
-        }
+        [Obsolete("Deprecated: random critical strike stats have been removed from VikingLib.")]
+        public static float CalculateCritMultiplier(float critChance, float critMultiplier) => 1.0f;
 
         // =========================================================================
         // BASELINE EVALUATION
@@ -1088,11 +1071,13 @@ namespace VikingLib.Stats
                 case CharacterStatType.AttackSpeedBloodMagic:
                     return 1.0f;
 
+#pragma warning disable CS0618
                 case CharacterStatType.CriticalStrikeChance:
-                    return player != null ? Configuration.ModConfig.DefaultPlayerCritChance.Value : 0f;
+                    return 0f;
 
                 case CharacterStatType.CriticalStrikeMultiplier:
-                    return player != null ? Configuration.ModConfig.DefaultCritMultiplier.Value : 1.5f;
+                    return 1.0f;
+#pragma warning restore CS0618
 
                 // --- Action Resource Costs & Drains (Efficiency Ratings, default 0.0) ---
                 case CharacterStatType.SprintEfficiency:

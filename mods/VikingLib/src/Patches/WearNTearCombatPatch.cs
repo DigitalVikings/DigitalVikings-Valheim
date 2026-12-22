@@ -15,7 +15,7 @@ namespace VikingLib.Patches
         {
             __state = null;
 
-            if (!ModConfig.ModEnabled.Value || hit == null || __instance == null) return;
+            if (hit == null || __instance == null) return;
             var nview = __instance.GetComponent<ZNetView>();
             if (nview == null || !nview.IsValid() || !nview.IsOwner()) return;
 

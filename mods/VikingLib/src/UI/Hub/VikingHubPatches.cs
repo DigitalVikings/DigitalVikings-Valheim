@@ -10,26 +10,11 @@ namespace VikingLib.UI.Hub
 {
     /// <summary>
     /// Surgical Harmony hooks wiring <see cref="VikingHubDialog"/> into <see cref="InventoryGui"/>.
-    /// Runs at <see cref="Priority.Low"/> on <see cref="InventoryGui.OnOpenSkills"/> so downstream mods
-    /// that haven't migrated to <see cref="VikingHubRegistry"/> yet remain undisturbed while migrated
-    /// and standalone setups open the unified hub via a clean modal swap.
+    /// VikingHub opens via its hotkey (default H / HubToggleHotkey), leaving the Inventory Skills button on vanilla behavior.
     /// </summary>
     [HarmonyPatch(typeof(InventoryGui))]
     public static class VikingHubPatches
     {
-        [HarmonyPatch(nameof(InventoryGui.OnOpenSkills))]
-        [HarmonyPrefix]
-        [HarmonyPriority(Priority.Low)]
-        public static bool PrefixOnOpenSkills(InventoryGui __instance, bool __runOriginal)
-        {
-            if (!__runOriginal || !ModConfig.ModEnabled.Value) return true;
-            if (!VikingHubRegistry.HasTabs) return true;
-            if (Player.m_localPlayer == null) return true;
-
-            VikingHubRegistry.OpenHubFromInventory();
-            return false;
-        }
-
         [HarmonyPatch("Update")]
         [HarmonyPrefix]
         public static bool PrefixUpdate(InventoryGui __instance, bool __runOriginal)
@@ -78,8 +63,7 @@ namespace VikingLib.UI.Hub
                 return false;
             }
 
-            if (ModConfig.ModEnabled.Value &&
-                VikingHubRegistry.HasTabs &&
+            if (VikingHubRegistry.HasTabs &&
                 ModConfig.HubToggleHotkey != null &&
                 ModConfig.HubToggleHotkey.Value.IsDown() &&
                 CanOpenHubWithHotkey())

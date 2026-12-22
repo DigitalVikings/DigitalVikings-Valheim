@@ -174,6 +174,7 @@ namespace VikingLib.UI.Tooltip
                 Quality = quality,
                 Stack = stack,
                 CurrentDurability = def.UseDurability ? item.m_durability : null,
+                MaxDurabilityOverride = def.UseDurability ? item.GetMaxDurability(quality) : null,
                 Crafter = !string.IsNullOrWhiteSpace(item.m_crafterName) ? item.m_crafterName : null,
                 TeleportableOverride = teleportable,
                 MovementModifierOverride = item.m_shared.m_movementModifier,
@@ -237,7 +238,7 @@ namespace VikingLib.UI.Tooltip
                 float blockPower = item.GetBlockPower(quality, skillFactor);
                 state.BlockPowerOverride = blockPower;
 
-                if (ModConfig.ModEnabled.Value && ModConfig.ShieldPoiseRetaliationEnabled.Value)
+                if (Combat.Defense.Layers.CombatRulesRegistry.ShieldPoiseRetaliationEnabled)
                 {
                     float blockPoise = blockPower * StaggerManager.GetShieldPoiseMultiplier(item, isParry: false);
                     string poiseBody = $"Block Poise: {blockPoise:0}";

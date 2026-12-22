@@ -54,9 +54,12 @@ namespace VikingLib.Combat.Stagger
 
             if (isParry)
             {
-                return Configuration.ModConfig.ShieldParryPoiseMultiplier?.Value ?? 2.5f;
+                bool isShield = blocker?.m_shared?.m_itemType == ItemDrop.ItemData.ItemType.Shield;
+                return isShield
+                    ? Defense.Layers.CombatRulesRegistry.ShieldParryPoiseMultiplier
+                    : Defense.Layers.CombatRulesRegistry.WeaponParryPoiseMultiplier;
             }
-            return Configuration.ModConfig.ShieldBlockPoiseRatio?.Value ?? 0.5f;
+            return Defense.Layers.CombatRulesRegistry.ShieldBlockPoiseRatio;
         }
 
         private static void SyncPoiseToZDO(Character character, float ratio)
@@ -101,17 +104,61 @@ namespace VikingLib.Combat.Stagger
         }
 
         /// <summary>
-        /// Adds poise damage to a character. Only blunt damage and parry impacts should feed into this method.
+        /// Returns true if the target can accumulate stagger/poise under the active ruleset.
+        /// In Vanilla mode, respects Character.m_staggerDamageFactor &gt; 0 and concussion immunities.
+        /// </summary>
+        public static bool CanBeStaggered(Character? target)
+        {
+            if (target == null) return false;
+            if (!Defense.EntityDefenseRegistry.CanBeConcussed(target)) return false;
+            if (!Defense.Layers.CombatRulesRegistry.StaggerOverhaulEnabled && target.m_staggerDamageFactor <= 0f)
+            {
+                return false;
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// Checks whether applying <paramref name="incomingPoise"/> (after SEMan.ModifyStagger)
+        /// would reach or exceed the target's stagger threshold, without mutating poise state.
+        /// </summary>
+        public static bool WouldBreakPoise(Character? target, float incomingPoise)
+        {
+            if (target == null || incomingPoise <= 0.001f || !CanBeStaggered(target)) return false;
+            target.GetSEMan()?.ModifyStagger(incomingPoise, ref incomingPoise);
+            if (incomingPoise <= 0.001f) return false;
+            return GetCurrentPoise(target) + incomingPoise >= GetEffectiveThreshold(target);
+        }
+
+        /// <summary>
+        /// Forces an immediate stagger on the target (e.g. vanilla parry stagger),
+        /// resetting accumulated poise and routing through TriggerStagger.
+        /// </summary>
+        public static void ForceStagger(Character target, Vector3 forceDir, Character? attacker)
+        {
+            if (target == null) return;
+            var state = _states.GetOrCreateValue(target);
+            state.CurrentPoise = 0f;
+            SyncPoiseToZDO(target, 0f);
+            TriggerStagger(target, forceDir, attacker);
+        }
+
+        /// <summary>
+        /// Adds poise/stagger damage to a character.
         /// Returns true if this application breaks the target's poise and triggers a stagger or artificial stun.
         /// </summary>
         public static bool AddPoiseDamage(Character target, float amount, Vector3 forceDir, Character? attacker)
         {
             if (target == null || amount <= 0.001f) return false;
+            if (!CanBeStaggered(target)) return false;
+
+            target.GetSEMan()?.ModifyStagger(amount, ref amount);
+            if (amount <= 0.001f) return false;
 
             var state = _states.GetOrCreateValue(target);
 
-            // Cannot build poise while already staggering or artificially stunned
-            if (target.IsStaggering() || state.StaggerTimer > 0f)
+            // Cannot build poise while already in a full stagger or artificial stun (brief Flinch does not block poise)
+            if (state.StaggerTimer > 0f)
             {
                 return false;
             }
@@ -137,13 +184,40 @@ namespace VikingLib.Combat.Stagger
 
         /// <summary>
         /// Frame update for poise decay and stagger / artificial stun timer countdown.
-        /// Replaces vanilla Character.UpdateStagger.
+        /// Always replaces vanilla Character.UpdateStagger: linear 5s decay in Vanilla mode,
+        /// linger + exponential decay + uniform stun timer in Overhaul mode.
         /// </summary>
         public static void Update(Character character, float dt)
         {
             if (character == null || dt <= 0f) return;
 
             if (!_states.TryGetValue(character, out var state)) return;
+
+            if (!Defense.Layers.CombatRulesRegistry.StaggerOverhaulEnabled)
+            {
+                if (state.CurrentPoise > 0f)
+                {
+                    float threshold = GetEffectiveThreshold(character);
+                    float decayPerSec = threshold / 5f;
+                    state.CurrentPoise -= decayPerSec * dt;
+                    if (state.CurrentPoise <= 0f)
+                    {
+                        state.CurrentPoise = 0f;
+                        SyncPoiseToZDO(character, 0f);
+                        _states.Remove(character);
+                    }
+                    else
+                    {
+                        SyncPoiseToZDO(character, threshold > 0.001f ? Mathf.Clamp01(state.CurrentPoise / threshold) : 0f);
+                    }
+                }
+                else
+                {
+                    SyncPoiseToZDO(character, 0f);
+                    _states.Remove(character);
+                }
+                return;
+            }
 
             // 1. Stagger Timer Countdown (Uniform duration across native clips and artificial stuns)
             if (state.StaggerTimer > 0f)
@@ -176,7 +250,7 @@ namespace VikingLib.Combat.Stagger
             if (state.CurrentPoise > 0f)
             {
                 float timeSinceHit = Time.time - state.LastBluntHitTime;
-                float dropoff = Configuration.ModConfig.StaggerDropoffSeconds?.Value ?? 30.0f;
+                float dropoff = Defense.Layers.CombatRulesRegistry.StaggerDropoffSeconds;
 
                 // Hard combat dropoff: if untouched for 30s, drop all poise and evict state
                 if (timeSinceHit >= dropoff)
@@ -187,10 +261,10 @@ namespace VikingLib.Combat.Stagger
                     return;
                 }
 
-                float linger = character.IsPlayer() ? 0f : (Configuration.ModConfig.StaggerLingerSeconds?.Value ?? 3.0f);
+                float linger = character.IsPlayer() ? 0f : Defense.Layers.CombatRulesRegistry.StaggerLingerSeconds;
                 if (timeSinceHit >= linger)
                 {
-                    float decayRate = Configuration.ModConfig.StaggerDecayRate?.Value ?? 0.15f;
+                    float decayRate = Defense.Layers.CombatRulesRegistry.StaggerDecayRate;
                     float decayFactor = Mathf.Max(0f, 1.0f - (decayRate * dt));
                     state.CurrentPoise *= decayFactor;
 
@@ -360,26 +434,71 @@ namespace VikingLib.Combat.Stagger
 
         public static float GetEffectiveThreshold(Character character)
         {
-            float baseThreshold = CreatureStaggerTable.GetThreshold(character);
+            float baseThreshold = Defense.Layers.CombatRulesRegistry.StaggerOverhaulEnabled
+                ? CreatureStaggerTable.GetThreshold(character)
+                : Mathf.Max(1f, character.GetMaxHealth() * Mathf.Max(0.01f, character.m_staggerDamageFactor));
             float resistance = CharacterStatManager.GetStat(character, CharacterStatType.StaggerResistance);
             if (resistance <= 0.001f) resistance = 1.0f;
-            float multiplier = Configuration.ModConfig.StaggerThresholdMultiplier?.Value ?? 1.0f;
+            float multiplier = Defense.Layers.CombatRulesRegistry.StaggerThresholdMultiplier;
             return Mathf.Max(1f, baseThreshold * resistance * multiplier);
         }
 
         private static void TriggerStagger(Character target, Vector3 forceDir, Character? attacker)
         {
+            if (!Defense.Layers.CombatRulesRegistry.StaggerOverhaulEnabled)
+            {
+                // Vanilla-faithful stagger execution: no artificial timer, no Exposed, native clip speed
+                if (target.IsPlayer())
+                {
+                    Hud.instance?.StaggerBarFlash();
+                }
+
+                if (attacker is Player vanillaPlayer)
+                {
+                    float adrenaline = vanillaPlayer.m_staggerEnemyAdrenaline * target.m_enemyAdrenalineMultiplier;
+                    if (adrenaline > 0f)
+                    {
+                        if (attacker.IsOwner())
+                        {
+                            attacker.AddAdrenaline(adrenaline);
+                        }
+                        else
+                        {
+                            var nview = CharacterStatsHelper.GetNView(attacker);
+                            if (nview != null && nview.IsValid())
+                            {
+                                nview.InvokeRPC("RPC_AddAdrenaline", adrenaline);
+                            }
+                        }
+                    }
+                }
+
+                target.Stagger(forceDir);
+                return;
+            }
+
             var profile = CreatureStaggerTable.GetProfile(target);
             var state = _states.GetOrCreateValue(target);
 
             // Set uniform stagger countdown timer calibrated by creature tier and StaggerDuration stat
-            float baseDuration = Configuration.ModConfig.StaggerDurationSeconds?.Value ?? 5.0f;
+            float baseDuration = Defense.Layers.CombatRulesRegistry.StaggerDurationSeconds;
             float durationMult = Mathf.Max(0.1f, CharacterStatManager.GetStat(target, CharacterStatType.StaggerDuration));
             float totalDuration = Mathf.Max(0.1f, baseDuration * profile.DurationMultiplier * durationMult);
             state.InitialStaggerDuration = totalDuration;
             state.StaggerTimer = totalDuration;
 
             SyncStaggerTimerToZDO(target, totalDuration);
+
+            // Full stagger leaves non-player enemies Exposed to Pierce
+            if (!target.IsPlayer() &&
+                Defense.Layers.CombatRulesRegistry.EnablePierceExposed &&
+                Defense.EntityDefenseRegistry.CanBeExposed(target))
+            {
+                StatusEffects.StatusEffectRegistry.Apply(
+                    target,
+                    StatusEffects.CanonicalStatusEffects.ExposedId,
+                    customDuration: Defense.Layers.CombatRulesRegistry.ExposedDurationSeconds);
+            }
 
             // Flash player HUD stagger bar if the target was a player
             if (target.IsPlayer())

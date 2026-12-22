@@ -2,6 +2,11 @@
 
 All notable changes to **VikingClimate** will be documented in this file.
 
+## [0.4.2] - 2026-12-22
+
+### Changed
+- Removed legacy Hugin's Compendium thermal breakdown for `VikingLib` 0.7 compatibility.
+
 ## [0.4.1] - 2026-12-20
 
 ### Added

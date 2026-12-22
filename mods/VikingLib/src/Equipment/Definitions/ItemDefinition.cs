@@ -126,6 +126,7 @@ namespace VikingLib.Equipment.Definitions
         public int Quality { get; set; } = 1;
         public int Stack { get; set; } = 1;
         public float? CurrentDurability { get; set; }
+        public float? MaxDurabilityOverride { get; set; }
         public string? Crafter { get; set; }
         public bool? TeleportableOverride { get; set; }
         public float? MovementModifierOverride { get; set; }
@@ -217,7 +218,7 @@ namespace VikingLib.Equipment.Definitions
         {
             int quality = Math.Max(1, state.Quality);
             int stack = Math.Max(1, state.Stack);
-            float maxDur = GetMaxDurability(quality);
+            float maxDur = state.MaxDurabilityOverride ?? GetMaxDurability(quality);
             float curDur = state.CurrentDurability ?? maxDur;
             float? dur01 = maxDur > 0f ? Math.Max(0f, Math.Min(1f, curDur / maxDur)) : null;
             string? durText = maxDur > 0f
@@ -443,6 +444,31 @@ namespace VikingLib.Equipment.Definitions
 
             bool canCleave = !isProjectile && stepMods.Cleave > 0.001f;
 
+            float effectiveBackstab;
+            if (Combat.Defense.Layers.CombatRulesRegistry.StaggerOverhaulEnabled)
+            {
+                if (stepMods.UnawareMultiplier.HasValue)
+                {
+                    effectiveBackstab = stepMods.UnawareMultiplier.Value;
+                }
+                else if (isSecondary && RawSkillType == (int)Skills.SkillType.Knives)
+                {
+                    effectiveBackstab = 6.0f;
+                }
+                else if (comps.Exists(c => string.Equals(c.DamageType, "Pierce", StringComparison.OrdinalIgnoreCase)))
+                {
+                    effectiveBackstab = Combat.Defense.Layers.CombatRulesRegistry.UnawarePierceMultiplier;
+                }
+                else
+                {
+                    effectiveBackstab = 1.0f;
+                }
+            }
+            else
+            {
+                effectiveBackstab = BackstabBonus > 0.01f ? BackstabBonus : 3f;
+            }
+
             return new AttackStepInput
             {
                 IsSecondary = isSecondary,
@@ -454,7 +480,7 @@ namespace VikingLib.Equipment.Definitions
                 StaminaCost = stamina,
                 StaminaPerSecond = stamPerSec,
                 CleavePercent = canCleave ? stepMods.Cleave * 100f : null,
-                BackstabBonus = BackstabBonus > 0.01f ? BackstabBonus : 3f,
+                BackstabBonus = effectiveBackstab,
                 StaggerMultiplier = staggerMult,
                 TraitPills = pills
             };
@@ -585,6 +611,12 @@ namespace VikingLib.Equipment.Definitions
                 Add("Pickaxe", AoeDamages.Pickaxe);
             }
 
+            float thrownBackstab = Combat.Defense.Layers.CombatRulesRegistry.StaggerOverhaulEnabled
+                ? (comps.Exists(c => string.Equals(c.DamageType, "Pierce", StringComparison.OrdinalIgnoreCase))
+                    ? Combat.Defense.Layers.CombatRulesRegistry.UnawarePierceMultiplier
+                    : 1.0f)
+                : 3f;
+
             input.Attacks.Add(new AttackStepInput
             {
                 IsSecondary = false,
@@ -592,7 +624,7 @@ namespace VikingLib.Equipment.Definitions
                 DamageComponents = comps,
                 SpellDescription = comps.Count == 0 ? ImpactDescription : null,
                 StaminaCost = stamina,
-                BackstabBonus = 3f,
+                BackstabBonus = thrownBackstab,
                 StaggerMultiplier = 1f,
                 TraitPills = pills
             });

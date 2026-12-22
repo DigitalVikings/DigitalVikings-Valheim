@@ -17,7 +17,7 @@ namespace VikingWeapons
     {
         public const string ModGUID = "com.digitalvikings.vikingweapons";
         public const string ModName = "VikingWeapons";
-        public const string ModVersion = "0.3.1";
+        public const string ModVersion = "0.4.0";
 
         public static VikingWeaponsPlugin Instance { get; private set; } = null!;
         public static ManualLogSource Log { get; private set; } = null!;
@@ -35,13 +35,14 @@ namespace VikingWeapons
             _harmony.PatchAll();
 
             WeaponFamilyOverhauls.RegisterAll();
-            WeaponCombatHandlers.Init();
+            CombatOverhaulPreset.Apply();
 
             Log.LogInfo($"{ModName} v{ModVersion} initialized successfully.");
         }
 
         private void OnDestroy()
         {
+            CombatOverhaulPreset.Unregister();
             WeaponFamilyOverhauls.UnregisterAll();
             EquipmentRegistry.ClearFamilyOverrides(ModGUID);
             WeaponAttackRegistry.ClearOverrides(ModGUID);

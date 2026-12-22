@@ -122,6 +122,17 @@ namespace VikingLib.Combat
                 if (targetCount < 1) targetCount = 1;
                 if (targetIndex < 0) targetIndex = 0;
 
+                // Bow Draw Completion (Tier 3 compounding multiplier on damage and push force)
+                if (attackInfo != null && attackInfo.IsBowDraw && !ctx.IsPreview)
+                {
+                    float drawPct = Mathf.Clamp01(attackInfo.BowDrawPercentage);
+                    if (drawPct < 0.995f)
+                    {
+                        ctx.AddMultiplier(drawPct, $"Bow Draw ({drawPct * 100f:F0}%)");
+                        ctx.Hit.m_pushForce *= drawPct;
+                    }
+                }
+
                 // Dedicated Pickaxe Split: When swinging a pickaxe into multiple rock/ore chunks,
                 // divide pickaxe damage evenly between all affected chunks (1/N per chunk).
                 if (attackInfo != null && attackInfo.IsPickaxeSpecial && attackInfo.PickaxeChunkCount > 1 && !ctx.IsPreview)
@@ -149,7 +160,7 @@ namespace VikingLib.Combat
                     float cleaveMult = 1.0f;
 
                     // Non-player creatures always use Continuous cleave scaling
-                    CleaveScalingMode scalingMode = ModConfig.CleaveMode.Value;
+                    CleaveScalingMode scalingMode = Defense.Layers.CombatRulesRegistry.CleaveMode;
                     if (ctx.Attacker != null && !ctx.Attacker.IsPlayer())
                     {
                         scalingMode = CleaveScalingMode.Continuous;
@@ -309,14 +320,27 @@ namespace VikingLib.Combat
                 }
 
                 // F. Stagger Power (Offensive Poise Damage)
-                // Only log and scale Stagger Power if:
-                // 1. Target is a Character (environmental targets, trees, rocks, pieces cannot build poise/stagger).
-                // 2. The hit can actually build poise/stagger: either the hit deals Blunt damage, or the attacker is a monster with EnemyPhysicalInflictsStagger active.
-                if (ctx.Target != null && ctx.Target is Character targetChar)
+                if (ctx.Target != null && ctx.Target is Character targetChar && Combat.Stagger.StaggerManager.CanBeStaggered(targetChar))
                 {
-                    float bluntDmg = ctx.GetDamage(DamageType.Blunt);
-                    bool isMonsterWithPhysStagger = ctx.Attacker != null && !ctx.Attacker.IsPlayer() && Configuration.ModConfig.EnemyPhysicalInflictsStagger.Value;
-                    bool canBuildPoise = bluntDmg > 0.001f || (isMonsterWithPhysStagger && ctx.GetTotalPhysicalDamage() > 0.001f);
+                    bool overhaulStagger = Defense.Layers.CombatRulesRegistry.StaggerOverhaulEnabled;
+                    bool canBuildPoise;
+                    if (!overhaulStagger)
+                    {
+                        float vanillaBase = ctx.GetDamage(DamageType.Blunt) + ctx.GetDamage(DamageType.Slash) +
+                                            ctx.GetDamage(DamageType.Pierce) + ctx.GetDamage(DamageType.Lightning);
+                        canBuildPoise = vanillaBase > 0.001f && ctx.Hit.m_staggerMultiplier > 0f;
+                    }
+                    else
+                    {
+                        float bluntDmg = ctx.GetDamage(DamageType.Blunt);
+                        float slashDmg = ctx.GetDamage(DamageType.Slash);
+                        float pierceDmg = ctx.GetDamage(DamageType.Pierce);
+                        bool isMonsterWithPhysStagger = ctx.Attacker != null && !ctx.Attacker.IsPlayer() && Defense.Layers.CombatRulesRegistry.EnemyPhysicalInflictsStagger;
+                        canBuildPoise = bluntDmg > 0.001f
+                                        || (isMonsterWithPhysStagger && ctx.GetTotalPhysicalDamage() > 0.001f)
+                                        || (!isMonsterWithPhysStagger && !Defense.Layers.CombatRulesRegistry.EnableSlashBleed && slashDmg > 0.001f)
+                                        || (!isMonsterWithPhysStagger && !Defense.Layers.CombatRulesRegistry.EnablePierceExposed && pierceDmg > 0.001f);
+                    }
 
                     if (canBuildPoise)
                     {
@@ -387,7 +411,7 @@ namespace VikingLib.Combat
                             ApplyStatTraceToContext(ctx, CharacterStatType.DamageAgainstBosses);
                         }
 
-                        if (ctx.Target.IsStaggering())
+                        if (Combat.Stagger.StaggerManager.IsStaggering(ctx.Target) || (!Defense.Layers.CombatRulesRegistry.StaggerOverhaulEnabled && ctx.Target.IsStaggering()))
                         {
                             ApplyStatTraceToContext(ctx, CharacterStatType.DamageAgainstStaggered);
                         }
@@ -439,220 +463,122 @@ namespace VikingLib.Combat
                 }
             });
 
-            // Phase 1: Physical Triad - Innate Pierce Precision Multiplier (+18% Tier 3)
-            DamagePipeline.RegisterHandler(DamagePhase.AttackerModifiers, priority: 80, ApplyPiercePrecision);
+            // Phase 1: Physical Triad - Exposed Vital Strike (Zero-RNG, melee & ranged Pierce)
+            DamagePipeline.RegisterHandler(DamagePhase.AttackerModifiers, priority: 80, ApplyPierceExposed);
 
-            // Phase 2 Default: Crits, Stealth Sneak Attack, and Stagger Punish
-            DamagePipeline.RegisterHandler(DamagePhase.AttackerModifiers, priority: 100, ctx =>
+            // Phase 1: World Combat Difficulty Modifiers (owned inside pipeline so logs and armor curves stay exact)
+            DamagePipeline.RegisterHandler(DamagePhase.AttackerModifiers, priority: 90, ctx =>
             {
-                if (ctx.IsPreview) return;
+                if (ctx.IsPreview || ctx.IsCancelled || ctx.Target == null || Game.instance == null) return;
 
-                // 1. Initialize base crit stats from CharacterStatManager
-                if (ctx.Attacker != null)
+                if (ctx.Attacker != null && !ctx.Attacker.IsPlayer())
                 {
-                    ctx.CritChance = CharacterStatManager.GetStat(ctx.Attacker, CharacterStatType.CriticalStrikeChance);
-                    ctx.CritMultiplier = CharacterStatManager.GetStat(ctx.Attacker, CharacterStatType.CriticalStrikeMultiplier);
+                    float enemyScale = Game.instance.GetDifficultyDamageScalePlayer(ctx.Target.transform.position) * Game.m_enemyDamageRate;
+                    if (Mathf.Abs(enemyScale - 1f) > 0.001f)
+                    {
+                        ctx.AddMultiplier(enemyScale, "World Enemy Difficulty");
+                    }
+                }
+
+                if (!ctx.Target.IsPlayer())
+                {
+                    float playerScale = Game.instance.GetDifficultyDamageScaleEnemy(ctx.Target.transform.position) * Game.m_playerDamageRate;
+                    if (Mathf.Abs(playerScale - 1f) > 0.001f)
+                    {
+                        ctx.AddMultiplier(playerScale, "World Player Difficulty");
+                    }
                 }
                 else
                 {
-                    ctx.CritChance = 0f;
-                    ctx.CritMultiplier = 2.0f;
-                }
-
-                // 2. Check Stagger Punish
-                bool isStaggered = ctx.Target != null && ctx.Target.IsStaggering() && !ctx.Target.IsPlayer();
-                if (isStaggered)
-                {
-                    ctx.Flags |= DamageFlags.StaggerBonus;
-                    if (!ModConfig.StaggerOverhaulEnabled.Value)
+                    float takenScale = Game.m_localDamgeTakenRate;
+                    if (Mathf.Abs(takenScale - 1f) > 0.001f)
                     {
-                        ctx.Flags |= DamageFlags.CriticalHit;
-                    }
-                }
-
-                // 3. Check Stealth Sneak Attack (Guaranteed critical strike + neutral sneak bonus)
-                bool isSneakAttack = false;
-                var baseAI = ctx.Target?.GetBaseAI();
-                if (ctx.Target != null && baseAI != null && !baseAI.IsAlerted())
-                {
-                    float lastBackstab = BackstabTimeRef(ctx.Target);
-                    if (ctx.Hit.m_backstabBonus > 1f && (Time.time - lastBackstab > 300f))
-                    {
-                        isSneakAttack = true;
-                        ctx.Flags |= DamageFlags.Backstab;
-                        ctx.Flags |= DamageFlags.CriticalHit;
-                        BackstabTimeRef(ctx.Target) = Time.time;
-                    }
-                }
-
-                // 4. Critical Strike Tier Calculation (Multi-Crit support)
-                int critTiers = 0;
-                bool guaranteedCrit = isSneakAttack || (isStaggered && !ModConfig.StaggerOverhaulEnabled.Value);
-                if (guaranteedCrit)
-                {
-                    // Guaranteed at least Tier 1, plus additional over-crit tiers if critChance > 0
-                    int extraTiers = Mathf.FloorToInt(ctx.CritChance);
-                    float remainder = ctx.CritChance - extraTiers;
-                    if (remainder > 0.0001f && UnityEngine.Random.value < remainder) extraTiers++;
-                    critTiers = 1 + extraTiers;
-                }
-                else if (ctx.CritChance > 0.0001f)
-                {
-                    int guaranteed = Mathf.FloorToInt(ctx.CritChance);
-                    float remainder = ctx.CritChance - guaranteed;
-                    int extra = (remainder > 0.0001f && UnityEngine.Random.value < remainder) ? 1 : 0;
-                    critTiers = guaranteed + extra;
-                }
-
-                // 5. Apply Critical Strike Multiplier
-                if (critTiers > 0)
-                {
-                    ctx.Flags |= DamageFlags.CriticalHit;
-                    float perTierBonus = ctx.CritMultiplier - 1.0f;
-                    float effectiveMultiplier = 1.0f + (critTiers * perTierBonus);
-
-                    string critReason = critTiers > 1
-                        ? $"Multi-Crit (Tier {critTiers}: {effectiveMultiplier:F2}x)"
-                        : (isStaggered
-                            ? $"Stagger Punish Critical ({effectiveMultiplier:F1}x)"
-                            : (isSneakAttack
-                                ? $"Sneak Attack Critical ({effectiveMultiplier:F1}x)"
-                                : $"Critical Strike ({effectiveMultiplier:F1}x)"));
-
-                    ctx.AddMultiplier(effectiveMultiplier, critReason);
-                }
-
-                // 6. Apply Sneak Attack Proficiencies & Ambush Bonus
-                if (isSneakAttack)
-                {
-                    ApplyStatTraceToContext(ctx, CharacterStatType.DamageSneak);
-
-                    if (ctx.Hit.m_backstabBonus > 1.0f)
-                    {
-                        float ambushMult = ctx.Hit.m_backstabBonus / 2.0f;
-                        if (ambushMult > 1.001f)
-                        {
-                            ctx.AddMultiplier(ambushMult, $"Stealth Ambush Bonus ({ambushMult:F2}x)");
-                        }
+                        ctx.AddMultiplier(takenScale, "World Damage Taken Rate");
                     }
                 }
             });
 
-            // Phase 2 Default A: Block & Parry Mitigation (runs at priority 50 before procs)
-            DamagePipeline.RegisterHandler(DamagePhase.TargetDefenses, priority: 50, ctx =>
+            // Phase 2 Default: Stealth Sneak Attack and Vanilla Stagger Punish (deterministic; no RNG crits)
+            DamagePipeline.RegisterHandler(DamagePhase.AttackerModifiers, priority: 100, ctx =>
             {
-                if (ctx.IsPreview || ctx.Target == null || ctx.IsCancelled) return;
+                if (ctx.IsPreview) return;
 
-                if (ctx.Flags.HasFlag(DamageFlags.CannotBeBlocked))
+                // 1. Check Stagger Punish (Full Stagger only when overhaul is active, never brief Flinch)
+                bool isStaggered = ctx.Target != null && !ctx.Target.IsPlayer() &&
+                    (Defense.Layers.CombatRulesRegistry.StaggerOverhaulEnabled
+                        ? Combat.Stagger.StaggerManager.IsStaggering(ctx.Target)
+                        : ctx.Target.IsStaggering());
+                if (isStaggered)
                 {
-                    ctx.Hit.m_blockable = false;
-                    return;
+                    ctx.Flags |= DamageFlags.StaggerBonus;
+                    if (!Defense.Layers.CombatRulesRegistry.StaggerOverhaulEnabled)
+                    {
+                        ctx.Flags |= DamageFlags.CriticalHit;
+                        ctx.AddMultiplier(2.0f, "Stagger Punish (2.0x)");
+                    }
                 }
 
-                if (!ctx.Hit.m_blockable) return;
-                if (ctx.Target is not Humanoid humanoid) return;
-                if (!humanoid.IsBlocking()) return;
-                if (humanoid.IsDead() || humanoid.GetHealth() <= 0f) return;
+                // 2. Check Stealth Sneak Attack / Unaware Ambush
+                bool isSneakAttack = false;
+                var baseAI = ctx.Target?.GetBaseAI();
+                bool isTargetUnalerted = ctx.Target != null && baseAI != null && !baseAI.IsAlerted() &&
+                                         (Time.time - BackstabTimeRef(ctx.Target) > 300f);
 
-                // Sync current pipeline damages to ctx.Hit.m_damage so BlockAttack operates on post-AttackerModifiers damage
-                ctx.WriteBackToHitData();
-
-                // Blockable damage includes physical (Blunt, Slash, Pierce) and elemental (Fire, Frost, Lightning, Poison, Spirit).
-                // Excludes Chop and Pickaxe (structural/environment damage to which players and characters are immune).
-                // Also excludes damage types to which the defender is completely immune (resistance <= 0),
-                // so shield block power is not wasted absorbing damage that cannot harm the defender.
-                float preBlockDamage = 0f;
-                var blockableTypes = new List<DamageType>();
-                foreach (DamageType dt in Enum.GetValues(typeof(DamageType)))
+                if (Defense.Layers.CombatRulesRegistry.StaggerOverhaulEnabled)
                 {
-                    if (dt == DamageType.Chop || dt == DamageType.Pickaxe) continue;
-                    float dmg = ctx.GetDamage(dt);
-                    if (dmg <= 0.001f) continue;
-
-                    // If defender is immune to this damage type, don't spend shield block power on it
-                    if (ctx.Defense != null && ctx.Defense.GetResistanceForType(dt) <= 0.0001f) continue;
-
-                    preBlockDamage += dmg;
-                    blockableTypes.Add(dt);
-                }
-
-                if (preBlockDamage <= 0.001f) return;
-
-                // Check parry timing before BlockAttack processes it
-                ItemDrop.ItemData? blocker = CharacterStatsHelper.GetCurrentBlocker(humanoid);
-                float parryWindow = CharacterStatManager.GetStat(humanoid, CharacterStatType.ParryWindow);
-                if (parryWindow <= 0.001f) parryWindow = 0.25f;
-                float blockTimer = CharacterStatsHelper.GetBlockTimer(humanoid);
-                bool isTimedParry = blocker != null && blocker.m_shared.m_timedBlockBonus > 1.0f 
-                                    && blockTimer != -1f && blockTimer < parryWindow;
-
-                Character? attacker = ctx.Attacker ?? ctx.Hit.GetAttacker();
-
-                // Execute native Humanoid.BlockAttack (stamina drain, block/parry vfx, shield damage, attacker stagger)
-                Patches.HumanoidBlockAttackPatch.ParryRaisedInCurrentBlock = false;
-                bool blocked = CharacterStatsHelper.BlockAttackInvoker(humanoid, ctx.Hit, attacker);
-
-                // Prevent vanilla RPC_Damage from executing a redundant second BlockAttack
-                ctx.Hit.m_blockable = false;
-
-                if (blocked)
-                {
-                    if (isTimedParry && attacker != null && !Patches.HumanoidBlockAttackPatch.ParryRaisedInCurrentBlock)
+                    if (isTargetUnalerted && ctx.Target != null)
                     {
-                        DamagePipeline.RaiseParry(humanoid, attacker, ctx.Hit);
-                    }
-                    float skillFactor = humanoid.GetSkillFactor(Skills.SkillType.Blocking);
-                    float baseBlockPower = blocker != null ? blocker.GetBlockPower(skillFactor) : 10f;
-                    float effectiveBlockPower;
+                        WeaponAttackRegistry.TryGetHitAttack(ctx.Hit, out var atkInfo);
+                        AttackStepModifiers? stepMods = atkInfo?.Profile?.GetStep(atkInfo.StepKey);
+                        string stepKey = atkInfo?.StepKey ?? "";
+                        bool isSecondary = stepKey.Equals("secondary", StringComparison.OrdinalIgnoreCase) ||
+                                           (ctx.Attacker is Humanoid hum && HumanoidAttackHelper.IsCurrentAttackSecondary(hum));
+                        bool isKnifeSecondary = ctx.Hit.m_skill == Skills.SkillType.Knives && isSecondary;
 
-                    if (isTimedParry && blocker != null)
-                    {
-                        float parryBonus = blocker.m_shared.m_timedBlockBonus;
-                        float statParryMult = CharacterStatManager.GetStat(humanoid, CharacterStatType.ParryMultiplier);
-                        effectiveBlockPower = baseBlockPower * parryBonus * statParryMult;
-                    }
-                    else
-                    {
-                        float statBlockMult = CharacterStatManager.GetStat(humanoid, CharacterStatType.BlockPowerMultiplier);
-                        effectiveBlockPower = baseBlockPower * statBlockMult;
-                    }
-
-                    string blockerName = blocker?.m_shared?.m_name != null
-                        ? (Localization.instance != null ? Localization.instance.Localize(blocker.m_shared.m_name) : blocker.m_shared.m_name)
-                        : "Shield";
-                    string label = isTimedParry ? "Parry Deflection" : "Block Mitigation";
-
-                    float damageBlocked;
-                    if (effectiveBlockPower >= preBlockDamage)
-                    {
-                        // 100% absorption / deflection: completely neutralize all blockable damage
-                        damageBlocked = preBlockDamage;
-                        for (int i = 0; i < blockableTypes.Count; i++)
+                        if (stepMods?.UnawareMultiplier.HasValue == true)
                         {
-                            ctx.SetDamage(blockableTypes[i], 0f);
-                        }
-                    }
-                    else
-                    {
-                        // Partial block: absorb effectiveBlockPower from blockable damage, remainder penetrates to body armor
-                        damageBlocked = effectiveBlockPower;
-                        float remainingRatio = Mathf.Max(0f, (preBlockDamage - effectiveBlockPower) / preBlockDamage);
-                        for (int i = 0; i < blockableTypes.Count; i++)
-                        {
-                            DamageType dt = blockableTypes[i];
-                            float current = ctx.GetDamage(dt);
-                            if (current > 0f)
+                            float ambushMult = stepMods.UnawareMultiplier.Value;
+                            if (ambushMult > 1.001f)
                             {
-                                ctx.SetDamage(dt, current * remainingRatio);
+                                isSneakAttack = true;
+                                ctx.Flags |= DamageFlags.Backstab | DamageFlags.CriticalHit;
+                                BackstabTimeRef(ctx.Target) = Time.time;
+                                ctx.AddMultiplier(ambushMult, $"Unaware Ambush ({ambushMult:F1}x)");
                             }
                         }
+                        else if (isKnifeSecondary)
+                        {
+                            isSneakAttack = true;
+                            ctx.Flags |= DamageFlags.Backstab | DamageFlags.CriticalHit;
+                            BackstabTimeRef(ctx.Target) = Time.time;
+                            ctx.AddMultiplier(6.0f, "Unaware Ambush (Knife Secondary: 6.0x)");
+                        }
+                        else if (ctx.GetDamage(DamageType.Pierce) > 0.001f)
+                        {
+                            float pierceUnaware = Defense.Layers.CombatRulesRegistry.UnawarePierceMultiplier;
+                            if (pierceUnaware > 1.001f)
+                            {
+                                isSneakAttack = true;
+                                ctx.Flags |= DamageFlags.Backstab | DamageFlags.CriticalHit;
+                                BackstabTimeRef(ctx.Target) = Time.time;
+                                ctx.AddMultiplier(pierceUnaware, $"Unaware Ambush (Pierce: {pierceUnaware:F1}x)", DamageType.Pierce);
+                            }
+                        }
+                        // Non-pierce unaware hits deal 1.0x (no bonus damage, no crit).
                     }
+                }
+                else if (isTargetUnalerted && ctx.Target != null && ctx.Hit.m_backstabBonus > 1f)
+                {
+                    isSneakAttack = true;
+                    ctx.Flags |= DamageFlags.Backstab | DamageFlags.CriticalHit;
+                    BackstabTimeRef(ctx.Target) = Time.time;
+                    ctx.AddMultiplier(ctx.Hit.m_backstabBonus, $"Sneak Attack ({ctx.Hit.m_backstabBonus:F1}x)");
+                }
 
-                    ctx.WriteBackToHitData();
-                    float postBlockDamage = preBlockDamage - damageBlocked;
-
-                    ctx.Trace?.RecordStep(DamagePhase.TargetDefenses, label,
-                        $"{preBlockDamage:F1} -> {postBlockDamage:F1} (-{damageBlocked:F1} blocked by {blockerName})", damageBlocked);
+                // 3. Apply Sneak Attack Proficiencies
+                if (isSneakAttack)
+                {
+                    ApplyStatTraceToContext(ctx, CharacterStatType.DamageSneak);
                 }
             });
 
@@ -684,103 +610,86 @@ namespace VikingLib.Combat
                 }
             });
 
-            // Phase 3 Default: Granular Armor & Continuous Resistances
+            // Phase 3 Default: Unified Agnostic DefenseStack Traversal across ALL IDestructibles
             DamagePipeline.RegisterHandler(DamagePhase.Mitigation, priority: 100, ctx =>
             {
-                // A. Granular Armor Mitigation
-                if (!ctx.Flags.HasFlag(DamageFlags.IgnoresArmor) && !ctx.Flags.HasFlag(DamageFlags.TrueDamage))
+                if (ctx.IsPreview || ctx.IsCancelled || ctx.DestructibleTarget == null) return;
+
+                ItemDrop.ItemData? sourceWeapon = null;
+                string sourcePrefabId = string.Empty;
+                bool isReaction = ctx.Flags.HasFlag(DamageFlags.IsReaction) || ctx.Flags.HasFlag(DamageFlags.IsReflected);
+                Defense.Layers.HitDelivery delivery = ctx.Flags.HasFlag(DamageFlags.Ranged)
+                    ? Defense.Layers.HitDelivery.Ranged
+                    : (ctx.Flags.HasFlag(DamageFlags.AreaOfEffect)
+                        ? Defense.Layers.HitDelivery.Area
+                        : (ctx.Flags.HasFlag(DamageFlags.DoT)
+                            ? Defense.Layers.HitDelivery.Status
+                            : Defense.Layers.HitDelivery.Melee));
+
+                if (WeaponAttackRegistry.TryGetHitAttack(ctx.Hit, out var atkInfo))
                 {
-                    // Physical Armor & Armor Efficiency Suite
-                    float bluntArmor = ctx.Defense.GetArmorForType(DamageType.Blunt);
-                    float slashArmor = ctx.Defense.GetArmorForType(DamageType.Slash);
-                    float pierceArmor = ctx.Defense.GetArmorForType(DamageType.Pierce);
-
-                    float generalEff = ctx.Target != null ? CharacterStatManager.GetStat(ctx.Target, CharacterStatType.ArmorEfficiency) : 0f;
-                    float bluntEff = generalEff + (ctx.Target != null ? CharacterStatManager.GetStat(ctx.Target, CharacterStatType.BluntArmorEfficiency) : 0f);
-                    float slashEff = generalEff + (ctx.Target != null ? CharacterStatManager.GetStat(ctx.Target, CharacterStatType.SlashArmorEfficiency) : 0f);
-                    float pierceEff = generalEff + (ctx.Target != null ? CharacterStatManager.GetStat(ctx.Target, CharacterStatType.PierceArmorEfficiency) : 0f);
-
-                    if (bluntArmor > 0f) ctx.MitigateWithArmor(DamageType.Blunt, bluntArmor, bluntEff);
-                    if (slashArmor > 0f) ctx.MitigateWithArmor(DamageType.Slash, slashArmor, slashEff);
-                    if (pierceArmor > 0f) ctx.MitigateWithArmor(DamageType.Pierce, pierceArmor, pierceEff);
-
-                    // Elemental / Magic Armor (if configured on target) - strictly NO elemental armor efficiency
-                    float fireArmor = ctx.Defense.GetArmorForType(DamageType.Fire);
-                    float frostArmor = ctx.Defense.GetArmorForType(DamageType.Frost);
-                    float lightningArmor = ctx.Defense.GetArmorForType(DamageType.Lightning);
-                    float poisonArmor = ctx.Defense.GetArmorForType(DamageType.Poison);
-                    float spiritArmor = ctx.Defense.GetArmorForType(DamageType.Spirit);
-
-                    if (fireArmor > 0f) ctx.MitigateWithArmor(DamageType.Fire, fireArmor, 0f);
-                    if (frostArmor > 0f) ctx.MitigateWithArmor(DamageType.Frost, frostArmor, 0f);
-                    if (lightningArmor > 0f) ctx.MitigateWithArmor(DamageType.Lightning, lightningArmor, 0f);
-                    if (poisonArmor > 0f) ctx.MitigateWithArmor(DamageType.Poison, poisonArmor, 0f);
-                    if (spiritArmor > 0f) ctx.MitigateWithArmor(DamageType.Spirit, spiritArmor, 0f);
+                    sourceWeapon = atkInfo.Weapon;
+                    sourcePrefabId = atkInfo.WeaponPrefabId;
+                    if (atkInfo.IsReaction) isReaction = true;
+                    if (atkInfo.Delivery != 0) delivery = (Defense.Layers.HitDelivery)atkInfo.Delivery;
+                }
+                else if (ctx.Attacker is Humanoid attackerHum)
+                {
+                    sourceWeapon = attackerHum.GetCurrentWeapon();
+                    if (sourceWeapon?.m_dropPrefab != null) sourcePrefabId = sourceWeapon.m_dropPrefab.name;
                 }
 
-                // B. Continuous Resistances
-                float maxResistDmg = 0f;
-                float minResistMult = 1f;
+                if (isReaction) delivery = Defense.Layers.HitDelivery.Reaction;
 
-                foreach (DamageType type in Enum.GetValues(typeof(DamageType)))
+                float staggerIn = 0f;
+                if (ctx.Target != null)
                 {
-                    if (type == DamageType.TrueDamage) continue;
-
-                    float mult = ctx.Defense.GetResistanceForType(type);
-
-                    // Safeguard: Living Characters universally ignore environmental utility damage (Chop/Pickaxe) unless explicitly registered
-                    if (ctx.Target != null || ctx.DestructibleTarget is Character)
+                    if (atkInfo != null && atkInfo.ReactionStagger > 0.001f)
                     {
-                        if (type == DamageType.Chop && !ctx.Defense.Resistances.ContainsKey(DamageType.Chop))
+                        staggerIn = atkInfo.ReactionStagger;
+                    }
+                    else if (Defense.Layers.CombatRulesRegistry.StaggerOverhaulEnabled)
+                    {
+                        bool isEnemyAttacker = ctx.Attacker == null || !ctx.Attacker.IsPlayer();
+                        if (ctx.Target is Humanoid hum && hum.IsBlocking() && ctx.Hit.m_blockable)
                         {
-                            mult = 0f;
+                            staggerIn = Defense.Layers.DefenseStackRegistry.ResolveKineticImpact(ctx.Attacker, ctx.Hit);
                         }
-                        else if (type == DamageType.Pickaxe && !ctx.Defense.Resistances.ContainsKey(DamageType.Pickaxe))
+                        else if (isEnemyAttacker && Defense.Layers.CombatRulesRegistry.EnemyPhysicalInflictsStagger)
                         {
-                            mult = 0f;
+                            staggerIn = ctx.GetTotalPhysicalDamage() * ctx.Hit.m_staggerMultiplier;
+                        }
+                        else
+                        {
+                            float amt = ctx.GetDamage(DamageType.Blunt);
+                            if (!Defense.Layers.CombatRulesRegistry.EnableSlashBleed) amt += ctx.GetDamage(DamageType.Slash);
+                            if (!Defense.Layers.CombatRulesRegistry.EnablePierceExposed) amt += ctx.GetDamage(DamageType.Pierce);
+                            staggerIn = amt * ctx.Hit.m_staggerMultiplier;
                         }
                     }
-
-                    // Combine with target's declarative ResistanceStat tokens if targeting a Character
-                    if (ctx.Target != null)
+                    else
                     {
-                        var resStat = CharacterStatManager.GetResistanceStat(type);
-                        if (resStat.HasValue)
-                        {
-                            mult *= CharacterStatManager.GetStat(ctx.Target, resStat.Value);
-                        }
-
-                        if (type.IsPhysical())
-                        {
-                            mult *= CharacterStatManager.GetStat(ctx.Target, CharacterStatType.ResistancePhysical);
-                        }
-                        else if (type.IsElemental())
-                        {
-                            mult *= CharacterStatManager.GetStat(ctx.Target, CharacterStatType.ResistanceElemental);
-                        }
-                    }
-
-                    if (Mathf.Abs(mult - 1.0f) > 0.001f)
-                    {
-                        ctx.ApplyResistance(type, mult);
-                    }
-
-                    float dmg = ctx.GetDamage(type);
-                    if (dmg > maxResistDmg)
-                    {
-                        maxResistDmg = dmg;
-                        minResistMult = mult;
+                        float vanillaAmt = ctx.GetDamage(DamageType.Blunt) + ctx.GetDamage(DamageType.Slash) +
+                                           ctx.GetDamage(DamageType.Pierce) + ctx.GetDamage(DamageType.Lightning);
+                        staggerIn = vanillaAmt * Mathf.Max(0f, ctx.Hit.m_staggerMultiplier);
                     }
                 }
 
-                DamagePipeline.CurrentSignificantModifier = Defense.EntityDefenseRegistry.ToVanillaModifier(minResistMult);
+                var origin = new Defense.Layers.HitOrigin(
+                    ctx.Attacker,
+                    sourceWeapon,
+                    sourcePrefabId,
+                    delivery,
+                    ctx.Hit.m_toolTier,
+                    isReaction,
+                    ctx.Hit,
+                    ctx.Hit.m_point,
+                    ctx.Hit.m_dir);
+
+                var initial = Defense.Layers.HitVector.FromDamageContext(ctx, staggerIn, Mathf.Max(0f, ctx.Hit.m_pushForce));
+                var stack = Defense.Layers.DefenseStackRegistry.BuildStack(ctx.DestructibleTarget, ctx, in origin);
+                Defense.Layers.DefenseStackResolver.Resolve(stack, in initial, in origin, ctx.Trace);
                 ctx.FlushMitigationTrace();
-
-                // C. Damage Absorption Barriers (Shields)
-                if (ctx.Target != null && !ctx.IsPreview && !ctx.IsCancelled)
-                {
-                    StatusEffects.StatusEffectRegistry.AbsorbDamage(ctx);
-                }
             });
 
             // Phase 6 Default: Kill & Stagger Resource Restores (3x3 Matrix with 1s ICD)
@@ -874,41 +783,31 @@ namespace VikingLib.Combat
         }
 
         /// <summary>
-        /// Evaluates and applies the physical triad Pierce Precision multiplier (Tier 3) to melee pierce damage on the context.
-        /// Ranged attacks (Bows/Crossbows) and non-player enemies are excluded.
+        /// Evaluates and consumes the Exposed debuff on a target when struck by player Pierce damage (melee or ranged),
+        /// applying the deterministic Exposed Vital Strike multiplier (zero RNG).
         /// </summary>
-        public static void ApplyPiercePrecision(DamageContext ctx)
+        public static void ApplyPierceExposed(DamageContext ctx)
         {
-            if (ctx == null || !ModConfig.StaggerOverhaulEnabled.Value || !ModConfig.EnablePiercePrecision.Value) return;
+            if (ctx == null || ctx.IsPreview || ctx.IsCancelled) return;
+            if (!Defense.Layers.CombatRulesRegistry.StaggerOverhaulEnabled || !Defense.Layers.CombatRulesRegistry.EnablePierceExposed) return;
+            if (ctx.Target == null || ctx.Attacker == null || !ctx.Attacker.IsPlayer()) return;
 
-            // Only player attacks gain pierce precision (enemies do not get damage bonuses against players)
-            if (ctx.Attacker == null || !ctx.Attacker.IsPlayer()) return;
+            if (ctx.GetDamage(DamageType.Pierce) <= 0.001f) return;
 
-            // Exclude ranged attacks (Bows, Crossbows) from melee pierce precision
-            if (ctx.Hit != null)
+            var seman = ctx.Target.GetSEMan();
+            if (seman == null) return;
+
+            int exposedHash = StatusEffects.CanonicalStatusEffects.ExposedId.GetStableHashCode();
+            if (!seman.HaveStatusEffect(exposedHash)) return;
+
+            StatusEffects.StatusEffectRegistry.Remove(ctx.Target, StatusEffects.CanonicalStatusEffects.ExposedId);
+
+            float mult = Defense.Layers.CombatRulesRegistry.ExposedPierceMultiplier;
+            if (mult > 1.001f)
             {
-                bool isRanged = ctx.Hit.m_ranged ||
-                                ctx.Hit.m_skill == Skills.SkillType.Bows ||
-                                ctx.Hit.m_skill == Skills.SkillType.Crossbows;
-                if (isRanged) return;
-
-                if (WeaponAttackRegistry.TryGetHitAttack(ctx.Hit, out var atkInfo) && atkInfo.Weapon != null)
-                {
-                    if (atkInfo.Weapon.m_shared.m_itemType == ItemDrop.ItemData.ItemType.Bow)
-                    {
-                        return;
-                    }
-                }
+                ctx.AddMultiplier(mult, "Exposed Vital Strike", DamageType.Pierce);
             }
-
-            if (ctx.GetDamage(DamageType.Pierce) > 0.001f)
-            {
-                float pierceMult = ModConfig.PiercePrecisionMultiplier.Value;
-                if (Mathf.Abs(pierceMult - 1.0f) > 0.001f)
-                {
-                    ctx.AddMultiplier(pierceMult, "Pierce Precision", DamageType.Pierce);
-                }
-            }
+            ctx.Flags |= DamageFlags.ExposedStrike;
         }
 
         /// <summary>
@@ -917,7 +816,7 @@ namespace VikingLib.Combat
         /// </summary>
         public static void ApplySlashBleed(DamageContext ctx)
         {
-            if (ctx == null || !ModConfig.StaggerOverhaulEnabled.Value || !ModConfig.EnableSlashBleed.Value ||
+            if (ctx == null || !Defense.Layers.CombatRulesRegistry.StaggerOverhaulEnabled || !Defense.Layers.CombatRulesRegistry.EnableSlashBleed ||
                 ctx.Target == null || ctx.IsPreview || ctx.IsCancelled || ctx.IsKillingBlow) return;
 
             // Only player attacks inflict slash bleed lacerations (enemies do not bleed the player)
@@ -926,7 +825,7 @@ namespace VikingLib.Combat
             float finalSlash = ctx.GetDamage(DamageType.Slash);
             if (finalSlash > 0.01f && Defense.EntityDefenseRegistry.CanBleed(ctx.Target))
             {
-                float slashBleedPercent = ModConfig.SlashBleedPercent.Value;
+                float slashBleedPercent = Defense.Layers.CombatRulesRegistry.SlashBleedPercent;
                 if (ctx.Attacker != null)
                 {
                     slashBleedPercent += CharacterStatManager.GetStat(ctx.Attacker, CharacterStatType.SlashBleedPercent);
@@ -945,7 +844,7 @@ namespace VikingLib.Combat
                     if (applied != null)
                     {
                         ctx.Trace?.RecordStep(DamagePhase.PostHitProcs, "Slash Bleed Laceration",
-                            $"Applied {bleedAmount:F1} Bleed over 10s ({slashBleedPercent * 100f:F0}% of {finalSlash:F1} post-mitigation slash, {ModConfig.BleedRefreshMode.Value})", bleedAmount);
+                            $"Applied {bleedAmount:F1} Bleed over 10s ({slashBleedPercent * 100f:F0}% of {finalSlash:F1} post-mitigation slash, {Defense.Layers.CombatRulesRegistry.BleedRefreshMode})", bleedAmount);
                     }
                 }
             }

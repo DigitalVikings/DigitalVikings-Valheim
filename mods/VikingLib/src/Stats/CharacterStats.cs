@@ -122,9 +122,11 @@ namespace VikingLib.Stats
         public static readonly PhysicalStat ParryWindow =
             new(CharacterStatType.ParryWindow, "Parry Window", "sec", "Timed parry window duration in seconds.");
 
-        /// <summary>Base critical strike chance rating (0.0 .. 1.0). Over-crit (>1.0) cascades into multi-crit tiers.</summary>
+        #pragma warning disable CS0618
+        [System.Obsolete("Deprecated: random critical strike stats have been removed from VikingLib.")]
         public static readonly PhysicalStat CriticalStrikeChance =
-            new(CharacterStatType.CriticalStrikeChance, "Critical Strike Chance", "rating", "Critical strike chance rating.");
+            new(CharacterStatType.CriticalStrikeChance, "Critical Strike Chance", "rating", "Deprecated.");
+        #pragma warning restore CS0618
 
         // =========================================================================
         // 2. RESISTANCE STATS (Baseline 1.0x; Support Tier 3 Compounding Multipliers ONLY)
@@ -279,8 +281,11 @@ namespace VikingLib.Stats
         public static readonly MultiplierStat DamageSneak =
             new(CharacterStatType.DamageSneak, "Sneak Damage Bonus", "Multiplier on unaware stealth attacks.");
 
+        #pragma warning disable CS0618
+        [System.Obsolete("Deprecated: random critical strike stats have been removed from VikingLib.")]
         public static readonly MultiplierStat CriticalStrikeMultiplier =
-            new(CharacterStatType.CriticalStrikeMultiplier, "Critical Strike Multiplier", "Critical hit damage multiplier per tier (default 1.5x).");
+            new(CharacterStatType.CriticalStrikeMultiplier, "Critical Strike Multiplier", "Deprecated.");
+        #pragma warning restore CS0618
 
         public static readonly MultiplierStat CleaveEfficiency =
             new(CharacterStatType.CleaveEfficiency, "Cleave Efficiency", "Multi-target cleave damage retention efficiency.");

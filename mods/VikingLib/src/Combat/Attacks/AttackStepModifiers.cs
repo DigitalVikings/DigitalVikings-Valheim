@@ -58,6 +58,11 @@ namespace VikingLib.Combat.Attacks
         public float? StaggerMultiplier { get; set; }
 
         /// <summary>
+        /// Optional damage multiplier override when striking an unalerted/unaware enemy (default null = use VikingLib rule).
+        /// </summary>
+        public float? UnawareMultiplier { get; set; }
+
+        /// <summary>
         /// Optional stamina cost override (default null = inherit from native attack).
         /// </summary>
         public float? StaminaCost { get; set; }

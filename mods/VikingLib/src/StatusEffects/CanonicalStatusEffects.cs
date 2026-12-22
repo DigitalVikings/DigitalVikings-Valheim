@@ -17,6 +17,8 @@ namespace VikingLib.StatusEffects
         public const string FortifiedId = "SE_Fortified";
         public const string WardId = "SE_Ward";
         public const string WoundedId = "SE_Wounded";
+        public const string ExposedId = "SE_Exposed";
+        public const string ParryStanceId = "SE_ParryStance";
 
         public static VikingStatusEffect Bleed { get; private set; } = null!;
         public static VikingStatusEffect Vulnerable { get; private set; } = null!;
@@ -26,6 +28,8 @@ namespace VikingLib.StatusEffects
         public static VikingStatusEffect Fortified { get; private set; } = null!;
         public static VikingStatusEffect Ward { get; private set; } = null!;
         public static VikingStatusEffect Wounded { get; private set; } = null!;
+        public static VikingStatusEffect Exposed { get; private set; } = null!;
+        public static VikingStatusEffect ParryStance { get; private set; } = null!;
 
         private static bool _initialized;
 
@@ -119,6 +123,26 @@ namespace VikingLib.StatusEffects
                 .WithTooltip("Recent combat trauma has reduced health regeneration to 33%. Avoid direct hits to recover.")
                 .WithIcon(StatusEffectIconFactory.GetWoundedIcon())
                 .WithDuration(15.0f)
+                .WithMaxStacks(1, StackPolicy.RefreshDurationOnly)
+                .BuildAndRegister();
+
+            // 9. SE_Exposed: Opening/weak-point debuff created by missed enemy attacks, parries, and full staggers.
+            // Consumed exclusively by the next Piercing attack (melee or ranged) for a deterministic Vital Strike.
+            Exposed = StatusEffectBuilder.Create(ExposedId)
+                .WithName("Exposed")
+                .WithTooltip("Guard compromised! The next Piercing attack deals bonus critical damage.")
+                .WithIcon(StatusEffectIconFactory.GetExposedIcon())
+                .WithDuration(4.0f)
+                .WithMaxStacks(1, StackPolicy.RefreshDurationOnly)
+                .BuildAndRegister();
+
+            // 10. SE_ParryStance: Short-lived defensive stance buff applied on raising guard with a parry-capable tool.
+            // Tower Shields are excluded by default unless overridden by a downstream mod.
+            ParryStance = StatusEffectBuilder.Create(ParryStanceId)
+                .WithName("Parry Stance")
+                .WithTooltip("Guard freshly raised — incoming attacks are parried with amplified block power.")
+                .WithHidden(true)
+                .WithDuration(0.25f)
                 .WithMaxStacks(1, StackPolicy.RefreshDurationOnly)
                 .BuildAndRegister();
         }

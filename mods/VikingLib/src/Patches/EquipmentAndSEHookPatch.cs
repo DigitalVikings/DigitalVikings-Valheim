@@ -14,7 +14,6 @@ namespace VikingLib.Patches
         [HarmonyPostfix]
         public static void PostfixUpdateModifiers(Player __instance)
         {
-            if (!ModConfig.ModEnabled.Value || !ModConfig.EnableCharacterStats.Value) return;
             VanillaEquipmentAdapter.SyncEquipment(__instance);
             VanillaFoodAdapter.SyncFood(__instance);
         }
@@ -23,7 +22,6 @@ namespace VikingLib.Patches
         [HarmonyPostfix]
         public static void PostfixEquipItem(Humanoid __instance)
         {
-            if (!ModConfig.ModEnabled.Value || !ModConfig.EnableCharacterStats.Value) return;
             VanillaEquipmentAdapter.SyncEquipment(__instance);
             if (__instance is Player player) VanillaFoodAdapter.SyncFood(player);
         }
@@ -32,7 +30,6 @@ namespace VikingLib.Patches
         [HarmonyPostfix]
         public static void PostfixUnequipItem(Humanoid __instance)
         {
-            if (!ModConfig.ModEnabled.Value || !ModConfig.EnableCharacterStats.Value) return;
             VanillaEquipmentAdapter.SyncEquipment(__instance);
             if (__instance is Player player) VanillaFoodAdapter.SyncFood(player);
         }
@@ -41,7 +38,6 @@ namespace VikingLib.Patches
         [HarmonyPostfix]
         public static void PostfixAddStatusEffect(SEMan __instance)
         {
-            if (!ModConfig.ModEnabled.Value || !ModConfig.EnableCharacterStats.Value) return;
             var character = CharacterStatsHelper.GetCharacter(__instance);
             if (character != null)
             {
@@ -54,7 +50,6 @@ namespace VikingLib.Patches
         [HarmonyPostfix]
         public static void PostfixAddStatusEffectHash(SEMan __instance)
         {
-            if (!ModConfig.ModEnabled.Value || !ModConfig.EnableCharacterStats.Value) return;
             var character = CharacterStatsHelper.GetCharacter(__instance);
             if (character != null)
             {
@@ -66,7 +61,6 @@ namespace VikingLib.Patches
         [HarmonyPostfix]
         public static void PostfixRemoveStatusEffect(SEMan __instance)
         {
-            if (!ModConfig.ModEnabled.Value || !ModConfig.EnableCharacterStats.Value) return;
             var character = CharacterStatsHelper.GetCharacter(__instance);
             if (character != null)
             {
@@ -78,7 +72,6 @@ namespace VikingLib.Patches
         [HarmonyPostfix]
         public static void PostfixRemoveStatusEffectHash(SEMan __instance)
         {
-            if (!ModConfig.ModEnabled.Value || !ModConfig.EnableCharacterStats.Value) return;
             var character = CharacterStatsHelper.GetCharacter(__instance);
             if (character != null)
             {
@@ -90,7 +83,6 @@ namespace VikingLib.Patches
         [HarmonyPostfix]
         public static void PostfixRemoveAllStatusEffects(SEMan __instance)
         {
-            if (!ModConfig.ModEnabled.Value || !ModConfig.EnableCharacterStats.Value) return;
             var character = CharacterStatsHelper.GetCharacter(__instance);
             if (character != null)
             {

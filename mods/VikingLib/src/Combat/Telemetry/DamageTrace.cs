@@ -1,14 +1,31 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using VikingLib.Combat.Defense.Layers;
 using VikingLib.Combat.Roll;
 using VikingLib.Configuration;
 
 namespace VikingLib.Combat.Telemetry
 {
     /// <summary>
+    /// Per-channel layer record emitted by DefenseStackResolver.
+    /// </summary>
+    public sealed class LayerTraceRecord
+    {
+        public string LayerId { get; set; } = string.Empty;
+        public string DisplayName { get; set; } = string.Empty;
+        public string PoolUnit { get; set; } = string.Empty;
+        public string TraceSummary { get; set; } = string.Empty;
+        public bool IsTerminal { get; set; }
+        public HitVector Mitigated { get; set; }
+        public HitVector Absorbed { get; set; }
+        public HitVector Penetrated { get; set; }
+        public bool BrokePool { get; set; }
+    }
+
+    /// <summary>
     /// Encapsulates the complete diagnostic telemetry and transformation history of a single combat hit.
-    /// Supports multiple customizable formatting styles (Tree, Compact, Audit).
+    /// Formats hits in a hierarchical Tree view governed by DamageLogVerbosity.
     /// </summary>
     public class DamageTrace
     {
@@ -22,10 +39,16 @@ namespace VikingLib.Combat.Telemetry
         public HitData.DamageTypes FinalDamage { get; set; }
 
         // Weapon Origin Metadata
+        public bool IsReaction { get; set; }
         public string? WeaponName { get; set; }
         public string? AttackStepKey { get; set; }
         public string? AttackDisplayName { get; set; }
         public HitData.DamageTypes? WeaponBaseDamage { get; set; }
+        public float WeaponBasePush { get; set; }
+        public string? AmmoName { get; set; }
+        public HitData.DamageTypes? AmmoBaseDamage { get; set; }
+        public float AmmoBasePush { get; set; }
+        public float InitialPush { get; set; }
         public Skills.SkillType SkillType { get; set; }
         public float SkillLevel { get; set; }
         public float SkillRollFactor { get; set; } = 1.0f;
@@ -38,6 +61,9 @@ namespace VikingLib.Combat.Telemetry
         // Structured step records
         public List<TierRecord> AttackerTierRecords { get; } = new();
         public List<MitigationRecord> MitigationRecords { get; } = new();
+        public List<LayerTraceRecord> LayerRecords { get; } = new();
+        public string? DefenseStackInput { get; set; }
+        public HitVector? DefenseStackInputVector { get; set; }
         public List<TraceStep> GenericSteps { get; } = new();
         public PoiseTraceRecord? PoiseRecord { get; set; }
 
@@ -66,24 +92,43 @@ namespace VikingLib.Combat.Telemetry
             MitigationRecords.Add(record);
         }
 
+        public void RecordLayer(LayerTraceRecord record)
+        {
+            LayerRecords.Add(record);
+        }
+
         public void RecordPoise(PoiseTraceRecord record)
         {
             PoiseRecord = record;
         }
 
         /// <summary>
-        /// Formats this trace according to the specified style or the active user configuration.
+        /// Formats this trace using the hierarchical Tree format governed by DamageLogVerbosity,
+        /// LogShowStagger, and LogShowPush.
         /// </summary>
-        public string ToFormattedReport(DamageLogFormat? formatOverride = null)
+        public string ToFormattedReport() => FormatTree();
+
+        private static HitChannelMask BuildLogChannelMask()
         {
-            DamageLogFormat format = formatOverride ?? ModConfig.LogFormat.Value;
-            return format switch
+            HitChannelMask mask = HitChannelMask.AllDamage;
+            if (ModConfig.LogShowStagger == null || ModConfig.LogShowStagger.Value)
             {
-                DamageLogFormat.Tree => FormatTree(),
-                DamageLogFormat.Compact => FormatCompact(),
-                DamageLogFormat.Audit => FormatAudit(),
-                _ => FormatTree()
-            };
+                mask |= HitChannelMask.Stagger;
+            }
+            if (ModConfig.LogShowPush != null && ModConfig.LogShowPush.Value)
+            {
+                mask |= HitChannelMask.Push;
+            }
+            return mask;
+        }
+
+        private string FormatStackInput(HitChannelMask mask)
+        {
+            if (DefenseStackInputVector.HasValue)
+            {
+                return DefenseStackInputVector.Value.ToVectorString(mask);
+            }
+            return DefenseStackInput ?? FormatDamageTypes(InitialDamage, InitialPush, mask);
         }
 
         #region Tree Formatting (User-Tweaked Style)
@@ -91,6 +136,11 @@ namespace VikingLib.Combat.Telemetry
         private string FormatTree()
         {
             var sb = new StringBuilder();
+            HitChannelMask mask = BuildLogChannelMask();
+            DamageLogVerbosity verbosity = ModConfig.LogVerbosity?.Value ?? DamageLogVerbosity.Standard;
+            bool showStagger = mask.Contains(HitChannel.Stagger);
+            bool hasPoise = verbosity == DamageLogVerbosity.Detailed && showStagger && PoiseRecord != null;
+
             string attackerStarSuffix = "";
             if (AttackerLevel > 1)
             {
@@ -98,70 +148,107 @@ namespace VikingLib.Combat.Telemetry
                 string starIcons = new string('★', stars);
                 attackerStarSuffix = $" [{starIcons} Level {AttackerLevel}]";
             }
-            sb.AppendLine($"[VikingLib Hit #{HitId}] {AttackerName}{attackerStarSuffix} -> {TargetName}");
 
-            // Weapon Origin line
-            if (!string.IsNullOrEmpty(WeaponName) && WeaponBaseDamage != null)
+            string inlineWeapon = "";
+            if (verbosity == DamageLogVerbosity.Minimal && !string.IsNullOrEmpty(WeaponName))
             {
-                string boundsInfo = (RollLowerBound > 0f && RollUpperBound > 0f)
-                    ? $" (Roll: {SkillRollFactor:F2}x in [{RollLowerBound:F2} .. {RollUpperBound:F2}])"
-                    : $" (Roll: {SkillRollFactor:F2}x)";
-                string skillInfo = (SkillType != Skills.SkillType.None && RollSteps.Count == 0)
-                    ? $" | {SkillType} Skill {SkillLevel:F0}{boundsInfo}"
-                    : boundsInfo;
-                string levelInfo = CreatureLevelMultiplier > 1.001f
-                    ? $" | Level Scaling: x{CreatureLevelMultiplier:F2} ({AttackerLevel - 1} Stars)"
-                    : "";
                 string attackSuffix = !string.IsNullOrEmpty(AttackDisplayName) ? $" [{AttackDisplayName}]" : "";
-                sb.AppendLine($"├── Weapon: {WeaponName}{attackSuffix} | Base: {FormatDamageTypes(WeaponBaseDamage.Value)}{skillInfo}{levelInfo}");
-
-                if (RollSteps.Count > 0)
-                {
-                    sb.AppendLine("│   └── Roll Bounds Pipeline:");
-                    for (int s = 0; s < RollSteps.Count; s++)
-                    {
-                        var step = RollSteps[s];
-                        string sBranch = (s == RollSteps.Count - 1) ? "└──" : "├──";
-                        sb.AppendLine($"│       {sBranch} {step.Format()}");
-                    }
-                }
+                inlineWeapon = $" ({WeaponName}{attackSuffix})";
             }
-            else
-            {
-                string boundsInfo = (RollLowerBound > 0f && RollUpperBound > 0f)
-                    ? $" (Roll: {SkillRollFactor:F2}x in [{RollLowerBound:F2} .. {RollUpperBound:F2}])"
-                    : "";
-                string levelInfo = CreatureLevelMultiplier > 1.001f
-                    ? $" | Level Scaling: x{CreatureLevelMultiplier:F2} ({AttackerLevel - 1} Stars)"
-                    : "";
-                sb.AppendLine($"├── Attacker Base: {FormatDamageTypes(InitialDamage)}{boundsInfo}{levelInfo}");
+            sb.AppendLine($"[VikingLib Hit #{HitId}] {AttackerName}{attackerStarSuffix}{inlineWeapon} -> {TargetName}");
 
-                if (RollSteps.Count > 0)
+            // Weapon / Reaction Origin block (Standard & Detailed)
+            if (verbosity != DamageLogVerbosity.Minimal)
+            {
+                if (IsReaction)
                 {
-                    sb.AppendLine("│   └── Roll Bounds Pipeline:");
-                    for (int s = 0; s < RollSteps.Count; s++)
+                    string label = !string.IsNullOrEmpty(AttackDisplayName) ? AttackDisplayName! : "Reaction";
+                    string weaponSuffix = !string.IsNullOrEmpty(WeaponName) ? $" ({WeaponName})" : "";
+                    sb.AppendLine($"├── Reaction: {label}{weaponSuffix}");
+                }
+                else
+                {
+                    var rollStepsToShow = verbosity == DamageLogVerbosity.Detailed ? RollSteps : GetFilteredRollSteps();
+                    bool onlyCreatureVariance = verbosity != DamageLogVerbosity.Detailed &&
+                                                rollStepsToShow.Count == 1 &&
+                                                rollStepsToShow[0].Source.Equals("Creature Variance", StringComparison.OrdinalIgnoreCase);
+                    string levelInfo = CreatureLevelMultiplier > 1.001f
+                        ? $" | Level: x{CreatureLevelMultiplier:F2}"
+                        : "";
+
+                    if (!string.IsNullOrEmpty(WeaponName) && WeaponBaseDamage != null)
                     {
-                        var step = RollSteps[s];
-                        string sBranch = (s == RollSteps.Count - 1) ? "└──" : "├──";
-                        sb.AppendLine($"│       {sBranch} {step.Format()}");
+                        string attackSuffix = !string.IsNullOrEmpty(AttackDisplayName) ? $" [{AttackDisplayName}]" : "";
+                        sb.AppendLine($"├── Weapon: {WeaponName}{attackSuffix}{levelInfo}");
+                        sb.AppendLine($"│   ├── Base: {FormatDamageTypes(WeaponBaseDamage.Value, WeaponBasePush, mask)}");
+                        if (!string.IsNullOrEmpty(AmmoName) && AmmoBaseDamage != null)
+                        {
+                            sb.AppendLine($"│   ├── Ammo ({AmmoName}): {FormatDamageTypes(AmmoBaseDamage.Value, AmmoBasePush, mask)}");
+                        }
+                        if (RollLowerBound > 0f && RollUpperBound > 0f)
+                        {
+                            if (rollStepsToShow.Count == 0 || onlyCreatureVariance)
+                            {
+                                sb.AppendLine($"│   ├── Roll: {SkillRollFactor:F2}x in U({RollLowerBound:F2}, {RollUpperBound:F2})");
+                            }
+                            else if (rollStepsToShow.Count == 1)
+                            {
+                                sb.AppendLine($"│   ├── Roll: {SkillRollFactor:F2}x ({FormatCompactRollStep(rollStepsToShow[0])})");
+                            }
+                            else
+                            {
+                                sb.AppendLine($"│   ├── Roll: {SkillRollFactor:F2}x in U({RollLowerBound:F2}, {RollUpperBound:F2})");
+                                for (int s = 0; s < rollStepsToShow.Count; s++)
+                                {
+                                    string sBranch = (s == rollStepsToShow.Count - 1) ? "└──" : "├──";
+                                    sb.AppendLine($"│   │   {sBranch} {FormatCompactRollStep(rollStepsToShow[s])}");
+                                }
+                            }
+                        }
+                        sb.AppendLine($"│   └── Out: {FormatDamageTypes(InitialDamage, InitialPush, mask)}");
+                    }
+                    else
+                    {
+                        sb.AppendLine($"├── Base: {FormatDamageTypes(InitialDamage, InitialPush, mask)}{levelInfo}");
+                        if (RollLowerBound > 0f && RollUpperBound > 0f)
+                        {
+                            if (rollStepsToShow.Count == 0 || onlyCreatureVariance)
+                            {
+                                sb.AppendLine($"│   └── Roll: {SkillRollFactor:F2}x in U({RollLowerBound:F2}, {RollUpperBound:F2})");
+                            }
+                            else if (rollStepsToShow.Count == 1)
+                            {
+                                sb.AppendLine($"│   └── Roll: {SkillRollFactor:F2}x ({FormatCompactRollStep(rollStepsToShow[0])})");
+                            }
+                            else
+                            {
+                                sb.AppendLine($"│   └── Roll: {SkillRollFactor:F2}x in U({RollLowerBound:F2}, {RollUpperBound:F2})");
+                                for (int s = 0; s < rollStepsToShow.Count; s++)
+                                {
+                                    string sBranch = (s == rollStepsToShow.Count - 1) ? "└──" : "├──";
+                                    sb.AppendLine($"│       {sBranch} {FormatCompactRollStep(rollStepsToShow[s])}");
+                                }
+                            }
+                        }
                     }
                 }
             }
 
             bool hasAttackerMods = AttackerTierRecords.Count > 0;
             bool hasMitigation = MitigationRecords.Count > 0;
+            bool hasLayers = LayerRecords.Count > 0;
             var attackerModSteps = GenericSteps.FindAll(s => s.Phase == DamagePhase.AttackerModifiers);
             var targetDefSteps = GenericSteps.FindAll(s => s.Phase == DamagePhase.TargetDefenses);
             var postHitSteps = GenericSteps.FindAll(s => s.Phase == DamagePhase.PostHitProcs);
 
-            if (!hasAttackerMods && attackerModSteps.Count == 0 && !hasMitigation && targetDefSteps.Count == 0 && postHitSteps.Count == 0)
+            if (!hasAttackerMods && attackerModSteps.Count == 0 && !hasMitigation && !hasLayers && targetDefSteps.Count == 0 && postHitSteps.Count == 0)
             {
                 sb.AppendLine("├── No modifications applied (Pure Hit).");
             }
             else
             {
                 // Phase: AttackerModifiers
-                if (hasAttackerMods || attackerModSteps.Count > 0)
+                if (verbosity != DamageLogVerbosity.Minimal && (hasAttackerMods || attackerModSteps.Count > 0))
                 {
                     sb.AppendLine("├── Phase: AttackerModifiers");
                     for (int i = 0; i < attackerModSteps.Count; i++)
@@ -236,7 +323,7 @@ namespace VikingLib.Combat.Telemetry
                 }
 
                 // Phase: TargetDefenses
-                if (targetDefSteps.Count > 0)
+                if (verbosity != DamageLogVerbosity.Minimal && targetDefSteps.Count > 0)
                 {
                     sb.AppendLine("├── Phase: TargetDefenses");
                     for (int i = 0; i < targetDefSteps.Count; i++)
@@ -248,8 +335,51 @@ namespace VikingLib.Combat.Telemetry
                     }
                 }
 
+                // Phase: Defense Stack Layers
+                if (hasLayers)
+                {
+                    bool hasTrailing = hasMitigation || postHitSteps.Count > 0 || hasPoise;
+                    string stackBranch = hasTrailing ? "├──" : "└──";
+                    string stackIndent = hasTrailing ? "│   " : "    ";
+
+                    if (verbosity == DamageLogVerbosity.Minimal)
+                    {
+                        var terminal = LayerRecords[LayerRecords.Count - 1];
+                        string brokeNote = terminal.BrokePool ? (terminal.PoolUnit == "HP" ? " [DIED]" : " [BROKE]") : "";
+                        sb.AppendLine($"{stackBranch} Absorbed ({terminal.DisplayName}): {terminal.Absorbed.ToVectorString(mask)}{brokeNote}");
+                    }
+                    else
+                    {
+                        sb.AppendLine($"{stackBranch} Defense Stack <- {FormatStackInput(mask)}");
+                        for (int i = 0; i < LayerRecords.Count; i++)
+                        {
+                            var lr = LayerRecords[i];
+                            bool isLastLayer = i == LayerRecords.Count - 1;
+                            string layerBranch = isLastLayer ? "└──" : "├──";
+                            string childIndent = stackIndent + (isLastLayer ? "    " : "│   ");
+                            string summaryPart = !string.IsNullOrEmpty(lr.TraceSummary) ? $" [{lr.TraceSummary}]" : "";
+                            string brokeNote = lr.BrokePool ? (lr.PoolUnit == "HP" ? " [DIED]" : " [BROKE]") : "";
+                            string absorbedLabel = string.IsNullOrEmpty(lr.PoolUnit) ? "Absorbed" : $"Absorbed ({lr.PoolUnit})";
+                            string mitigated = lr.Mitigated.ToVectorString(mask);
+
+                            sb.AppendLine($"{stackIndent}{layerBranch} {lr.DisplayName}{summaryPart}:");
+
+                            var lines = new List<string>(3);
+                            if (mitigated != "[0]") lines.Add($"Mitigated: {mitigated}");
+                            lines.Add($"{absorbedLabel}: {lr.Absorbed.ToVectorString(mask)}{brokeNote}");
+                            if (!lr.IsTerminal) lines.Add($"Penetrated: {lr.Penetrated.ToVectorString(mask)}");
+
+                            for (int d = 0; d < lines.Count; d++)
+                            {
+                                string dBranch = (d == lines.Count - 1) ? "└──" : "├──";
+                                sb.AppendLine($"{childIndent}{dBranch} {lines[d]}");
+                            }
+                        }
+                    }
+                }
+
                 // Phase: Mitigation
-                if (hasMitigation)
+                if (verbosity != DamageLogVerbosity.Minimal && hasMitigation)
                 {
                     sb.AppendLine("├── Phase: Mitigation");
                     for (int i = 0; i < MitigationRecords.Count; i++)
@@ -272,236 +402,59 @@ namespace VikingLib.Combat.Telemetry
                     }
                 }
 
-                // Phase: PostHitProcs
+                // Phase: PostHitProcs (bleed, status effects, flinch, restores)
                 if (postHitSteps.Count > 0)
                 {
-                    sb.AppendLine("├── Phase: PostHitProcs");
+                    string procBranch = hasPoise ? "├──" : "└──";
+                    string procIndent = hasPoise ? "│   " : "    ";
+                    sb.AppendLine($"{procBranch} Effects:");
                     for (int i = 0; i < postHitSteps.Count; i++)
                     {
                         var step = postHitSteps[i];
                         bool isLast = (i == postHitSteps.Count - 1);
                         string branch = isLast ? "└──" : "├──";
-                        sb.AppendLine($"│   {branch} {step.Source}: {step.Operation}");
+                        sb.AppendLine($"{procIndent}{branch} {step.Source}: {step.Operation}");
                     }
                 }
             }
 
             // Stagger / Poise 3-Tier Breakdown
-            if (PoiseRecord != null)
+            if (hasPoise && PoiseRecord != null)
             {
-                FormatPoiseTree(sb, PoiseRecord);
+                FormatPoiseTree(sb, PoiseRecord, isLastBlock: hasLayers);
             }
 
-            // Final Damage Dealt line
-            sb.AppendLine($"└── Final Damage Dealt: {FormatDamageTypes(FinalDamage)}");
+            // Fallback final line only when no Defense Stack layers were recorded
+            if (!hasLayers)
+            {
+                sb.AppendLine($"└── Final: {FormatDamageTypes(FinalDamage)}");
+            }
             return sb.ToString();
         }
 
-        #endregion
-
-        #region Compact Formatting
-
-        private string FormatCompact()
+        private List<RollStepRecord> GetFilteredRollSteps()
         {
-            var sb = new StringBuilder();
-            string attackSuffix = !string.IsNullOrEmpty(AttackDisplayName) ? $" [{AttackDisplayName}]" : "";
-            string attackerStarSuffix = "";
-            if (AttackerLevel > 1)
+            var result = new List<RollStepRecord>(RollSteps.Count);
+            for (int i = 0; i < RollSteps.Count; i++)
             {
-                int stars = AttackerLevel - 1;
-                string starIcons = new string('★', stars);
-                attackerStarSuffix = $" [{starIcons} Level {AttackerLevel}]";
-            }
-            sb.AppendLine($"[VikingLib Hit #{HitId}] {AttackerName}{attackerStarSuffix} ({WeaponName ?? "Unarmed"}{attackSuffix}) -> {TargetName}");
-
-            if (RollSteps.Count > 0)
-            {
-                var stepSummaries = new List<string>();
-                foreach (var step in RollSteps)
+                var step = RollSteps[i];
+                if (step.Operation.StartsWith("Base", StringComparison.OrdinalIgnoreCase) ||
+                    step.Source.Equals("Initial Attack Power", StringComparison.OrdinalIgnoreCase))
                 {
-                    stepSummaries.Add(step.Format());
+                    continue;
                 }
-                string boundsInfo = (RollLowerBound > 0f && RollUpperBound > 0f) ? $" in [{RollLowerBound:F2} .. {RollUpperBound:F2}]" : "";
-                sb.AppendLine($"├── Roll Pipeline: {SkillRollFactor:F2}x{boundsInfo} [{string.Join(" -> ", stepSummaries)}]");
+                result.Add(step);
             }
-            else if (WeaponBaseDamage != null)
-            {
-                string boundsInfo = (RollLowerBound > 0f && RollUpperBound > 0f)
-                    ? $" in [{RollLowerBound:F2} .. {RollUpperBound:F2}]"
-                    : "";
-                sb.AppendLine($"├── Origin: {FormatDamageTypes(WeaponBaseDamage.Value)} * {SkillRollFactor:F2} Roll{boundsInfo} ({SkillType} {SkillLevel:F0})");
-            }
-
-            var compactAttackerSteps = GenericSteps.FindAll(s => s.Phase == DamagePhase.AttackerModifiers);
-            var compactTargetDefSteps = GenericSteps.FindAll(s => s.Phase == DamagePhase.TargetDefenses);
-            var compactPostHitSteps = GenericSteps.FindAll(s => s.Phase == DamagePhase.PostHitProcs);
-
-            if (AttackerTierRecords.Count == 0 && compactAttackerSteps.Count == 0 && MitigationRecords.Count == 0 && compactTargetDefSteps.Count == 0 && compactPostHitSteps.Count == 0)
-            {
-                sb.AppendLine("├── No modifications applied.");
-            }
-            else
-            {
-                foreach (var step in compactAttackerSteps)
-                {
-                    sb.AppendLine($"├── Phase 1: AttackerModifiers [{step.Source}] {step.Operation}");
-                }
-
-                foreach (var rec in AttackerTierRecords)
-                {
-                    sb.AppendLine($"├── Phase 1: AttackerModifiers ({rec.Type}: {rec.BaseValue:F1} -> {rec.ResultingValue:F1})");
-                    if (rec.FlatSources.Count > 0)
-                        sb.AppendLine($"│   ├── [Tier 1: Flat {rec.FlatSum:+0.0;-0.0}] {string.Join(", ", rec.FlatSources)}");
-                    if (rec.IncreasedSources.Count > 0)
-                        sb.AppendLine($"│   ├── [Tier 2: Inc +{rec.IncreasedSum * 100:F0}%] {string.Join(", ", rec.IncreasedSources)}");
-                    if (rec.MultiplierSources.Count > 0)
-                        sb.AppendLine($"│   └── [Tier 3: Mult x{rec.MultiplierProduct:F2}] {string.Join(", ", rec.MultiplierSources)}");
-                }
-
-                foreach (var step in compactTargetDefSteps)
-                {
-                    sb.AppendLine($"├── Phase 2: TargetDefenses [{step.Source}] {step.Operation}");
-                }
-
-                foreach (var mit in MitigationRecords)
-                {
-                    sb.AppendLine($"├── Phase 3: Mitigation ({mit.Type}: {mit.IncomingDamage:F1} -> {mit.MitigatedDamage:F1})");
-                    bool showArmor = mit.HasArmorMitigation || mit.ArmorReduction > 0.01f || mit.ArmorValue > 0.01f;
-                    if (showArmor)
-                        sb.AppendLine($"│   ├── {FormatArmorCompact(mit)}");
-                    sb.AppendLine($"│   └── [Resistance: {mit.ResistanceLabel}] x{mit.ResistanceMultiplier:F2}");
-                }
-
-                foreach (var step in compactPostHitSteps)
-                {
-                    sb.AppendLine($"├── Phase 5: PostHitProcs [{step.Source}] {step.Operation}");
-                }
-            }
-
-            if (PoiseRecord != null)
-            {
-                FormatPoiseCompact(sb, PoiseRecord);
-            }
-
-            sb.AppendLine($"└── Final: {FormatDamageTypes(FinalDamage)}");
-            return sb.ToString();
+            return result;
         }
 
-        #endregion
-
-        #region Audit Card Formatting
-
-        private string FormatAudit()
+        private static string FormatCompactRollStep(RollStepRecord step)
         {
-            var sb = new StringBuilder();
-            sb.AppendLine($"=== [VikingLib Combat Audit #{HitId}] ===========================================");
-            string boundsInfo = (RollLowerBound > 0f && RollUpperBound > 0f)
-                ? $" (Roll: {SkillRollFactor:F2}x in [{RollLowerBound:F2} .. {RollUpperBound:F2}])"
-                : $" (Roll: {SkillRollFactor:F2}x)";
-            string attackSuffix = !string.IsNullOrEmpty(AttackDisplayName) ? $" [{AttackDisplayName}]" : "";
-            string attackerStarSuffix = "";
-            if (AttackerLevel > 1)
+            if (step.Operation.StartsWith("Scale Lower", StringComparison.OrdinalIgnoreCase))
             {
-                int stars = AttackerLevel - 1;
-                string starIcons = new string('★', stars);
-                attackerStarSuffix = $" [{starIcons} Level {AttackerLevel}]";
+                return $"{step.Source} -> U({step.ResultingLower:F2}, {step.ResultingUpper:F2})";
             }
-            string levelInfo = CreatureLevelMultiplier > 1.001f
-                ? $" | Level Scaling: x{CreatureLevelMultiplier:F2} ({AttackerLevel - 1} Stars)"
-                : "";
-            sb.AppendLine($"Attacker : {AttackerName}{attackerStarSuffix} ({WeaponName ?? "Unarmed"}{attackSuffix}) | {SkillType} Skill {SkillLevel:F0}{boundsInfo}{levelInfo}");
-            sb.AppendLine($"Target   : {TargetName}");
-            sb.AppendLine("------------------------------------------------------------------------------");
-
-            if (RollSteps.Count > 0)
-            {
-                sb.AppendLine("DAMAGE ROLL STEPS:");
-                if (WeaponBaseDamage != null)
-                {
-                    sb.AppendLine($"  [Weapon Base]      {FormatDamageTypes(WeaponBaseDamage.Value)}");
-                }
-                for (int i = 0; i < RollSteps.Count; i++)
-                {
-                    var step = RollSteps[i];
-                    sb.AppendLine($"  {step.Format(21)}");
-                }
-                sb.AppendLine($"  [Roll Result]      {SkillRollFactor:F2}x factor (uniform roll in [{RollLowerBound:F2} .. {RollUpperBound:F2}])");
-                sb.AppendLine("------------------------------------------------------------------------------");
-            }
-
-            var auditAttackerSteps = GenericSteps.FindAll(s => s.Phase == DamagePhase.AttackerModifiers);
-            var auditTargetDefSteps = GenericSteps.FindAll(s => s.Phase == DamagePhase.TargetDefenses);
-            var auditPostHitSteps = GenericSteps.FindAll(s => s.Phase == DamagePhase.PostHitProcs);
-
-            if (AttackerTierRecords.Count == 0 && auditAttackerSteps.Count == 0 && MitigationRecords.Count == 0 && auditTargetDefSteps.Count == 0 && auditPostHitSteps.Count == 0)
-            {
-                sb.AppendLine($"DAMAGE: {FormatDamageTypes(FinalDamage)} (Unmodified Hit)");
-            }
-            else
-            {
-                if (auditAttackerSteps.Count > 0)
-                {
-                    sb.AppendLine("ATTACKER MODIFIERS:");
-                    foreach (var step in auditAttackerSteps)
-                    {
-                        sb.AppendLine($"  [{step.Source}] {step.Operation}");
-                    }
-                    sb.AppendLine("------------------------------------------------------------------------------");
-                }
-
-                foreach (var rec in AttackerTierRecords)
-                {
-                    sb.AppendLine($"DAMAGE TYPE: {rec.Type}");
-                    sb.AppendLine($"  [Initial Roll]    Base: {rec.BaseValue:F1}");
-                    if (rec.FlatSources.Count > 0)
-                        sb.AppendLine($"  [Tier 1: Flat]    +{rec.FlatSum:F1} ({string.Join(", ", rec.FlatSources)})");
-                    if (rec.IncreasedSources.Count > 0)
-                        sb.AppendLine($"  [Tier 2: Inc %]   +{rec.IncreasedSum * 100:F0}% ({string.Join(", ", rec.IncreasedSources)})");
-                    if (rec.MultiplierSources.Count > 0)
-                        sb.AppendLine($"  [Tier 3: Mult]    x{rec.MultiplierProduct:F2} ({string.Join(", ", rec.MultiplierSources)})");
-                    sb.AppendLine($"  [Outgoing Sub]    = {rec.ResultingValue:F1}");
-                }
-
-                if (auditTargetDefSteps.Count > 0)
-                {
-                    sb.AppendLine("TARGET DEFENSES:");
-                    foreach (var step in auditTargetDefSteps)
-                    {
-                        sb.AppendLine($"  [{step.Source}] {step.Operation}");
-                    }
-                    sb.AppendLine("------------------------------------------------------------------------------");
-                }
-
-                foreach (var mit in MitigationRecords)
-                {
-                    bool showArmor = mit.HasArmorMitigation || mit.ArmorReduction > 0.01f || mit.ArmorValue > 0.01f;
-                    if (showArmor)
-                        sb.AppendLine(FormatArmorAudit(mit));
-                    sb.AppendLine($"  [Resistance]      x{mit.ResistanceMultiplier:F2} ({mit.ResistanceLabel})");
-                    sb.AppendLine($"  [Final for Type]  = {mit.MitigatedDamage:F1} {mit.Type}");
-                }
-
-                if (auditPostHitSteps.Count > 0)
-                {
-                    sb.AppendLine("POST-HIT PROCS:");
-                    foreach (var step in auditPostHitSteps)
-                    {
-                        sb.AppendLine($"  [{step.Source}] {step.Operation}");
-                    }
-                    sb.AppendLine("------------------------------------------------------------------------------");
-                }
-            }
-
-            if (PoiseRecord != null)
-            {
-                FormatPoiseAudit(sb, PoiseRecord);
-                sb.AppendLine("------------------------------------------------------------------------------");
-            }
-
-            sb.AppendLine("------------------------------------------------------------------------------");
-            sb.AppendLine($"FINAL DAMAGE DEALT: {FormatDamageTypes(FinalDamage)}");
-            sb.AppendLine("==============================================================================");
-            return sb.ToString();
+            return $"{step.Source}: {step.Operation} -> U({step.ResultingLower:F2}, {step.ResultingUpper:F2})";
         }
 
         #endregion
@@ -564,68 +517,17 @@ namespace VikingLib.Combat.Telemetry
             }
         }
 
-        private static string FormatArmorCompact(MitigationRecord mit)
-        {
-            string penText = FormatPenetration(mit.ArmorValue, mit.EffectiveArmor, mit.ArmorPenetrationPercent, mit.ArmorPenetrationFlat);
-
-            if (mit.ArmorModel == ArmorMitigationModel.LinearEHP)
-            {
-                float drPercent = mit.LinearEhpTotalEfficiency > 0.001f
-                    ? (mit.LinearEhpTotalEfficiency / (1f + mit.LinearEhpTotalEfficiency)) * 100f
-                    : 0f;
-
-                string effText = mit.EffectiveArmor <= 0.001f
-                    ? "Eff 0% (0% DR)"
-                    : $"Eff +{mit.LinearEhpTotalEfficiency * 100:F0}% ({drPercent:F0}% DR)";
-                return $"[Armor: Linear EHP (K={mit.ArmorScaleConstant:F0}), AC {mit.ArmorValue:F1}{penText}, {effText}] -{mit.ArmorReduction:F1} mitigated";
-            }
-            else
-            {
-                string branch = mit.IsPiecewiseQuadratic ? "Quadratic" : "Subtraction";
-                string scaledText = Math.Abs(mit.ArmorEfficiency) > 0.001f
-                    ? $", Scaled {mit.ScaledPiecewiseArmor:F1}"
-                    : "";
-                return $"[Armor: Piecewise ({branch}), AC {mit.ArmorValue:F1}{penText}{scaledText}] -{mit.ArmorReduction:F1} mitigated";
-            }
-        }
-
-        private static string FormatArmorAudit(MitigationRecord mit)
-        {
-            string penText = FormatPenetration(mit.ArmorValue, mit.EffectiveArmor, mit.ArmorPenetrationPercent, mit.ArmorPenetrationFlat);
-
-            if (mit.ArmorModel == ArmorMitigationModel.LinearEHP)
-            {
-                string bonusText = "";
-                if (mit.ArmorEfficiency > 0.001f)
-                    bonusText = $", incl. +{mit.ArmorEfficiency * 100:F0}% bonus";
-                else if (mit.ArmorEfficiency < -0.001f)
-                    bonusText = $", incl. {mit.ArmorEfficiency * 100:F0}% penalty";
-
-                float drPercent = mit.LinearEhpTotalEfficiency > 0.001f
-                    ? (mit.LinearEhpTotalEfficiency / (1f + mit.LinearEhpTotalEfficiency)) * 100f
-                    : 0f;
-
-                return $"  [Armor: Linear EHP] -{mit.ArmorReduction:F1} from Armor ({mit.ArmorValue:F1} AC{penText}, K={mit.ArmorScaleConstant:F0}, Total Eff: +{mit.LinearEhpTotalEfficiency * 100:F0}% -> {drPercent:F0}% DR{bonusText})";
-            }
-            else
-            {
-                string branch = mit.IsPiecewiseQuadratic ? "Quadratic (D < 2*AC)" : "Subtraction (D >= 2*AC)";
-                string scaledText = Math.Abs(mit.ArmorEfficiency) > 0.001f
-                    ? $", Scaled AC: {mit.ScaledPiecewiseArmor:F1} ({mit.ArmorEfficiency * 100:F0}% eff)"
-                    : "";
-                return $"  [Armor: Piecewise]  -{mit.ArmorReduction:F1} from Armor ({mit.ArmorValue:F1} AC{penText}{scaledText}, Branch: {branch})";
-            }
-        }
-
         #endregion
 
         #region Poise Formatting Helpers
 
-        private static void FormatPoiseTree(StringBuilder sb, PoiseTraceRecord rec)
+        private static void FormatPoiseTree(StringBuilder sb, PoiseTraceRecord rec, bool isLastBlock = false)
         {
             float delta = rec.FinalPoiseDamage - rec.BasePoiseDamage;
             string sign = delta >= 0 ? "+" : "";
-            sb.AppendLine($"├── Poise & Stagger Breakdown: {rec.BasePoiseDamage:F1} -> {rec.FinalPoiseDamage:F1} ({sign}{delta:F1})");
+            string rootBranch = isLastBlock ? "└──" : "├──";
+            string rootIndent = isLastBlock ? "    " : "│   ";
+            sb.AppendLine($"{rootBranch} Poise & Stagger Breakdown: {rec.BasePoiseDamage:F1} -> {rec.FinalPoiseDamage:F1} ({sign}{delta:F1})");
 
             var activeTiers = new List<Action<bool>>();
 
@@ -635,12 +537,12 @@ namespace VikingLib.Combat.Telemetry
                 {
                     string tBranch = isLast ? "└──" : "├──";
                     string sign = rec.FlatSum >= 0 ? "+" : "";
-                    sb.AppendLine($"│   {tBranch} Tier 1 (Flat Poise: {sign}{rec.FlatSum:F1}):");
+                    sb.AppendLine($"{rootIndent}{tBranch} Tier 1 (Flat Poise: {sign}{rec.FlatSum:F1}):");
                     for (int s = 0; s < rec.FlatSources.Count; s++)
                     {
                         string sBranch = (s == rec.FlatSources.Count - 1) ? "└──" : "├──";
                         string ind = isLast ? "    " : "│   ";
-                        sb.AppendLine($"│   {ind}{sBranch} {rec.FlatSources[s]}");
+                        sb.AppendLine($"{rootIndent}{ind}{sBranch} {rec.FlatSources[s]}");
                     }
                 });
             }
@@ -651,12 +553,12 @@ namespace VikingLib.Combat.Telemetry
                 {
                     string tBranch = isLast ? "└──" : "├──";
                     string sign = rec.IncreasedSum >= 0 ? "+" : "";
-                    sb.AppendLine($"│   {tBranch} Tier 2 (Increased Stagger Power: {sign}{rec.IncreasedSum * 100:F0}%):");
+                    sb.AppendLine($"{rootIndent}{tBranch} Tier 2 (Increased Stagger Power: {sign}{rec.IncreasedSum * 100:F0}%):");
                     for (int s = 0; s < rec.IncreasedSources.Count; s++)
                     {
                         string sBranch = (s == rec.IncreasedSources.Count - 1) ? "└──" : "├──";
                         string ind = isLast ? "    " : "│   ";
-                        sb.AppendLine($"│   {ind}{sBranch} {rec.IncreasedSources[s]}");
+                        sb.AppendLine($"{rootIndent}{ind}{sBranch} {rec.IncreasedSources[s]}");
                     }
                 });
             }
@@ -666,12 +568,12 @@ namespace VikingLib.Combat.Telemetry
                 activeTiers.Add(isLast =>
                 {
                     string tBranch = isLast ? "└──" : "├──";
-                    sb.AppendLine($"│   {tBranch} Tier 3 (Stagger Multipliers: x{rec.MultiplierProduct:F2}):");
+                    sb.AppendLine($"{rootIndent}{tBranch} Tier 3 (Stagger Multipliers: x{rec.MultiplierProduct:F2}):");
                     for (int s = 0; s < rec.MultiplierSources.Count; s++)
                     {
                         string sBranch = (s == rec.MultiplierSources.Count - 1) ? "└──" : "├──";
                         string ind = isLast ? "    " : "│   ";
-                        sb.AppendLine($"│   {ind}{sBranch} {rec.MultiplierSources[s]}");
+                        sb.AppendLine($"{rootIndent}{ind}{sBranch} {rec.MultiplierSources[s]}");
                     }
                 });
             }
@@ -682,12 +584,12 @@ namespace VikingLib.Combat.Telemetry
                 string tBranch = isLast ? "└──" : "├──";
                 if (rec.BrokePoise)
                 {
-                    sb.AppendLine($"│   {tBranch} Target Poise Meter: {rec.EffectiveThreshold:F1}/{rec.EffectiveThreshold:F1} (100%) -> GUARD BROKEN / STAGGERED ({rec.TargetName})");
+                    sb.AppendLine($"{rootIndent}{tBranch} Target Poise Meter: {rec.PreviousPoise:F1} -> {rec.EffectiveThreshold:F1}/{rec.EffectiveThreshold:F1} (100%) -> STAGGERED ({rec.TargetName})");
                 }
                 else
                 {
                     float pct = rec.EffectiveThreshold > 0.001f ? (rec.CurrentPoise / rec.EffectiveThreshold) * 100f : 0f;
-                    sb.AppendLine($"│   {tBranch} Target Poise Meter: {rec.CurrentPoise:F1}/{rec.EffectiveThreshold:F1} ({pct:F0}%) on {rec.TargetName}");
+                    sb.AppendLine($"{rootIndent}{tBranch} Target Poise Meter: {rec.PreviousPoise:F1} -> {rec.CurrentPoise:F1}/{rec.EffectiveThreshold:F1} ({pct:F0}%) on {rec.TargetName}");
                 }
             });
 
@@ -697,53 +599,12 @@ namespace VikingLib.Combat.Telemetry
             }
         }
 
-        private static void FormatPoiseCompact(StringBuilder sb, PoiseTraceRecord rec)
-        {
-            sb.AppendLine($"├── Poise Breakdown: {rec.BasePoiseDamage:F1} -> {rec.FinalPoiseDamage:F1}");
-            if (rec.FlatSources.Count > 0)
-                sb.AppendLine($"│   ├── [Tier 1: Flat {rec.FlatSum:+0.0;-0.0}] {string.Join(", ", rec.FlatSources)}");
-            if (rec.IncreasedSources.Count > 0)
-                sb.AppendLine($"│   ├── [Tier 2: Inc +{rec.IncreasedSum * 100:F0}%] {string.Join(", ", rec.IncreasedSources)}");
-            if (rec.MultiplierSources.Count > 0)
-                sb.AppendLine($"│   ├── [Tier 3: Mult x{rec.MultiplierProduct:F2}] {string.Join(", ", rec.MultiplierSources)}");
-
-            if (rec.BrokePoise)
-            {
-                sb.AppendLine($"│   └── [Poise Meter] {rec.EffectiveThreshold:F1}/{rec.EffectiveThreshold:F1} (100%) -> STAGGERED ({rec.TargetName})");
-            }
-            else
-            {
-                float pct = rec.EffectiveThreshold > 0.001f ? (rec.CurrentPoise / rec.EffectiveThreshold) * 100f : 0f;
-                sb.AppendLine($"│   └── [Poise Meter] {rec.CurrentPoise:F1}/{rec.EffectiveThreshold:F1} ({pct:F0}%) ({rec.TargetName})");
-            }
-        }
-
-        private static void FormatPoiseAudit(StringBuilder sb, PoiseTraceRecord rec)
-        {
-            sb.AppendLine("POISE & STAGGER BREAKDOWN:");
-            sb.AppendLine($"  [Eligible Base]   {rec.BasePoiseDamage:F1} Poise (from Blunt/Physical)");
-            if (rec.FlatSources.Count > 0)
-                sb.AppendLine($"  [Tier 1: Flat]    +{rec.FlatSum:F1} ({string.Join(", ", rec.FlatSources)})");
-            if (rec.IncreasedSources.Count > 0)
-                sb.AppendLine($"  [Tier 2: Inc %]   +{rec.IncreasedSum * 100:F0}% ({string.Join(", ", rec.IncreasedSources)})");
-            if (rec.MultiplierSources.Count > 0)
-                sb.AppendLine($"  [Tier 3: Mult]    x{rec.MultiplierProduct:F2} ({string.Join(", ", rec.MultiplierSources)})");
-            sb.AppendLine($"  [Inflicted Poise] = {rec.FinalPoiseDamage:F1}");
-
-            if (rec.BrokePoise)
-            {
-                sb.AppendLine($"  [Target Poise]    {rec.EffectiveThreshold:F1}/{rec.EffectiveThreshold:F1} (100%) -> GUARD BROKEN / STAGGERED ({rec.TargetName})");
-            }
-            else
-            {
-                float pct = rec.EffectiveThreshold > 0.001f ? (rec.CurrentPoise / rec.EffectiveThreshold) * 100f : 0f;
-                sb.AppendLine($"  [Target Poise]    {rec.CurrentPoise:F1}/{rec.EffectiveThreshold:F1} ({pct:F0}%) ({rec.TargetName})");
-            }
-        }
-
         #endregion
 
-        private static string FormatDamageTypes(HitData.DamageTypes dt)
+        private static string FormatDamageTypes(HitData.DamageTypes dt) =>
+            FormatDamageTypes(dt, 0f, HitChannelMask.AllDamage);
+
+        private static string FormatDamageTypes(HitData.DamageTypes dt, float push, HitChannelMask mask)
         {
             var parts = new List<string>();
             if (dt.m_blunt > 0.01f) parts.Add($"Blunt: {dt.m_blunt:F1}");
@@ -756,6 +617,7 @@ namespace VikingLib.Combat.Telemetry
             if (dt.m_spirit > 0.01f) parts.Add($"Spirit: {dt.m_spirit:F1}");
             if (dt.m_chop > 0.01f) parts.Add($"Chop: {dt.m_chop:F1}");
             if (dt.m_pickaxe > 0.01f) parts.Add($"Pickaxe: {dt.m_pickaxe:F1}");
+            if (mask.Contains(HitChannel.Push) && push > 0.01f) parts.Add($"Push: {push:F1}");
 
             if (parts.Count == 0) return "[0.0]";
             return "[" + string.Join(", ", parts) + "]";

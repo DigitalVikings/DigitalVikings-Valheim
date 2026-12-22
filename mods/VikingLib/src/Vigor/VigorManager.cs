@@ -39,8 +39,6 @@ namespace VikingLib.Vigor
         private static readonly ConditionalWeakTable<Player, PlayerVigorState> _states = new();
 
         public static bool IsActive =>
-            ModConfig.ModEnabled != null && ModConfig.ModEnabled.Value &&
-            ModConfig.EnableCharacterStats != null && ModConfig.EnableCharacterStats.Value &&
             ModConfig.VigorEnabled != null && ModConfig.VigorEnabled.Value;
 
         public static float GetVigor(Player? player)

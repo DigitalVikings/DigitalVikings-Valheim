@@ -4,7 +4,8 @@ namespace VikingWeapons.Configuration
 {
     public static partial class ModConfig
     {
-        public const string SectionAxes = "03 - Axes (1H)";
+        public const string SectionAxes = "06 - Axes (1H)";
+        private static readonly string[] LegacyAxes = { "03 - Axes (1H)", "1. Axes" };
 
         public static ConfigEntry<bool> AxeOverhaulEnabled = null!;
         public static ConfigEntry<bool> AxeSecondarySpeedEnabled = null!;
@@ -24,7 +25,7 @@ namespace VikingWeapons.Configuration
                 true,
                 "Enables the 1H Axe archetype overhaul.",
                 order: 100,
-                legacySection: "1. Axes"
+                legacySections: LegacyAxes
             );
             AxeSecondarySpeedEnabled = Bind(
                 config,
@@ -33,7 +34,7 @@ namespace VikingWeapons.Configuration
                 true,
                 "Speeds up the 1H Axe secondary uppercut attack.",
                 order: 90,
-                legacySection: "1. Axes"
+                legacySections: LegacyAxes
             );
             AxePrimaryCleave = Bind(
                 config,
@@ -42,7 +43,8 @@ namespace VikingWeapons.Configuration
                 0.35f,
                 "Cleave efficiency factor for 1H Axe primary attacks (default 35%).",
                 order: 70,
-                legacySection: "1. Axes"
+                isAdvanced: true,
+                legacySections: LegacyAxes
             );
             AxeFinisherMultiplier = Bind(
                 config,
@@ -51,7 +53,8 @@ namespace VikingWeapons.Configuration
                 2.0f,
                 "Base damage step multiplier for 1H Axe combo finisher (2.0x).",
                 order: 60,
-                legacySection: "1. Axes"
+                isAdvanced: true,
+                legacySections: LegacyAxes
             );
             AxeSecondaryDamageMultiplier = Bind(
                 config,
@@ -60,7 +63,8 @@ namespace VikingWeapons.Configuration
                 1.6f,
                 "Base damage step multiplier for 1H Axe secondary uppercut.",
                 order: 50,
-                legacySection: "1. Axes"
+                isAdvanced: true,
+                legacySections: LegacyAxes
             );
             AxeSecondaryCleave = Bind(
                 config,
@@ -69,7 +73,8 @@ namespace VikingWeapons.Configuration
                 0.20f,
                 "Cleave efficiency factor for 1H Axe secondary attack (default 20%).",
                 order: 40,
-                legacySection: "1. Axes"
+                isAdvanced: true,
+                legacySections: LegacyAxes
             );
             AxeSecondarySpeedMultiplier = Bind(
                 config,
@@ -78,7 +83,8 @@ namespace VikingWeapons.Configuration
                 1.2f,
                 "Playback speed multiplier for Axe secondary attack.",
                 order: 30,
-                legacySection: "1. Axes"
+                isAdvanced: true,
+                legacySections: LegacyAxes
             );
             AxeSecondaryLogChopMultiplier = Bind(
                 config,
@@ -87,7 +93,8 @@ namespace VikingWeapons.Configuration
                 1.4f,
                 "Chop damage multiplier applied to 1H Axe secondary overhead chop against felled trees and fallen logs.",
                 order: 20,
-                legacySection: "1. Axes"
+                isAdvanced: true,
+                legacySections: LegacyAxes
             );
         }
     }

@@ -66,7 +66,7 @@ namespace VikingLib.Patches
         [HarmonyPrefix]
         public static void PrefixPlayerSave(Player __instance)
         {
-            if (!ModConfig.ModEnabled.Value || !ModConfig.PersistStatusEffectsAcrossLogout.Value) return;
+            if (!ModConfig.PersistStatusEffectsAcrossLogout.Value) return;
             if (__instance == null || __instance != Player.m_localPlayer) return;
             if (__instance.m_customData == null) return;
 
@@ -176,7 +176,7 @@ namespace VikingLib.Patches
         [HarmonyPostfix]
         public static void PostfixPlayerOnSpawned(Player __instance)
         {
-            if (!ModConfig.ModEnabled.Value || !ModConfig.PersistStatusEffectsAcrossLogout.Value) return;
+            if (!ModConfig.PersistStatusEffectsAcrossLogout.Value) return;
             if (__instance == null || __instance != Player.m_localPlayer) return;
             if (__instance.m_customData == null) return;
 

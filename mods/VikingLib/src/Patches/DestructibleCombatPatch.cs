@@ -30,7 +30,7 @@ namespace VikingLib.Patches
         public static void PrefixTreeBase(TreeBase __instance, HitData hit, out DamageContext? __state)
         {
             __state = null;
-            if (!ModConfig.ModEnabled.Value || hit == null || __instance == null) return;
+            if (hit == null || __instance == null) return;
 
             var nview = __instance.GetComponent<ZNetView>();
             if (nview != null && nview.IsValid() && !nview.IsOwner()) return;
@@ -64,7 +64,7 @@ namespace VikingLib.Patches
         public static void PrefixTreeLog(TreeLog __instance, HitData hit, out DamageContext? __state)
         {
             __state = null;
-            if (!ModConfig.ModEnabled.Value || hit == null || __instance == null) return;
+            if (hit == null || __instance == null) return;
 
             var nview = __instance.GetComponent<ZNetView>();
             if (nview != null && nview.IsValid() && !nview.IsOwner()) return;
@@ -98,7 +98,7 @@ namespace VikingLib.Patches
         public static void PrefixDestructible(Destructible __instance, HitData hit, out DamageContext? __state)
         {
             __state = null;
-            if (!ModConfig.ModEnabled.Value || hit == null || __instance == null) return;
+            if (hit == null || __instance == null) return;
 
             var nview = __instance.GetComponent<ZNetView>();
             if (nview != null && nview.IsValid() && !nview.IsOwner()) return;
@@ -134,7 +134,7 @@ namespace VikingLib.Patches
         public static void PrefixMineRock5(MineRock5 __instance, HitData hit, int hitAreaIndex, out DamageContext? __state)
         {
             __state = null;
-            if (!ModConfig.ModEnabled.Value || hit == null || __instance == null) return;
+            if (hit == null || __instance == null) return;
 
             var nview = __instance.GetComponent<ZNetView>();
             if (nview != null && nview.IsValid() && !nview.IsOwner()) return;
@@ -201,7 +201,7 @@ namespace VikingLib.Patches
         public static void PrefixMineRock(MineRock __instance, HitData hit, int hitAreaIndex, out DamageContext? __state)
         {
             __state = null;
-            if (!ModConfig.ModEnabled.Value || hit == null || __instance == null) return;
+            if (hit == null || __instance == null) return;
 
             var nview = __instance.GetComponent<ZNetView>();
             if (nview != null && nview.IsValid() && !nview.IsOwner()) return;
@@ -237,7 +237,6 @@ namespace VikingLib.Patches
         {
             if (__result == null || __result.Count == 0) return;
             if (DestructibleDropContext.LastAttacker == null) return;
-            if (!ModConfig.ModEnabled.Value || !ModConfig.EnableCharacterStats.Value) return;
 
             float yield = CharacterStatManager.GetStat(DestructibleDropContext.LastAttacker, DestructibleDropContext.ActiveYieldStat);
             if (Mathf.Abs(yield - 1.0f) <= 0.0001f) return;

@@ -2,6 +2,15 @@
 
 All notable changes to **VikingSkills** will be documented in this file.
 
+## [0.3.1] - 2026-12-22
+
+### Changed
+- Replaced deprecated crit keystones on Swords, Axes, Polearms, Knives, and Elemental Magic with deterministic stats.
+- Removed legacy Hugin's Compendium keystone category (now in VikingHub).
+
+### Fixed
+- Fixed Tenacity XP awarding on blocked hits under Layered Defense.
+
 ## [0.3.0] - 2026-12-20
 
 ### Added

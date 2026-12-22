@@ -175,7 +175,7 @@ namespace RestedRites.Configuration
         // Section 11 - Trophy Rites (Mistlands)
         public static ConfigEntry<float> Hare_JumpStaminaEfficiency { get; private set; } = null!;
         public static ConfigEntry<float> Gjall_ElementalMagicDamage { get; private set; } = null!;
-        public static ConfigEntry<float> Seeker_CriticalStrikeChance { get; private set; } = null!;
+        public static ConfigEntry<float> Seeker_ParryWindowPercent { get; private set; } = null!;
         public static ConfigEntry<float> SeekerSoldier_CooldownSeconds { get; private set; } = null!;
         public static ConfigEntry<float> SeekerSoldier_DamageMitigation { get; private set; } = null!;
         public static ConfigEntry<float> Tick_BloodMagicHealthEfficiency { get; private set; } = null!;
@@ -892,12 +892,12 @@ namespace RestedRites.Configuration
                 isAdminOnly: true
             );
 
-            Seeker_CriticalStrikeChance = Bind(
+            Seeker_ParryWindowPercent = Bind(
                 config,
                 "11 - Trophy Rites (Mistlands)",
-                "Seeker_CriticalStrikeChance",
-                25.0f,
-                "Razor Precision (Seeker): Critical strike chance bonus percentage at 100% power (default: +25%).",
+                "Seeker_ParryWindowPercent",
+                50.0f,
+                "Razor Precision (Seeker): Parry window duration increase percentage at 100% power (default: +50%).",
                 order: 40,
                 isAdminOnly: true
             );

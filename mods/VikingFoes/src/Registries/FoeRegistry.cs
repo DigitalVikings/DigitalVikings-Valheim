@@ -64,6 +64,15 @@ namespace VikingFoes.Registries
             if (definition == null) return;
             string clean = CleanPrefabName(definition.PrefabName);
             _definitions[clean] = definition;
+
+            foreach (var variant in definition.VariantPrefabs)
+            {
+                string cleanVariant = CleanPrefabName(variant);
+                if (!string.IsNullOrEmpty(cleanVariant) && !string.Equals(cleanVariant, clean, StringComparison.OrdinalIgnoreCase))
+                {
+                    _aliases[cleanVariant] = clean;
+                }
+            }
         }
 
         /// <summary>
@@ -221,6 +230,22 @@ namespace VikingFoes.Registries
             // - Poise threshold: 26f
             // =========================================================================
             Register(new FoeDefinition("Skeleton")
+                .WithVariants(
+                    "Skeleton_Meadows",
+                    "Skeleton_Meadows_noarcher",
+                    "Skeleton_Swamps",
+                    "Skeleton_Swamps_noarcher",
+                    "Skeleton_Mountains",
+                    "Skeleton_Mountains_noarcher",
+                    "Skeleton_DeepNorth",
+                    "Skeleton_NoArcher",
+                    "Skeleton_Poison",
+                    "Skeleton_Hildir",
+                    "Skeleton_Hildir_nochest",
+                    "Skeleton_Friendly",
+                    "Skeleton_aspect")
+                .SetBloodless()
+                .SetFlinchImmune()
                 .SetResistance(DamageType.Blunt, 1.5f)
                 .SetResistance(DamageType.Pierce, 0.5f)
                 .SetResistance(DamageType.Fire, 1.25f)
@@ -232,8 +257,20 @@ namespace VikingFoes.Registries
             // - Semi-fluid gelatinous mass: piercing and slashing tips pass harmlessly through (0.25x Pierce, 0.5x Slash)
             // - Freezing temperature crystallizes and shatters fluid core (1.5x Frost)
             // - Extreme heat boils and evaporates viscous moisture (1.5x Fire)
+            // - Immune to bleed, concussion/poise, Exposed weak points, and pain flinch
             // =========================================================================
             Register(new FoeDefinition("Blob")
+                .WithVariants(
+                    "BlobTar",
+                    "BlobFrost",
+                    "BlobLava",
+                    "BlobAspect",
+                    "BlobMork",
+                    "BlobMorkMini")
+                .SetBloodless()
+                .SetConcussionImmune()
+                .SetExposeImmune()
+                .SetFlinchImmune()
                 .SetPhysicalDamageType(DamageType.Blunt)
                 .SetResistance(DamageType.Pierce, 0.25f)
                 .SetResistance(DamageType.Slash, 0.5f)
@@ -242,6 +279,10 @@ namespace VikingFoes.Registries
                 .SetPoiseThreshold(45f));
 
             Register(new FoeDefinition("BlobElite")
+                .SetBloodless()
+                .SetConcussionImmune()
+                .SetExposeImmune()
+                .SetFlinchImmune()
                 .SetPhysicalDamageType(DamageType.Blunt)
                 .SetResistance(DamageType.Pierce, 0.25f)
                 .SetResistance(DamageType.Slash, 0.5f)
@@ -279,6 +320,7 @@ namespace VikingFoes.Registries
             // - Poise threshold: 160f
             // =========================================================================
             Register(new FoeDefinition("Abomination")
+                .SetBloodless()
                 .SetResistance(DamageType.Fire, 1.5f)
                 .SetResistance(DamageType.Pierce, 0.5f)
                 .SetResistance(DamageType.Blunt, 0.8f)
@@ -326,6 +368,53 @@ namespace VikingFoes.Registries
                 .SetBaseHealth(600f)
                 .SetResistance(DamageType.Blunt, 0.75f)
                 .SetResistance(DamageType.Pierce, 1.25f));
+
+            // =========================================================================
+            // 15. VALHEIM 1.0 IMMUNITY LISTINGS (Undead, Constructs, Elementals, Bosses)
+            // =========================================================================
+            Register(new FoeDefinition("Ghost")
+                .WithVariants("Ghost_old", "Ghost_sleeping", "Ghost_Void")
+                .SetBloodless()
+                .SetExposeImmune()
+                .SetFlinchImmune());
+
+            Register(new FoeDefinition("Wraith")
+                .SetBloodless()
+                .SetExposeImmune()
+                .SetFlinchImmune());
+
+            Register(new FoeDefinition("StoneGolem")
+                .SetBloodless()
+                .SetExposeImmune()
+                .SetFlinchImmune());
+
+            Register(new FoeDefinition("Surtling")
+                .SetBloodless());
+
+            Register(new FoeDefinition("Charred_Melee")
+                .WithVariants(
+                    "Charred_Melee_Dyrnwyn",
+                    "Charred_Melee_Fader",
+                    "Charred_Archer",
+                    "Charred_Archer_Fader",
+                    "Charred_Mage",
+                    "Charred_Twitcher",
+                    "Charred_Twitcher_Summoned")
+                .SetBloodless()
+                .SetFlinchImmune());
+
+            Register(new FoeDefinition("Bonemass")
+                .SetBloodless()
+                .SetExposeImmune()
+                .SetFlinchImmune());
+
+            Register(new FoeDefinition("GoblinKing")
+                .SetBloodless()
+                .SetFlinchImmune());
+
+            Register(new FoeDefinition("Fader")
+                .SetBloodless()
+                .SetFlinchImmune());
         }
     }
 }

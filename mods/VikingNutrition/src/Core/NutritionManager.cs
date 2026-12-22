@@ -921,20 +921,7 @@ namespace VikingNutrition.Core
             float scaledDt = dt * Mathf.Max(0f, Game.m_foodRate);
 
             // VikingLib.Patches.FoodDurationPatch.Prefix already divides Player.UpdateFood's dt
-            // by FoodDurationMultiplier when VikingLib character stats are enabled.
-            // Avoid double-dividing; only apply FoodDurationMultiplier here if VikingLib's patch did not.
-            bool vikingLibScaled =
-                VikingLib.Configuration.ModConfig.ModEnabled != null &&
-                VikingLib.Configuration.ModConfig.ModEnabled.Value &&
-                VikingLib.Configuration.ModConfig.EnableCharacterStats != null &&
-                VikingLib.Configuration.ModConfig.EnableCharacterStats.Value;
-
-            if (!vikingLibScaled)
-            {
-                float durMult = Mathf.Max(0.05f, CharacterStatManager.GetStat(player, CharacterStatType.FoodDurationMultiplier));
-                scaledDt /= durMult;
-            }
-
+            // by FoodDurationMultiplier unconditionally when VikingLib is installed.
             return scaledDt;
         }
 

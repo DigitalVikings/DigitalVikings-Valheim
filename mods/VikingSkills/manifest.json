@@ -1,11 +1,11 @@
 {
-    "name":  "VikingSkills",
-    "version_number":  "0.3.0",
-    "website_url":  "https://github.com/DigitalVikings/DigitalVikings-Valheim/tree/main/mods/VikingSkills",
-    "description":  "Full-screen panoramic Skill Tree HUD overhauling the skills interface with dedicated pillars, milestone keystones, and VikingLib integration.",
-    "dependencies":  [
-                         "denikson-BepInExPack_Valheim-5.4.2202",
-                         "ValheimModding-Jotunn-2.20.1",
-                         "DigitalVikings-VikingLib-0.5.0"
-                     ]
+  "name": "VikingSkills",
+  "version_number": "0.3.1",
+  "website_url": "https://github.com/DigitalVikings/DigitalVikings-Valheim/tree/main/mods/VikingSkills",
+  "description": "Full-screen panoramic Skill Tree HUD overhauling the skills interface with dedicated pillars, milestone keystones, and VikingLib integration.",
+  "dependencies": [
+    "denikson-BepInExPack_Valheim-5.4.2202",
+    "ValheimModding-Jotunn-2.20.1",
+    "DigitalVikings-VikingLib-0.7.0"
+  ]
 }

@@ -121,8 +121,10 @@ namespace VikingLib.Stats
         // --- Attack Styles & Techniques (Standard 3-Tier) ---
         AttackSpeed,                   // Multiplier on weapon attack animation playback speed (base 1.0x, Tier 2 & 3 only)
         DamageSneak,
-        CriticalStrikeChance,          // Multi-Crit supported: >1.0 rolls guaranteed crit tiers + fractional roll
-        CriticalStrikeMultiplier,      // Critical damage multiplier per tier (default 1.5x)
+        [System.Obsolete("Deprecated: random critical strike stats have been removed from VikingLib.")]
+        CriticalStrikeChance,          // Deprecated
+        [System.Obsolete("Deprecated: random critical strike stats have been removed from VikingLib.")]
+        CriticalStrikeMultiplier,      // Deprecated
         CleaveEfficiency,
         DamageComboFinisher,
         DamageSecondaryAttack,

@@ -46,9 +46,6 @@ namespace RestedRites.Services
 
             // 6. Pipeline Phase 6: PostHitProcs (Fenring, Tar, Chill, Draugr Revenants)
             DamagePipeline.RegisterHandler(DamagePhase.PostHitProcs, 50, OnPostHitProcs);
-
-            // 7. Compendium: Register custom 'Rested Rites' category in Hugin's Compendium
-            CharacterStatsGlossaryPanel.RegisterCustomCategory("Rested Rites", ProvideGlossaryCategory, priority: 50);
         }
 
         private static void RegisterStatusEffects()
@@ -415,129 +412,6 @@ namespace RestedRites.Services
                     FeedbackManager.TriggerFrostProc(target);
                 }
             }
-        }
-
-        /// <summary>
-        /// Provides structured rows for the 'Rested Rites' category inside Hugin's Compendium (Character Stats panel).
-        /// Automatically sparse-pruned by VikingLib when empty.
-        /// </summary>
-        private static IEnumerable<(string Label, string FormattedValue)>? ProvideGlossaryCategory(Player player)
-        {
-            if (player == null || !ModConfig.ModEnabled.Value) return null;
-
-            var attunedEntries = AttunementManager.GetAttunedEntries(player);
-            if (attunedEntries.Count == 0) return null;
-
-            var rested = player.GetSEMan()?.GetStatusEffect(StringExtensionMethods.GetStableHashCode("Rested")) as SE_Rested;
-            bool isRested = rested != null;
-            int comfort = isRested ? SERestedPatch.GetComfortLevel(rested) : SERestedPatch.GetPlayerComfort(player);
-            int activeSlots = PowerCalculator.GetActiveSlots(comfort);
-            int activeCount = isRested ? Math.Min(attunedEntries.Count, activeSlots) : 0;
-
-            var rows = new List<(string Label, string FormattedValue)>();
-
-            string statusVal = isRested
-                ? $"{activeCount}/{activeSlots} Active (Comfort {comfort} • {ModConfig.ProgressionType.Value} Model)"
-                : $"Inactive (Requires Rested • Comfort {comfort})";
-
-            rows.Add(("Attunement Status", statusVal));
-
-            // 1. Active Rites
-            if (activeCount > 0)
-            {
-                rows.Add(("<color=#FFD700><b>Active Rites:</b></color>", string.Empty));
-                for (int i = 0; i < activeCount; i++)
-                {
-                    var entry = attunedEntries[i];
-                    if (!RiteDatabase.TryGetRite(entry.PrefabName, out TrophyRite rite)) continue;
-
-                    float slotPct = PowerCalculator.GetSlotPercent(i, comfort);
-                    string slotName = i == 0 ? "Anchor" : $"Slot {i + 1}";
-                    string desc = rite.GetFormattedDescription(comfort, i);
-
-                    rows.Add(($"• <color=#00FFFF>{rite.DisplayName}</color> ({rite.CreatureName}) <color=#FFD700>[{slotName}: {slotPct:0.#}%]</color>", desc));
-                }
-            }
-
-            // 2. Inactive / Stored Rites (grayed out completely)
-            int inactiveCount = attunedEntries.Count - activeCount;
-            if (inactiveCount > 0)
-            {
-                string inactiveHeader = isRested
-                    ? "<color=#808080><b>Inactive Rites (Requires Higher Comfort):</b></color>"
-                    : "<color=#808080><b>Inactive Rites (Requires Rested):</b></color>";
-
-                rows.Add((inactiveHeader, string.Empty));
-
-                for (int i = activeCount; i < attunedEntries.Count; i++)
-                {
-                    var entry = attunedEntries[i];
-                    if (!RiteDatabase.TryGetRite(entry.PrefabName, out TrophyRite rite)) continue;
-
-                    string reason = isRested
-                        ? $"Slot {i + 1} • Requires Comfort {AttunementManager.GetRequiredComfortForSlot(i)}"
-                        : (i < activeSlots ? $"Slot {i + 1} • Requires Rested" : $"Slot {i + 1} • Requires Rested & Comfort {AttunementManager.GetRequiredComfortForSlot(i)}");
-
-                    string desc = rite.GetBaseDescription();
-                    rows.Add(($"<color=#757575>• {rite.DisplayName} ({rite.CreatureName}) [{reason}]: {desc}</color>", string.Empty));
-                }
-            }
-
-            // 3. Set Synergies (separate line per bonus)
-            if (isRested && activeCount > 0)
-            {
-                var activeSetCounts = AttunementManager.GetActiveSetCounts(player);
-                bool hasSetHeader = false;
-
-                foreach (var kvp in activeSetCounts)
-                {
-                    if (SetDatabase.TryGetSet(kvp.Key, out TrophySet set))
-                    {
-                        int pieces = kvp.Value;
-                        if (pieces >= 2)
-                        {
-                            if (!hasSetHeader)
-                            {
-                                rows.Add(("<color=#FFD700><b>Active Set Synergies:</b></color>", string.Empty));
-                                hasSetHeader = true;
-                            }
-
-                            rows.Add(($"• <color=#00FFFF>{set.Name}</color> ({pieces}/{set.Members.Length} Pieces)", string.Empty));
-
-                            if (set.TwoPieceBonus != null)
-                            {
-                                rows.Add(("    (2pc) Bonus", set.TwoPieceBonus));
-                            }
-
-                            if (set.ThreePieceBonus != null)
-                            {
-                                if (pieces >= 3)
-                                {
-                                    rows.Add(("    (3pc) Bonus", set.ThreePieceBonus));
-                                }
-                                else
-                                {
-                                    rows.Add(($"<color=#757575>    (3pc) Bonus: {set.ThreePieceBonus} [Requires 3]</color>", string.Empty));
-                                }
-                            }
-
-                            if (set.FourPieceBonus != null)
-                            {
-                                if (pieces >= 4)
-                                {
-                                    rows.Add(("    (4pc) Bonus", set.FourPieceBonus));
-                                }
-                                else
-                                {
-                                    rows.Add(($"<color=#757575>    (4pc) Bonus: {set.FourPieceBonus} [Requires 4]</color>", string.Empty));
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            return rows;
         }
     }
 }

@@ -13,6 +13,36 @@ namespace VikingFoes.Core
         public string PrefabName { get; }
 
         /// <summary>
+        /// Variant prefab names that share this foe's combat immunities, defenses, poise, cleave, and flinch rules.
+        /// </summary>
+        public List<string> VariantPrefabs { get; } = new();
+
+        /// <summary>
+        /// True if this creature is bloodless and immune to bleed status effects.
+        /// </summary>
+        public bool IsBloodless { get; set; }
+
+        /// <summary>
+        /// True if this creature is immune to concussion/poise stagger buildup.
+        /// </summary>
+        public bool IsConcussionImmune { get; set; }
+
+        /// <summary>
+        /// True if this creature is immune to Exposed weak-point openings.
+        /// </summary>
+        public bool IsExposeImmune { get; set; }
+
+        /// <summary>
+        /// Optional explicit flinch eligibility override (null = use VikingLib default heuristic).
+        /// </summary>
+        public bool? CanFlinch { get; set; }
+
+        /// <summary>
+        /// Optional custom HP breakpoints for pain flinching (null = use VikingLib defaults 0.75, 0.50, 0.25).
+        /// </summary>
+        public float[]? FlinchBreakpoints { get; set; }
+
+        /// <summary>
         /// Optional base health override at Level 1 (0 stars).
         /// If null, creature uses vanilla base health.
         /// </summary>
@@ -123,6 +153,55 @@ namespace VikingFoes.Core
         public FoeDefinition AddOnHitAffliction(string effectNameOrId, float value, float duration, float chance = 1.0f)
         {
             OnHitAfflictions.Add(new FoeStatusAffliction(effectNameOrId, value, duration, chance));
+            return this;
+        }
+
+        public FoeDefinition WithVariants(params string[] variants)
+        {
+            if (variants == null) return this;
+            foreach (var v in variants)
+            {
+                if (!string.IsNullOrWhiteSpace(v))
+                {
+                    VariantPrefabs.Add(v.Trim());
+                }
+            }
+            return this;
+        }
+
+        public FoeDefinition SetBloodless(bool value = true)
+        {
+            IsBloodless = value;
+            return this;
+        }
+
+        public FoeDefinition SetConcussionImmune(bool value = true)
+        {
+            IsConcussionImmune = value;
+            return this;
+        }
+
+        public FoeDefinition SetExposeImmune(bool value = true)
+        {
+            IsExposeImmune = value;
+            return this;
+        }
+
+        public FoeDefinition SetFlinchImmune()
+        {
+            CanFlinch = false;
+            return this;
+        }
+
+        public FoeDefinition SetCanFlinch(bool value)
+        {
+            CanFlinch = value;
+            return this;
+        }
+
+        public FoeDefinition SetFlinchBreakpoints(params float[] breakpoints)
+        {
+            FlinchBreakpoints = breakpoints;
             return this;
         }
 

@@ -8,7 +8,7 @@
 
 ## Weapons
 
-- **Swords (1H)**: Fast primary 3-hit combo dealing slash damage with focused single-target damage and reduced cleave. Secondary thrust deals pierce damage. Parrying an attack temporarily empowers the secondary thrust with increased speed and pierce damage.
+- **Swords (1H)**: Fast primary 3-hit combo dealing slash damage with focused single-target damage and reduced cleave. Secondary thrust deals pierce damage.
 - **Axes (1H)**: Primary 3-hit combo dealing slash damage. Secondary overhead chop deals slash damage faster than vanilla and deals bonus chop damage to felled trees and fallen logs.
 - **Battleaxes (2H)**: Primary 3-hit combo dealing slash damage with wide sweeping cleave. Secondary pommel jab deals blunt damage with heavy stagger and knockback, and no longer deals chop damage.
 - **Clubs & Maces (1H)**: Primary 3-hit combo dealing blunt damage. Secondary uppercut deals blunt damage and heavily amplified damage against staggered enemies.
@@ -28,9 +28,17 @@
 
 ---
 
+## Combat Overhaul & Armor Durability
+
+- **Combat Mechanics (`02 - Combat Mechanics`)**: Registers the opinionated overhaul preset into `VikingLib` — decoupled Blunt poise/stagger, Slash bleed, Pierce `Exposed` openings, HP-breakpoint Flinch interrupts, `Geometric` cleave scaling, and stacking multi-slice Poison venom.
+- **Blocking & Guard (`03 - Blocking & Guard`)**: Linear block budget, `SE_ParryStance` timing window, upfront Raise / continuous Hold guard stamina drain, Tower Shield parry exclusion, and retaliatory shield/weapon poise damage.
+- **Armor & Durability (`04 - Armor & Durability`)**: Asymptotic `LinearEHP` physical-only armor mitigation, direct 1:1 normalized armor durability wear with tabulated Q1 per-piece armor and cape durabilities (`+25%`/upgrade), normalized shield wear, and reverse world-object tool wear with Too-Hard metallic clink SFX.
+
+---
+
 ## Configuration
 
-Every weapon and shield category can be toggled or tuned in-game via Configuration Manager, with settings synced from the server in multiplayer.
+Every combat system and weapon family (`01 - General` through `13 - Fists & Claws`) can be toggled or tuned in-game via Configuration Manager, with settings synced from the server in multiplayer. Fine-grained per-step damage, cleave, stagger, guard stamina, and spear model offset sliders are tucked behind Configuration Manager's **Advanced** toggle.
 
 ---
 

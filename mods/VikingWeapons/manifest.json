@@ -1,11 +1,11 @@
 {
-    "name":  "VikingWeapons",
-    "version_number":  "0.3.1",
-    "website_url":  "https://github.com/DigitalVikings/DigitalVikings-Valheim/tree/main/mods/VikingWeapons",
-    "description":  "Tactile melee weapon overhauls: forward underhand spear thrusts, secondary damage conversions, multi-target cleave, and animation pacing.",
-    "dependencies":  [
-                         "denikson-BepInExPack_Valheim-5.4.2202",
-                         "ValheimModding-Jotunn-2.20.1",
-                         "DigitalVikings-VikingLib-0.5.0"
-                     ]
+  "name": "VikingWeapons",
+  "version_number": "0.4.0",
+  "website_url": "https://github.com/DigitalVikings/DigitalVikings-Valheim/tree/main/mods/VikingWeapons",
+  "description": "Tactile melee weapon overhauls: forward underhand spear thrusts, secondary damage conversions, multi-target cleave, and animation pacing.",
+  "dependencies": [
+    "denikson-BepInExPack_Valheim-5.4.2202",
+    "ValheimModding-Jotunn-2.20.1",
+    "DigitalVikings-VikingLib-0.7.0"
+  ]
 }

@@ -77,6 +77,10 @@ namespace VikingLib.StatusEffects
             {
                 generated = GetWoundedIcon();
             }
+            else if (string.Equals(effectName, CanonicalStatusEffects.ExposedId, StringComparison.OrdinalIgnoreCase))
+            {
+                generated = GetExposedIcon();
+            }
 
             if (generated != null)
             {
@@ -583,6 +587,67 @@ namespace VikingLib.StatusEffects
                 tex.Apply();
                 var sprite = CreateSpriteFromTexture(tex);
                 if (sprite != null) _iconCache[CanonicalStatusEffects.WoundedId] = sprite;
+                return sprite;
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Generates a procedural amber-gold crosshair/diamond target icon for SE_Exposed.
+        /// </summary>
+        public static Sprite? GetExposedIcon()
+        {
+            if (_iconCache.TryGetValue(CanonicalStatusEffects.ExposedId, out var existing) && existing != null)
+            {
+                return existing;
+            }
+
+            try
+            {
+                int size = 32;
+                var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+                Color gold = new Color(0.98f, 0.75f, 0.14f, 1f);     // Amber gold #FBBF24
+                Color dark = new Color(0.47f, 0.21f, 0.06f, 1f);     // Dark amber #78350F
+                Color bright = new Color(1.00f, 0.95f, 0.70f, 1f);   // Bright core
+
+                for (int y = 0; y < size; y++)
+                {
+                    for (int x = 0; x < size; x++)
+                    {
+                        float dx = Mathf.Abs(x - 15.5f);
+                        float dy = Mathf.Abs(y - 15.5f);
+                        float manhattan = dx + dy;
+
+                        bool isOuterDiamond = manhattan >= 9.0f && manhattan <= 11.5f;
+                        bool isBorderDiamond = (manhattan >= 8.0f && manhattan < 9.0f) || (manhattan > 11.5f && manhattan <= 12.5f);
+                        bool isCrosshair = (dx < 1.2f && dy >= 4.0f && dy <= 14.0f) || (dy < 1.2f && dx >= 4.0f && dx <= 14.0f);
+                        bool isCenter = (dx * dx + dy * dy) <= 6.25f;
+
+                        if (isCenter)
+                        {
+                            tex.SetPixel(x, y, bright);
+                        }
+                        else if (isOuterDiamond || isCrosshair)
+                        {
+                            tex.SetPixel(x, y, gold);
+                        }
+                        else if (isBorderDiamond)
+                        {
+                            tex.SetPixel(x, y, dark);
+                        }
+                        else
+                        {
+                            tex.SetPixel(x, y, Color.clear);
+                        }
+                    }
+                }
+
+                tex.Apply();
+                var sprite = CreateSpriteFromTexture(tex);
+                if (sprite != null) _iconCache[CanonicalStatusEffects.ExposedId] = sprite;
                 return sprite;
             }
             catch

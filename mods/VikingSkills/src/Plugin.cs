@@ -16,7 +16,7 @@ namespace VikingSkills
     {
         public const string ModGuid = "com.digitalvikings.vikingskills";
         public const string ModName = "VikingSkills";
-        public const string ModVersion = "0.3.0";
+        public const string ModVersion = "0.3.1";
 
         internal static ManualLogSource Log = null!;
         private Harmony _harmony = null!;

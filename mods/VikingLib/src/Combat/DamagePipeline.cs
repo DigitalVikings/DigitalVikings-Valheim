@@ -37,20 +37,41 @@ namespace VikingLib.Combat
 
         private static readonly Dictionary<DamagePhase, List<PrioritizedHandler>> _phaseHandlers = new();
 
+        private static readonly Stack<DamageContext> _contextStack = new();
+        private static readonly Stack<HitData.DamageModifier> _modifierStack = new();
+        private static readonly Queue<DamageTrace> _deferredTraces = new();
+
         /// <summary>
         /// Indicates whether VikingLib is currently executing a pipeline pass on the active thread.
         /// </summary>
-        public static bool IsActive => CurrentContext != null;
+        public static bool IsActive => _contextStack.Count > 0;
 
         /// <summary>
-        /// The currently active DamageContext being processed.
+        /// The currently active DamageContext being processed (supports re-entrant reaction hits).
         /// </summary>
-        public static DamageContext? CurrentContext { get; private set; }
+        public static DamageContext? CurrentContext => _contextStack.Count > 0 ? _contextStack.Peek() : null;
 
         /// <summary>
         /// The significant DamageModifier calculated for the current hit, used for native damage text color.
         /// </summary>
-        public static HitData.DamageModifier CurrentSignificantModifier { get; internal set; } = HitData.DamageModifier.Normal;
+        public static HitData.DamageModifier CurrentSignificantModifier
+        {
+            get => _modifierStack.Count > 0 ? _modifierStack.Peek() : HitData.DamageModifier.Normal;
+            internal set
+            {
+                if (_modifierStack.Count > 0)
+                {
+                    _modifierStack.Pop();
+                    _modifierStack.Push(value);
+                }
+            }
+        }
+
+        private static void PushContext(DamageContext ctx)
+        {
+            _contextStack.Push(ctx);
+            _modifierStack.Push(HitData.DamageModifier.Normal);
+        }
 
         /// <summary>
         /// The most recent damage trace captured, available for in-game inspection.
@@ -99,6 +120,11 @@ namespace VikingLib.Combat
         /// Fired when an attack is successfully parried.
         /// </summary>
         public static event Action<Character, Character, HitData>? OnParry;
+
+        /// <summary>
+        /// Fired when an incoming attack is blocked (or parried). Parameters: (defender, attacker, hit, isParry).
+        /// </summary>
+        public static event Action<Character, Character?, HitData, bool>? OnBlock;
 
         /// <summary>
         /// Fired when an incoming attack is evaded via dodge invulnerability.
@@ -171,9 +197,10 @@ namespace VikingLib.Combat
         public static void ApplyStepOnHitStatusEffect(DamageContext ctx) => DefaultPhaseHandlers.ApplyStepOnHitStatusEffect(ctx);
 
         /// <summary>
-        /// Evaluates and applies the physical triad Pierce Precision multiplier (Tier 3) to melee pierce damage on the context.
+        /// Evaluates and consumes the Exposed debuff on a target when struck by player Pierce damage (melee or ranged),
+        /// applying the deterministic Vital Strike multiplier.
         /// </summary>
-        public static void ApplyPiercePrecision(DamageContext ctx) => DefaultPhaseHandlers.ApplyPiercePrecision(ctx);
+        public static void ApplyPierceExposed(DamageContext ctx) => DefaultPhaseHandlers.ApplyPierceExposed(ctx);
 
         /// <summary>
         /// Evaluates post-mitigation slash damage and inflicts a Multi-Slice Bleed status effect slice over 10s.
@@ -209,7 +236,7 @@ namespace VikingLib.Combat
             PopulateWeaponTraceMetadata(trace, attacker, hit);
 
             var ctx = new DamageContext(hit, attacker, target, trace);
-            CurrentContext = ctx;
+            PushContext(ctx);
 
             ExecutePipeline(ctx);
             return ctx;
@@ -228,7 +255,7 @@ namespace VikingLib.Combat
             PopulateWeaponTraceMetadata(trace, attacker, hit);
 
             var ctx = new DamageContext(hit, attacker, piece, trace);
-            CurrentContext = ctx;
+            PushContext(ctx);
 
             ExecutePipeline(ctx);
             return ctx;
@@ -250,7 +277,7 @@ namespace VikingLib.Combat
 
             var defense = EntityDefenseRegistry.GetDefense(destructible);
             var ctx = new DamageContext(hit, attacker, destructible, defense, trace);
-            CurrentContext = ctx;
+            PushContext(ctx);
 
             ExecutePipeline(ctx);
             return ctx;
@@ -268,7 +295,7 @@ namespace VikingLib.Combat
             PopulateWeaponTraceMetadata(trace, attacker, hit);
 
             var ctx = new DamageContext(hit, attacker, (IDestructible?)null, new EntityDefenseData(), trace);
-            CurrentContext = ctx;
+            PushContext(ctx);
 
             ExecutePipeline(ctx);
             FinalizeHit(ctx);
@@ -280,6 +307,7 @@ namespace VikingLib.Combat
             if (trace == null || attacker == null) return;
 
             trace.AttackerLevel = attacker.GetLevel();
+            trace.InitialPush = Mathf.Max(0f, hit.m_pushForce);
             if (!attacker.IsPlayer() && trace.AttackerLevel > 1)
             {
                 trace.CreatureLevelMultiplier = 1f + (trace.AttackerLevel - 1) * 0.5f;
@@ -287,9 +315,25 @@ namespace VikingLib.Combat
 
             ItemDrop.ItemData? weapon = null;
             AttackStepModifiers? stepMods = null;
+            WeaponAttackInfo? capturedAtkInfo = null;
 
             if (WeaponAttackRegistry.TryGetHitAttack(hit, out var atkInfo))
             {
+                capturedAtkInfo = atkInfo;
+                if (atkInfo.IsReaction)
+                {
+                    trace.IsReaction = true;
+                    trace.AttackStepKey = atkInfo.StepKey;
+                    trace.AttackDisplayName = atkInfo.DisplayName;
+                    if (atkInfo.Weapon?.m_shared != null)
+                    {
+                        trace.WeaponName = Localization.instance != null
+                            ? Localization.instance.Localize(atkInfo.Weapon.m_shared.m_name)
+                            : atkInfo.Weapon.m_shared.m_name;
+                    }
+                    return;
+                }
+
                 weapon = atkInfo.Weapon;
                 trace.AttackStepKey = atkInfo.StepKey;
                 stepMods = atkInfo.Profile.GetStep(atkInfo.StepKey);
@@ -324,6 +368,13 @@ namespace VikingLib.Combat
                     : weapon.m_shared.m_name;
                 trace.WeaponBaseDamage = weapon.GetDamage();
                 trace.SkillType = weapon.m_shared.m_skillType;
+                if (weapon.m_shared != null)
+                {
+                    bool isSecondaryAttack = string.Equals(trace.AttackStepKey, "secondary", StringComparison.OrdinalIgnoreCase);
+                    Attack? activeAttack = isSecondaryAttack ? weapon.m_shared.m_secondaryAttack : weapon.m_shared.m_attack;
+                    float forceMult = activeAttack != null && activeAttack.m_forceMultiplier > 0f ? activeAttack.m_forceMultiplier : 1f;
+                    trace.WeaponBasePush = Mathf.Max(0f, weapon.m_shared.m_attackForce * forceMult);
+                }
                 if (attacker is Player player)
                 {
                     trace.SkillLevel = player.GetSkillLevel(trace.SkillType);
@@ -384,7 +435,27 @@ namespace VikingLib.Combat
                 }
             }
 
-            if (DamageRollPipeline.LastRoll != null && DamageRollPipeline.LastRoll.Attacker == attacker)
+            if (capturedAtkInfo?.Ammo?.m_shared != null)
+            {
+                trace.AmmoName = Localization.instance != null
+                    ? Localization.instance.Localize(capturedAtkInfo.Ammo.m_shared.m_name)
+                    : capturedAtkInfo.Ammo.m_shared.m_name;
+                trace.AmmoBaseDamage = capturedAtkInfo.Ammo.GetDamage();
+                trace.AmmoBasePush = Mathf.Max(0f, capturedAtkInfo.Ammo.m_shared.m_attackForce);
+            }
+
+            if (capturedAtkInfo != null && capturedAtkInfo.HasCapturedRoll)
+            {
+                trace.RollLowerBound = capturedAtkInfo.CapturedRollLower;
+                trace.RollUpperBound = capturedAtkInfo.CapturedRollUpper;
+                trace.SkillRollFactor = capturedAtkInfo.CapturedRollFactor;
+                trace.RollSteps.Clear();
+                if (capturedAtkInfo.CapturedRollSteps != null)
+                {
+                    trace.RollSteps.AddRange(capturedAtkInfo.CapturedRollSteps);
+                }
+            }
+            else if (DamageRollPipeline.LastRoll != null && DamageRollPipeline.LastRoll.Attacker == attacker)
             {
                 trace.RollLowerBound = DamageRollPipeline.LastRoll.LowerBound;
                 trace.RollUpperBound = DamageRollPipeline.LastRoll.UpperBound;
@@ -399,6 +470,11 @@ namespace VikingLib.Combat
                 {
                     trace.SkillRollFactor = hit.GetTotalDamage() / baseTotal;
                 }
+            }
+
+            if (trace.WeaponBasePush <= 0.01f && trace.InitialPush > 0.01f && trace.SkillRollFactor > 0.01f)
+            {
+                trace.WeaponBasePush = trace.InitialPush / trace.SkillRollFactor;
             }
         }
 
@@ -475,6 +551,16 @@ namespace VikingLib.Combat
             }
         }
 
+        internal static void RaiseBlock(Character defender, Character? attacker, HitData hit, bool isParry)
+        {
+            if (OnBlock == null) return;
+            foreach (var d in OnBlock.GetInvocationList())
+            {
+                try { ((Action<Character, Character?, HitData, bool>)d)(defender, attacker, hit, isParry); }
+                catch (Exception ex) { VikingLibPlugin.Log.LogError($"[VikingLib] OnBlock subscriber threw: {ex}"); }
+            }
+        }
+
         internal static void RaiseDodge(Character defender, Character? attacker, HitData hit)
         {
             if (OnDodge == null) return;
@@ -534,31 +620,48 @@ namespace VikingLib.Combat
 
                 if (ctx.Trace != null)
                 {
-                    LastTrace = ctx.Trace;
-                    string report = ctx.Trace.ToFormattedReport();
-
-                    // Print formatted report directly to BepInEx Log and Console
-                    VikingLibPlugin.Log.LogInfo(report);
-
-                    // Optionally display short summary in player in-game chat/message (only for tangible targets)
-                    if (ModConfig.ShowCombatChatFeedback.Value && ctx.Attacker is Player &&
-                        (ctx.Target != null || ctx.DestructibleTarget != null || ctx.TargetPiece != null))
+                    bool isNested = _contextStack.Count > 1;
+                    if (isNested)
                     {
-                        string msg = $"[VikingLib] Dealt {ctx.GetTotalDamage():F1} dmg to {ctx.Trace.TargetName}";
-                        if (ctx.Flags.HasFlag(DamageFlags.CriticalHit)) msg += " (CRIT!)";
-                        MessageHud.instance?.ShowMessage(MessageHud.MessageType.TopLeft, msg);
+                        _deferredTraces.Enqueue(ctx.Trace);
                     }
-
-                    OnHitTraced?.Invoke(ctx.Trace);
+                    else
+                    {
+                        EmitTrace(ctx, ctx.Trace);
+                    }
                 }
             }
             finally
             {
-                if (CurrentContext == ctx)
+                if (_contextStack.Count > 0 && _contextStack.Peek() == ctx)
                 {
-                    CurrentContext = null;
+                    _contextStack.Pop();
+                    if (_modifierStack.Count > 0) _modifierStack.Pop();
+                }
+
+                // Drain nested reaction logs only after the parent hit has finished and logged
+                if (_contextStack.Count == 0 && _deferredTraces.Count > 0)
+                {
+                    while (_deferredTraces.Count > 0)
+                    {
+                        var deferred = _deferredTraces.Dequeue();
+                        LastTrace = deferred;
+                        VikingLibPlugin.Log.LogInfo(deferred.ToFormattedReport());
+                        OnHitTraced?.Invoke(deferred);
+                    }
                 }
             }
+        }
+
+        private static void EmitTrace(DamageContext ctx, DamageTrace trace)
+        {
+            LastTrace = trace;
+            string report = trace.ToFormattedReport();
+
+            // Print formatted report directly to BepInEx Log and Console
+            VikingLibPlugin.Log.LogInfo(report);
+
+            OnHitTraced?.Invoke(trace);
         }
 
         public static bool ShouldLogCombatTrace(Character? attacker, Character? target)

@@ -23,7 +23,7 @@ namespace VikingLib.Patches
 
         public static void UseToolStamina(Character character, float amount)
         {
-            if (character != null && ModConfig.ModEnabled.Value && ModConfig.EnableCharacterStats.Value)
+            if (character != null)
             {
                 amount = CharacterStatManager.GetEffectiveActionCost(amount, character, CharacterStatType.ToolStaminaEfficiency);
             }
@@ -72,7 +72,7 @@ namespace VikingLib.Patches
         [HarmonyPrefix]
         public static void Prefix(Player __instance, ref float dt, bool forceUpdate)
         {
-            if (forceUpdate || dt <= 0f || !ModConfig.ModEnabled.Value || !ModConfig.EnableCharacterStats.Value) return;
+            if (forceUpdate || dt <= 0f) return;
             if (__instance != Player.m_localPlayer) return;
 
             float duration = CharacterStatManager.GetStat(__instance, CharacterStatType.FoodDurationMultiplier);
@@ -95,7 +95,7 @@ namespace VikingLib.Patches
         [HarmonyPrefix]
         public static void Prefix(Attack __instance, Humanoid character)
         {
-            if (!ModConfig.ModEnabled.Value || !ModConfig.EnableCharacterStats.Value || character == null) return;
+            if (character == null) return;
             if (__instance.m_attackType != Attack.AttackType.Horizontal && __instance.m_attackType != Attack.AttackType.Vertical) return;
 
             float reach = CharacterStatManager.GetStat(character, CharacterStatType.MeleeReach);
@@ -119,7 +119,6 @@ namespace VikingLib.Patches
         public static void Prefix(Character __instance, HitData hit)
         {
             if (hit == null || hit.m_hitType != HitData.HitType.Fall) return;
-            if (!ModConfig.ModEnabled.Value || !ModConfig.EnableCharacterStats.Value) return;
 
             float taken = CharacterStatManager.GetStat(__instance, CharacterStatType.ResistanceFall);
             if (Mathf.Abs(taken - 1f) > 0.001f)
@@ -148,7 +147,7 @@ namespace VikingLib.Patches
 
         public static DurabilitySnapshot? Capture(Humanoid? humanoid)
         {
-            if (humanoid == null || !ModConfig.ModEnabled.Value || !ModConfig.EnableCharacterStats.Value) return null;
+            if (humanoid == null) return null;
             if (!humanoid.IsOwner()) return null;
 
             float eff = CharacterStatManager.GetStat(humanoid, CharacterStatType.DurabilityEfficiency);

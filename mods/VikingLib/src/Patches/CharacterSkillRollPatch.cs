@@ -15,7 +15,7 @@ namespace VikingLib.Patches
         [HarmonyPrefix]
         public static bool PrefixCharacter(Character __instance, Skills.SkillType skill, ref float __result)
         {
-            if (ModConfig.ModEnabled.Value && __instance != null)
+            if (__instance != null)
             {
                 __result = DamageRollPipeline.RollFactor(__instance, skill);
                 return false;
@@ -27,7 +27,7 @@ namespace VikingLib.Patches
         [HarmonyPrefix]
         public static bool PrefixPlayer(Player __instance, Skills.SkillType skill, ref float __result)
         {
-            if (ModConfig.ModEnabled.Value && __instance != null)
+            if (__instance != null)
             {
                 __result = DamageRollPipeline.RollFactor(__instance, skill);
                 return false;

@@ -135,8 +135,8 @@ namespace VikingLib.Combat.Stagger
         /// </summary>
         public static float CalculateBaseFormula(float maxHealth)
         {
-            float k = ModConfig.CreatureStaggerCoefficient?.Value ?? 7.0f;
-            if (k <= 0.001f) k = 7.0f;
+            float k = Defense.Layers.CombatRulesRegistry.CreatureStaggerCoefficient;
+            if (k <= 0.001f) k = 6.0f;
             return k * Mathf.Sqrt(Mathf.Max(1f, maxHealth));
         }
 

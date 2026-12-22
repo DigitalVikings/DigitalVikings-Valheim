@@ -22,6 +22,9 @@ namespace VikingWeapons.Configuration
             s_migratedAny = false;
 
             InitGeneral(config);
+            InitCombatMechanics(config);
+            InitBlockingGuard(config);
+            InitArmorDurability(config);
             InitSwords(config);
             InitAxes(config);
             InitBattleaxes(config);
@@ -31,7 +34,6 @@ namespace VikingWeapons.Configuration
             InitSpears(config);
             InitKnives(config);
             InitFists(config);
-            InitShields(config);
 
             ConfigHelper.SaveIfMigrated(config, s_migratedAny);
             PurgeHistoricalKeys(config);
@@ -40,6 +42,7 @@ namespace VikingWeapons.Configuration
             config.SettingChanged += (_, _) =>
             {
                 Families.WeaponFamilyOverhauls.RegisterAll();
+                Combat.CombatOverhaulPreset.Apply();
             };
         }
 
@@ -52,14 +55,14 @@ namespace VikingWeapons.Configuration
                 true,
                 "Master toggle for VikingWeapons.",
                 order: 100,
-                legacySection: "0. General"
+                legacySections: new[] { "0. General" }
             );
             EnableCombatFeedbackCues = Bind(
                 config,
                 SectionGeneral,
                 "EnableCombatFeedbackCues",
                 true,
-                "Enables subtle audio and visual cues for Sword Riposte and Mace Stagger Executioner.",
+                "Enables subtle audio and visual cues for Mace Stagger Executioner.",
                 order: 90,
                 isAdminOnly: false
             );
@@ -74,8 +77,8 @@ namespace VikingWeapons.Configuration
             int order = 0,
             AcceptableValueBase? acceptableValues = null,
             bool isAdminOnly = true,
-            string? legacySection = null,
-            string? legacySection2 = null)
+            bool isAdvanced = false,
+            params string[] legacySections)
         {
             var entry = ConfigHelper.Bind(
                 config,
@@ -88,8 +91,8 @@ namespace VikingWeapons.Configuration
                 order: order,
                 acceptableValues: acceptableValues,
                 isAdminOnly: isAdminOnly,
-                legacySection ?? string.Empty,
-                legacySection2 ?? string.Empty
+                isAdvanced: isAdvanced,
+                legacySections: legacySections
             );
             s_boundDefinitions.Add(entry.Definition);
             return entry;
@@ -127,7 +130,9 @@ namespace VikingWeapons.Configuration
                         kvp.Key.Section.StartsWith("6. ") ||
                         kvp.Key.Section.StartsWith("7. ") ||
                         kvp.Key.Section.StartsWith("8. ") ||
-                        kvp.Key.Section.StartsWith("9. "))
+                        kvp.Key.Section.StartsWith("9. ") ||
+                        kvp.Key.Section == "12 - Combat Overhaul" ||
+                        kvp.Key.Section == "11 - Shields")
                     {
                         orphanedToRemove.Add(kvp.Key);
                     }

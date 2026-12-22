@@ -4,7 +4,6 @@ using HarmonyLib;
 using UnityEngine;
 using VikingLib.Combat.Attacks;
 using VikingLib.Equipment;
-using VikingWeapons.Combat;
 using VikingWeapons.Configuration;
 
 namespace VikingWeapons.Patches
@@ -14,7 +13,6 @@ namespace VikingWeapons.Patches
     /// (e.g. faster Axe & Club secondary attacks, sword speed compensation, and snappy spear pokes).
     /// Intercepts both Attack.Start and CharacterAnimEvent.Speed to prevent embedded animation
     /// clip speed events (such as sword_secondary's slow-motion 0.2x curve) from overriding speed.
-    /// Also manages 2-stage secondary chains (claw kick -> pounce) and riposte execution.
     /// </summary>
     [HarmonyPatch]
     public static class WeaponAttackSpeedPatch
@@ -43,15 +41,6 @@ namespace VikingWeapons.Patches
 
             if (isSecondary)
             {
-                if (EquipmentRegistry.IsFamily(weapon, EquipmentIds.Sword1H) &&
-                    ModConfig.SwordOverhaulEnabled.Value &&
-                    ModConfig.SwordRiposteEnabled.Value &&
-                    WeaponSecondaryStateManager.IsRiposteEligible(character))
-                {
-                    WeaponSecondaryStateManager.ConsumeRiposte(character, __instance);
-                    CombatFeedbackCues.FadeOutRiposteGlow(character, 0.85f);
-                }
-
                 if (EquipmentRegistry.Resolve(weapon) is WieldableArchetype wieldable)
                 {
                     MultiplyAnimSpeed(zanim, wieldable.GetAttackSpeedMultiplier(character, weapon, __instance, isSecondary: true));
@@ -86,13 +75,6 @@ namespace VikingWeapons.Patches
             }
 
             return true;
-        }
-
-        [HarmonyPatch(typeof(Attack), nameof(Attack.Stop))]
-        [HarmonyPostfix]
-        public static void PostfixAttackStop(Attack __instance)
-        {
-            WeaponSecondaryStateManager.ClearRiposteAttack(__instance);
         }
 
         private static void MultiplyAnimSpeed(ZSyncAnimation zanim, float factor)

@@ -25,7 +25,9 @@ namespace VikingLib.Combat
         public bool IsCancelled { get; private set; }
         public bool IsPreview { get; set; }
 
+        [Obsolete("Deprecated: random critical strike stats have been removed from VikingLib.")]
         public float CritChance { get; set; }
+        [Obsolete("Deprecated: random critical strike stats have been removed from VikingLib.")]
         public float CritMultiplier { get; set; } = 1.5f;
 
         public float ArmorPenetrationFlat { get; set; }
@@ -52,6 +54,22 @@ namespace VikingLib.Combat
         /// True in Phase 6 (PostHitProcs) when this hit pushed the target over its stagger threshold.
         /// </summary>
         public bool CausedStagger { get; internal set; }
+
+        /// <summary>
+        /// True if Phase 2 Block resolution already handled defender stagger for this hit,
+        /// preventing double stagger when penetrating block damage enters ApplyDamage.
+        /// </summary>
+        public bool BlockHandledStagger { get; internal set; }
+
+        /// <summary>
+        /// True if this hit crossed an HP pain breakpoint and triggered or refreshed a brief Flinch.
+        /// </summary>
+        public bool TriggeredFlinch { get; internal set; }
+
+        /// <summary>
+        /// Target health captured before ApplyDamage executes, used by FlinchManager breakpoint checks.
+        /// </summary>
+        internal float TargetHealthBeforeHit { get; set; }
 
         /// <summary>
         /// Holds poise and stagger diagnostic information for combat telemetry.
@@ -432,8 +450,8 @@ namespace VikingLib.Combat
             float effectiveArmor = armor * Mathf.Clamp01(1f - ArmorPenetrationPercent) - ArmorPenetrationFlat;
             effectiveArmor = Mathf.Max(0f, effectiveArmor);
 
-            var activeModel = ModConfig.ArmorModel.Value;
-            float k = Mathf.Max(1.0f, ModConfig.ArmorScaleConstant.Value);
+            var activeModel = Combat.Defense.Layers.CombatRulesRegistry.ArmorModel;
+            float k = Mathf.Max(1.0f, Combat.Defense.Layers.CombatRulesRegistry.ArmorScaleConstant);
             float totalEfficiency = 0f;
             float scaledArmor = 0f;
             bool isQuadratic = false;

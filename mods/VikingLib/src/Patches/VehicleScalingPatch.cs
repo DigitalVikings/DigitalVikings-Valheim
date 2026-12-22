@@ -22,7 +22,6 @@ namespace VikingLib.Patches
 
         internal static Player? GetHelmsman(Ship ship)
         {
-            if (!ModConfig.ModEnabled.Value || !ModConfig.EnableCharacterStats.Value) return null;
             if (ship == null || ship.m_shipControlls == null) return null;
 
             long userId = ship.m_shipControlls.GetUser();
@@ -114,8 +113,6 @@ namespace VikingLib.Patches
         public static void Prefix(Vagon __instance, out float __state)
         {
             __state = __instance.m_itemWeightMassFactor;
-
-            if (!ModConfig.ModEnabled.Value || !ModConfig.EnableCharacterStats.Value) return;
 
             var attached = AttachedObjectRef(__instance);
             if (attached == null) return;

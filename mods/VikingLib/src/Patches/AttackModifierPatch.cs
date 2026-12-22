@@ -7,6 +7,7 @@ using HarmonyLib;
 using UnityEngine;
 using VikingLib.Combat;
 using VikingLib.Combat.Attacks;
+using VikingLib.Combat.Roll;
 using VikingLib.Configuration;
 
 namespace VikingLib.Patches
@@ -23,16 +24,31 @@ namespace VikingLib.Patches
         [ThreadStatic]
         private static WeaponAttackInfo? _currentProjectileAttack;
 
+        [ThreadStatic]
+        private static bool _trackingEnemySwing;
+
+        [ThreadStatic]
+        private static bool _enemySwingHitCharacter;
+
+        [ThreadStatic]
+        internal static bool SwingHitDestructible;
+
+        private static readonly AccessTools.FieldRef<Attack, ItemDrop.ItemData> _attackAmmoItemRef =
+            AccessTools.FieldRefAccess<Attack, ItemDrop.ItemData>("m_ammoItem");
+
+        private static readonly AccessTools.FieldRef<Attack, float> _attackDrawPctRef =
+            AccessTools.FieldRefAccess<Attack, float>("m_attackDrawPercentage");
+
         /// <summary>
         /// Neutralizes vanilla m_damageMultiplier inside Attack.ModifyDamage and registers attack info.
         /// </summary>
         [HarmonyPatch(typeof(Attack), "ModifyDamage")]
         [HarmonyPrefix]
-        public static void PrefixModifyDamage(Attack __instance, HitData hitData, out float __state)
+        public static void PrefixModifyDamage(Attack __instance, HitData hitData, ref float damageFactor, out float __state)
         {
             __state = __instance.m_damageMultiplier;
 
-            if (!ModConfig.ModEnabled.Value || hitData == null) return;
+            if (hitData == null) return;
 
             // Neutralize native multiplier so vanilla does not pre-bake it into HitData
             __instance.m_damageMultiplier = 1.0f;
@@ -87,16 +103,74 @@ namespace VikingLib.Patches
             // Scale base damage directly on HitData at attack origin for this specific attack step
             ApplyAttackStepBaseDamage(ref hitData.m_damage, stepMods);
 
+            ItemDrop.ItemData? ammo = _attackAmmoItemRef(__instance);
+            string ammoPrefabId = ammo?.m_dropPrefab != null
+                ? ammo.m_dropPrefab.name
+                : (ammo?.m_shared != null ? (ammo.m_shared.m_name ?? "") : "");
+
+            bool hasCapturedRoll = false;
+            float capturedRollFactor = 1.0f;
+            float capturedRollLower = 0f;
+            float capturedRollUpper = 0f;
+            List<RollStepRecord>? capturedRollSteps = null;
+            if (DamageRollPipeline.LastRoll != null && DamageRollPipeline.LastRoll.Attacker == character)
+            {
+                hasCapturedRoll = true;
+                capturedRollFactor = DamageRollPipeline.LastRoll.RolledFactor;
+                capturedRollLower = DamageRollPipeline.LastRoll.LowerBound;
+                capturedRollUpper = DamageRollPipeline.LastRoll.UpperBound;
+                capturedRollSteps = new List<RollStepRecord>(DamageRollPipeline.LastRoll.Steps);
+            }
+
+            bool isBowDraw = __instance.m_bowDraw;
+            float bowDrawPct = isBowDraw ? Mathf.Clamp01(_attackDrawPctRef(__instance)) : 1.0f;
+            if (isBowDraw)
+            {
+                // Keep Out as pure (Bow + Ammo) * skillRoll; Phase 1 applies Bow Draw as a Tier 3 multiplier
+                if (hasCapturedRoll)
+                {
+                    damageFactor = capturedRollFactor;
+                }
+                else if (bowDrawPct > 0.001f)
+                {
+                    damageFactor /= bowDrawPct;
+                }
+
+                float forceMult = __instance.m_forceMultiplier > 0f ? __instance.m_forceMultiplier : 1f;
+                float rawPush = ((weapon?.m_shared?.m_attackForce ?? 0f) * forceMult) + (ammo?.m_shared?.m_attackForce ?? 0f);
+                hitData.m_pushForce = rawPush * damageFactor;
+            }
+
             if (WeaponAttackRegistry.TryGetHitAttack(hitData, out var existingInfo))
             {
                 existingInfo.StepKey = stepKey;
                 existingInfo.DisplayName = displayName;
                 existingInfo.Weapon = weapon;
                 existingInfo.Profile = profile;
+                existingInfo.Ammo = ammo;
+                existingInfo.AmmoPrefabId = ammoPrefabId;
+                existingInfo.HasCapturedRoll = hasCapturedRoll;
+                existingInfo.CapturedRollFactor = capturedRollFactor;
+                existingInfo.CapturedRollLower = capturedRollLower;
+                existingInfo.CapturedRollUpper = capturedRollUpper;
+                existingInfo.CapturedRollSteps = capturedRollSteps;
+                existingInfo.IsBowDraw = isBowDraw;
+                existingInfo.BowDrawPercentage = bowDrawPct;
             }
             else
             {
-                var info = new WeaponAttackInfo(stepKey, displayName, weapon, profile);
+                var info = new WeaponAttackInfo(stepKey, displayName, weapon, profile)
+                {
+                    Ammo = ammo,
+                    AmmoPrefabId = ammoPrefabId,
+                    HasCapturedRoll = hasCapturedRoll,
+                    CapturedRollFactor = capturedRollFactor,
+                    CapturedRollLower = capturedRollLower,
+                    CapturedRollUpper = capturedRollUpper,
+                    CapturedRollSteps = capturedRollSteps,
+                    IsBowDraw = isBowDraw,
+                    BowDrawPercentage = bowDrawPct
+                };
                 WeaponAttackRegistry.RegisterHitAttack(hitData, info);
             }
         }
@@ -116,10 +190,7 @@ namespace VikingLib.Patches
         public static void PrefixDoAreaAttack(Attack __instance, out float __state)
         {
             __state = __instance.m_lastChainDamageMultiplier;
-            if (ModConfig.ModEnabled.Value)
-            {
-                __instance.m_lastChainDamageMultiplier = 1.0f;
-            }
+            __instance.m_lastChainDamageMultiplier = 1.0f;
         }
 
         [HarmonyPatch(typeof(Attack), "DoAreaAttack")]
@@ -135,7 +206,7 @@ namespace VikingLib.Patches
         /// </summary>
         public static float GetMeleeComboMultiplier()
         {
-            return ModConfig.ModEnabled.Value ? 1.0f : 2.0f;
+            return 1.0f;
         }
 
         /// <summary>
@@ -144,11 +215,29 @@ namespace VikingLib.Patches
         /// </summary>
         public static bool ShouldVanillaLowerDamagePerHit(Attack attack)
         {
-            if (ModConfig.ModEnabled.Value)
+            return false;
+        }
+
+        /// <summary>
+        /// Tracks whether the current melee/area swing has already applied its deduplicated
+        /// vanilla-preset weapon durability drain in TerminalLayer.
+        /// </summary>
+        public static bool SwingAppliedVanillaWear { get; set; }
+
+        /// <summary>
+        /// Always suppresses vanilla Attack.DoMeleeAttack / DoAreaAttack flat durability drain
+        /// when the swing struck at least one IDestructible target, so TerminalLayer owns
+        /// melee weapon/tool durability wear across both Vanilla and Overhaul modes.
+        /// (Terrain-only hits and ranged shots remain on vanilla.)
+        /// </summary>
+        public static bool ShouldApplyVanillaMeleeDurability(ItemDrop.ItemData.SharedData shared)
+        {
+            if (shared == null || !shared.m_useDurability) return false;
+            if (SwingHitDestructible)
             {
                 return false;
             }
-            return attack.m_lowerDamagePerHit;
+            return true;
         }
 
         /// <summary>
@@ -158,7 +247,8 @@ namespace VikingLib.Patches
         /// </summary>
         public static void AssignHitTargetCount(Attack attack, HitData hitData, List<Attack.HitPoint> hitPoints, IDestructible? target, Attack.HitPoint hitPoint)
         {
-            if (!ModConfig.ModEnabled.Value || hitData == null || hitPoints == null || attack == null) return;
+            if (target != null) SwingHitDestructible = true;
+            if (hitData == null || hitPoints == null || attack == null) return;
 
             bool isPickaxe = attack.m_pickaxeSpecial;
             int pickaxeChunkCount = 0;
@@ -174,7 +264,7 @@ namespace VikingLib.Patches
                 }
             }
 
-            bool includeTerrain = ModConfig.TerrainReducesCleaveDamage.Value;
+            bool includeTerrain = Combat.Defense.Layers.CombatRulesRegistry.TerrainReducesCleaveDamage;
 
             // Count valid hit targets: IDestructibles, and optionally Heightmap if configured
             var validHitPoints = new List<Attack.HitPoint>();
@@ -255,12 +345,12 @@ namespace VikingLib.Patches
         /// </summary>
         public static void LogTerrainHit(Attack attack, GameObject terrainGo, Attack.HitPoint hitPoint, List<Attack.HitPoint> hitPoints)
         {
-            if (!ModConfig.ModEnabled.Value || attack == null || terrainGo == null || hitPoints == null) return;
+            if (attack == null || terrainGo == null || hitPoints == null) return;
 
             var attacker = HumanoidAttackHelper.GetCharacter(attack);
             if (!DamagePipeline.ShouldLogCombatTrace(attacker, null)) return;
 
-            bool includeTerrain = ModConfig.TerrainReducesCleaveDamage.Value;
+            bool includeTerrain = Combat.Defense.Layers.CombatRulesRegistry.TerrainReducesCleaveDamage;
 
             var validHitPoints = new List<Attack.HitPoint>();
             for (int i = 0; i < hitPoints.Count; i++)
@@ -404,6 +494,8 @@ namespace VikingLib.Patches
             var comboHelper = AccessTools.Method(typeof(AttackModifierPatch), nameof(GetMeleeComboMultiplier));
             var lowerDmgField = AccessTools.Field(typeof(Attack), nameof(Attack.m_lowerDamagePerHit));
             var shouldLowerMethod = AccessTools.Method(typeof(AttackModifierPatch), nameof(ShouldVanillaLowerDamagePerHit));
+            var useDurabilityField = AccessTools.Field(typeof(ItemDrop.ItemData.SharedData), nameof(ItemDrop.ItemData.SharedData.m_useDurability));
+            var shouldDurabilityMethod = AccessTools.Method(typeof(AttackModifierPatch), nameof(ShouldApplyVanillaMeleeDurability));
             var getCountMethod = AccessTools.PropertyGetter(typeof(List<Attack.HitPoint>), nameof(List<Attack.HitPoint>.Count));
             var getDestructibleMethod = AccessTools.Method(typeof(GameObject), nameof(GameObject.GetComponent), Type.EmptyTypes, new[] { typeof(IDestructible) });
             var getHeightmapMethod = AccessTools.Method(typeof(GameObject), nameof(GameObject.GetComponent), Type.EmptyTypes, new[] { typeof(Heightmap) });
@@ -459,6 +551,12 @@ namespace VikingLib.Patches
                 if (list[i].LoadsField(lowerDmgField))
                 {
                     list[i] = new CodeInstruction(OpCodes.Call, shouldLowerMethod);
+                }
+
+                // Suppress vanilla flat durability drain when WorldObjectToolWearEnabled handles IDestructible hits
+                if (list[i].LoadsField(useDurabilityField))
+                {
+                    list[i] = new CodeInstruction(OpCodes.Call, shouldDurabilityMethod);
                 }
 
                 // Capture HitData local store (V_39) right after newobj HitData::.ctor()
@@ -533,10 +631,17 @@ namespace VikingLib.Patches
         /// </summary>
         [HarmonyPatch(typeof(Projectile), nameof(Projectile.Setup))]
         [HarmonyPostfix]
-        public static void PostfixProjectileSetup(Projectile __instance, HitData hitData)
+        public static void PostfixProjectileSetup(Projectile __instance, HitData hitData, ItemDrop.ItemData ammo)
         {
             if (hitData != null && WeaponAttackRegistry.TryGetHitAttack(hitData, out var info))
             {
+                if (info.Ammo == null && ammo != null)
+                {
+                    info.Ammo = ammo;
+                    info.AmmoPrefabId = ammo.m_dropPrefab != null
+                        ? ammo.m_dropPrefab.name
+                        : (ammo.m_shared != null ? (ammo.m_shared.m_name ?? "") : "");
+                }
                 _projectileAttacks.Remove(__instance);
                 _projectileAttacks.Add(__instance, info);
             }
@@ -567,11 +672,102 @@ namespace VikingLib.Patches
         /// </summary>
         [HarmonyPatch(typeof(Character), nameof(Character.Damage))]
         [HarmonyPrefix]
-        public static void PrefixCharacterDamage(HitData hit)
+        public static void PrefixCharacterDamage(Character __instance, HitData hit)
         {
+            if (_trackingEnemySwing && __instance != null)
+            {
+                _enemySwingHitCharacter = true;
+            }
+
             if (hit != null && _currentProjectileAttack != null && !WeaponAttackRegistry.TryGetHitAttack(hit, out _))
             {
                 WeaponAttackRegistry.RegisterHitAttack(hit, _currentProjectileAttack);
+            }
+        }
+
+        [HarmonyPatch(typeof(Attack), "DoMeleeAttack")]
+        [HarmonyPrefix]
+        public static void PrefixTrackEnemyMeleeSwing(Attack __instance)
+        {
+            BeginEnemySwingTracking(__instance);
+        }
+
+        [HarmonyPatch(typeof(Attack), "DoMeleeAttack")]
+        [HarmonyPostfix]
+        public static void PostfixTrackEnemyMeleeSwing(Attack __instance)
+        {
+            EndEnemySwingTracking(__instance);
+        }
+
+        [HarmonyPatch(typeof(Attack), "DoAreaAttack")]
+        [HarmonyTranspiler]
+        public static IEnumerable<CodeInstruction> TranspileDoAreaAttack(IEnumerable<CodeInstruction> instructions)
+        {
+            var useDurabilityField = AccessTools.Field(typeof(ItemDrop.ItemData.SharedData), nameof(ItemDrop.ItemData.SharedData.m_useDurability));
+            var shouldDurabilityMethod = AccessTools.Method(typeof(AttackModifierPatch), nameof(ShouldApplyVanillaMeleeDurability));
+
+            var list = new List<CodeInstruction>(instructions);
+            for (int i = 0; i < list.Count; i++)
+            {
+                if (list[i].LoadsField(useDurabilityField))
+                {
+                    list[i] = new CodeInstruction(OpCodes.Call, shouldDurabilityMethod);
+                }
+            }
+            return list;
+        }
+
+        [HarmonyPatch(typeof(Attack), "DoAreaAttack")]
+        [HarmonyPrefix]
+        public static void PrefixTrackEnemyAreaSwing(Attack __instance)
+        {
+            BeginEnemySwingTracking(__instance);
+        }
+
+        [HarmonyPatch(typeof(Attack), "DoAreaAttack")]
+        [HarmonyPostfix]
+        public static void PostfixTrackEnemyAreaSwing(Attack __instance)
+        {
+            EndEnemySwingTracking(__instance);
+        }
+
+        private static void BeginEnemySwingTracking(Attack attack)
+        {
+            SwingHitDestructible = false;
+            SwingAppliedVanillaWear = false;
+
+            if (!Combat.Defense.Layers.CombatRulesRegistry.StaggerOverhaulEnabled ||
+                !Combat.Defense.Layers.CombatRulesRegistry.EnablePierceExposed)
+                return;
+
+            var attacker = HumanoidAttackHelper.GetCharacter(attack);
+            if (attacker != null && !attacker.IsPlayer())
+            {
+                _trackingEnemySwing = true;
+                _enemySwingHitCharacter = false;
+            }
+        }
+
+        private static void EndEnemySwingTracking(Attack attack)
+        {
+            SwingHitDestructible = false;
+            SwingAppliedVanillaWear = false;
+            if (!_trackingEnemySwing) return;
+            _trackingEnemySwing = false;
+
+            if (_enemySwingHitCharacter) return;
+
+            // Swing hit zero characters (including hitting terrain/ground) -> attacker is Exposed to Pierce
+            var attacker = HumanoidAttackHelper.GetCharacter(attack);
+            if (attacker != null &&
+                !attacker.IsPlayer() &&
+                !attacker.IsDead() &&
+                Combat.Defense.EntityDefenseRegistry.CanBeExposed(attacker))
+            {
+                StatusEffects.StatusEffectRegistry.Apply(
+                    attacker,
+                    StatusEffects.CanonicalStatusEffects.ExposedId,
+                    customDuration: Combat.Defense.Layers.CombatRulesRegistry.ExposedDurationSeconds);
             }
         }
 
@@ -584,7 +780,7 @@ namespace VikingLib.Patches
         [HarmonyPostfix]
         public static void PostfixAttackStart(Attack __instance, bool __result, Humanoid character, ZSyncAnimation zanim)
         {
-            if (!ModConfig.ModEnabled.Value || !__result || character == null || zanim == null) return;
+            if (!__result || character == null || zanim == null) return;
 
             float speed = Stats.CharacterStatManager.GetStat(character, Stats.CharacterStatType.AttackSpeed);
 
@@ -613,11 +809,16 @@ namespace VikingLib.Patches
         [HarmonyPostfix]
         public static void PostfixAttackStop(Attack __instance)
         {
-            if (!ModConfig.ModEnabled.Value || __instance == null) return;
+            if (__instance == null) return;
 
             var character = HumanoidAttackHelper.GetCharacter(__instance);
             if (character != null)
             {
+                if (Combat.Stagger.StaggerManager.IsStaggering(character))
+                {
+                    return;
+                }
+
                 var zanim = character.GetZAnim();
                 if (zanim != null)
                 {

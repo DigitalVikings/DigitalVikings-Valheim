@@ -264,7 +264,7 @@ namespace VikingLib.StatusEffects
         /// Adds an independent slice to this status effect instance with its own duration, value, and tick timer.
         /// Supports SeverityGatedRefresh and Bleed DPS bounds for bleed effects.
         /// </summary>
-        public StatusEffectSlice AddSlice(float value, float duration = -1f, Character? source = null, object? customData = null)
+        public StatusEffectSlice AddSlice(float value, float duration = -1f, Character? source = null, object? customData = null, float tickIntervalOverride = -1f)
         {
             var def = Definition;
             var slices = EnsureSlices();
@@ -274,7 +274,7 @@ namespace VikingLib.StatusEffects
             }
 
             bool isBleed = string.Equals(def.Name, CanonicalStatusEffects.BleedId, StringComparison.OrdinalIgnoreCase);
-            var refreshModel = def.SliceRefreshModel ?? (isBleed ? ModConfig.BleedRefreshMode.Value : Configuration.BleedRefreshModel.Independent);
+            var refreshModel = def.SliceRefreshModel ?? (isBleed ? Combat.Defense.Layers.CombatRulesRegistry.BleedRefreshMode : Configuration.BleedRefreshModel.Independent);
 
             // Severity-gated refresh: incoming slice refreshes duration and remaining value of active slices whose DPS <= incoming slice.
             if (refreshModel == Configuration.BleedRefreshModel.SeverityGatedRefresh && duration > 0.0001f)
@@ -319,7 +319,7 @@ namespace VikingLib.StatusEffects
                 }
             }
 
-            float tickInterval = def.SliceTickInterval;
+            float tickInterval = tickIntervalOverride > 0f ? tickIntervalOverride : def.SliceTickInterval;
             var slice = new StatusEffectSlice(value, duration, tickInterval, source, customData);
 
             if (value > 0.001f || slices.Count == 0)
@@ -329,6 +329,16 @@ namespace VikingLib.StatusEffects
                     slices.RemoveAt(0);
                 }
                 slices.Add(slice);
+            }
+
+            float maxRem = 0f;
+            for (int i = 0; i < slices.Count; i++)
+            {
+                if (slices[i].DurationRemaining > maxRem) maxRem = slices[i].DurationRemaining;
+            }
+            if (maxRem > 0f)
+            {
+                m_ttl = maxRem;
             }
 
             m_time = 0f;
@@ -344,8 +354,8 @@ namespace VikingLib.StatusEffects
         /// </summary>
         public static float GetEffectiveMaxBleedDps(Character? target)
         {
-            float maxAbs = ModConfig.BleedMaxDpsAbsolute != null ? ModConfig.BleedMaxDpsAbsolute.Value : 100.0f;
-            float ratio = ModConfig.BleedMaxDpsMaxHealthRatio != null ? ModConfig.BleedMaxDpsMaxHealthRatio.Value : 0.05f;
+            float maxAbs = Combat.Defense.Layers.CombatRulesRegistry.BleedMaxDpsAbsolute;
+            float ratio = Combat.Defense.Layers.CombatRulesRegistry.BleedMaxDpsMaxHealthRatio;
 
             float maxFromRatio = -1f;
             if (ratio > 0f && target != null)
@@ -482,11 +492,13 @@ namespace VikingLib.StatusEffects
 
             if (tickDamage <= 0.001f) return;
 
+            bool isPoison = (Definition.PeriodicDamageType == DamageType.Poison);
+
             var hit = new HitData
             {
                 m_point = m_character.GetCenterPoint(),
                 m_dir = Vector3.up,
-                m_hitType = HitData.HitType.Undefined,
+                m_hitType = isPoison ? HitData.HitType.Poisoned : HitData.HitType.Undefined,
                 m_attacker = slice.Source != null ? slice.Source.GetZDOID() : ZDOID.None
             };
 
@@ -505,7 +517,20 @@ namespace VikingLib.StatusEffects
 
             if (Definition.PeriodicIgnoresArmor)
             {
-                m_character.ApplyDamage(hit, showDamageText: true, triggerEffects: true, HitData.DamageModifier.Ignore);
+                bool prevSuppress = Patches.CharacterCombatPatch.SuppressApplyDamageDifficulty;
+                Patches.CharacterCombatPatch.SuppressApplyDamageDifficulty = true;
+                try
+                {
+                    m_character.ApplyDamage(
+                        hit,
+                        showDamageText: true,
+                        triggerEffects: !isPoison,
+                        isPoison ? HitData.DamageModifier.Normal : HitData.DamageModifier.Ignore);
+                }
+                finally
+                {
+                    Patches.CharacterCombatPatch.SuppressApplyDamageDifficulty = prevSuppress;
+                }
             }
             else
             {

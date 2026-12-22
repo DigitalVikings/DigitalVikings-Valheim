@@ -90,7 +90,7 @@ namespace VikingLib.Patches
             ref string __result)
         {
             if (!__runOriginal) return true;
-            if (!ModConfig.ModEnabled.Value || !ModConfig.CustomTooltipEnabled.Value || item?.m_shared == null)
+            if (!ModConfig.CustomTooltipEnabled.Value || item?.m_shared == null)
             {
                 return true;
             }
@@ -210,61 +210,6 @@ namespace VikingLib.Patches
             }
         }
 
-        /// <summary>
-        /// Instantly refreshes the active tooltip when the player presses or releases the expand key.
-        /// </summary>
-        [HarmonyPatch(typeof(InventoryGui), "Update")]
-        [HarmonyPostfix]
-        public static void PostfixInventoryGuiUpdate(InventoryGui __instance)
-        {
-            if (!ModConfig.ModEnabled.Value || !ModConfig.CustomTooltipEnabled.Value) return;
-
-            KeyCode expandKey = ModConfig.TooltipExpandKey.Value;
-            bool isShift = expandKey == KeyCode.LeftShift || expandKey == KeyCode.RightShift;
-
-            bool triggered = false;
-            if (Input.GetKeyDown(expandKey) || (isShift && (Input.GetKeyDown(KeyCode.LeftShift) || Input.GetKeyDown(KeyCode.RightShift))))
-            {
-                if (ModConfig.TooltipExpandBehavior.Value == TooltipExpandBehavior.Toggle)
-                {
-                    ModConfig.IsTooltipToggleActive = !ModConfig.IsTooltipToggleActive;
-                }
-                triggered = true;
-            }
-            else if (Input.GetKeyUp(expandKey) || (isShift && (Input.GetKeyUp(KeyCode.LeftShift) || Input.GetKeyUp(KeyCode.RightShift))))
-            {
-                if (ModConfig.TooltipExpandBehavior.Value == TooltipExpandBehavior.Hold)
-                {
-                    triggered = true;
-                }
-            }
-
-            if (triggered && Player.m_localPlayer != null)
-            {
-                if (__instance.m_playerGrid != null)
-                {
-                    __instance.m_playerGrid.UpdateInventory(Player.m_localPlayer.GetInventory(), Player.m_localPlayer, null);
-                }
-                if (__instance.ContainerGrid != null && __instance.IsContainerOpen())
-                {
-                    __instance.ContainerGrid.UpdateInventory(__instance.ContainerGrid.GetInventory(), Player.m_localPlayer, null);
-                }
-
-                UITooltip? current = GetCurrentTooltipTarget();
-                if (current != null && GetActiveTooltipObject() != null)
-                {
-                    ApplyCustomTooltipPanel(current);
-                }
-            }
-        }
-
-        [HarmonyPatch(typeof(InventoryGui), nameof(InventoryGui.Hide))]
-        [HarmonyPostfix]
-        public static void PostfixInventoryGuiHide()
-        {
-            ModConfig.IsTooltipToggleActive = false;
-        }
-
         [HarmonyPatch(typeof(InventoryGui), "UpdateRecipe")]
         [HarmonyPostfix]
         public static void PostfixInventoryGuiUpdateRecipe(
@@ -273,7 +218,7 @@ namespace VikingLib.Patches
             int ___m_selectedVariant,
             bool ___m_touchMultiCrafting)
         {
-            if (__instance == null || !ModConfig.ModEnabled.Value || !ModConfig.CustomTooltipEnabled.Value)
+            if (__instance == null || !ModConfig.CustomTooltipEnabled.Value)
             {
                 return;
             }
@@ -324,7 +269,7 @@ namespace VikingLib.Patches
                 }
             }
 
-            if (!ModConfig.ModEnabled.Value || !ModConfig.CustomTooltipEnabled.Value) return;
+            if (!ModConfig.CustomTooltipEnabled.Value) return;
             if (!_bindings.TryGetValue(target, out TooltipTargetBinding? binding) ||
                 binding?.Item == null ||
                 !string.IsNullOrEmpty(binding.TooltipOverride))

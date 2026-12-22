@@ -116,12 +116,12 @@ namespace VikingLib.Equipment
             // Round Shields
             Bind(EquipmentIds.RoundShield,
                 "ShieldWood", "ShieldBanded", "ShieldSilver", "ShieldBlackmetal",
-                "ShieldCarapace", "ShieldFlametal", "ShieldKnight", "ShieldGold");
+                "ShieldCarapace", "ShieldFlametal", "ShieldKnight", "ShieldGold", "ShieldRoots");
 
             // Tower Shields
             Bind(EquipmentIds.TowerShield,
                 "ShieldWoodTower", "ShieldBoneTower", "ShieldIronTower", "ShieldIronSquare",
-                "ShieldSerpentscale", "ShieldBlackmetalTower", "ShieldFlametalTower", "ShieldRoots", "ShieldGoldTower");
+                "ShieldSerpentscale", "ShieldBlackmetalTower", "ShieldFlametalTower", "ShieldGoldTower");
 
             // Helmets
             Bind(EquipmentIds.Helmet,

@@ -2,6 +2,12 @@
 
 All notable changes to **VikingFoes** will be documented in this file.
 
+## [0.3.0] - 2026-12-22
+
+### Added
+- Added bleed, stagger, `Exposed`, and flinch immunities for undead, slime, stone, and spirit creatures.
+- Variant creatures now inherit their parent creature's defense and immunity profile.
+
 ## [0.2.1] - 2026-12-11
 
 ### Changed

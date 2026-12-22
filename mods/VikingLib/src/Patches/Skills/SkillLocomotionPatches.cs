@@ -45,14 +45,6 @@ namespace VikingLib.Patches.SkillChannels
 
         public static float GetJumpMultiplier(Character character)
         {
-            if (!ModConfig.ModEnabled.Value || !ModConfig.EnableCharacterStats.Value)
-            {
-                float skillFactor = VanillaSkillIntegration.EnableLocomotionSpeedScaling && character.GetSkills() != null
-                    ? character.GetSkills().GetSkillFactor(global::Skills.SkillType.Jump)
-                    : 0f;
-                return 1f + skillFactor * 0.4f;
-            }
-
             float baseVelocity = Mathf.Max(0.01f, character.m_jumpForce);
             float targetVelocity = CharacterStatManager.GetEffectiveJumpVelocity(character);
             return targetVelocity / baseVelocity;
@@ -79,7 +71,7 @@ namespace VikingLib.Patches.SkillChannels
 
         public static float GetRideSkillFactor(global::Skills skills, global::Skills.SkillType skillType)
         {
-            if (Player.m_localPlayer != null && ModConfig.ModEnabled.Value && ModConfig.EnableCharacterStats.Value)
+            if (Player.m_localPlayer != null)
             {
                 return Mathf.Clamp01(CharacterStatManager.GetStat(Player.m_localPlayer, CharacterStatType.RidingControl));
             }
@@ -92,7 +84,6 @@ namespace VikingLib.Patches.SkillChannels
         [HarmonyPostfix]
         public static void PostfixGetRunSpeedFactor(Character __instance, ref float __result)
         {
-            if (!ModConfig.ModEnabled.Value || !ModConfig.EnableCharacterStats.Value) return;
             if (__instance.HaveRider())
             {
                 var rider = (Player.m_localPlayer != null && Player.m_localPlayer.IsRiding()) ? Player.m_localPlayer : null;
@@ -123,16 +114,13 @@ namespace VikingLib.Patches.SkillChannels
 
         public static float GetMountStaminaDrainFactor(float a, float b, float skill, Sadle sadle)
         {
-            if (ModConfig.ModEnabled.Value && ModConfig.EnableCharacterStats.Value)
+            var rider = (sadle.HaveValidUser() && Player.m_localPlayer != null && Player.m_localPlayer.IsRiding())
+                ? Player.m_localPlayer
+                : null;
+            if (rider != null)
             {
-                var rider = (sadle.HaveValidUser() && Player.m_localPlayer != null && Player.m_localPlayer.IsRiding())
-                    ? Player.m_localPlayer
-                    : null;
-                if (rider != null)
-                {
-                    float eff = Mathf.Max(0f, CharacterStatManager.GetStat(rider, CharacterStatType.RidingStaminaEfficiency));
-                    return 1f / (1f + eff);
-                }
+                float eff = Mathf.Max(0f, CharacterStatManager.GetStat(rider, CharacterStatType.RidingStaminaEfficiency));
+                return 1f / (1f + eff);
             }
             return Mathf.Lerp(a, b, skill);
         }
@@ -162,7 +150,7 @@ namespace VikingLib.Patches.SkillChannels
         {
             float factor = VanillaSkillIntegration.EnableStealthScaling ? skillFactor : 0f;
             float target = Mathf.Lerp(minFactor, maxFactor, factor);
-            if (player != null && ModConfig.ModEnabled.Value && ModConfig.EnableCharacterStats.Value)
+            if (player != null)
             {
                 float stealthMultiplier = CharacterStatManager.GetEffectiveStealthFactor(player);
                 target *= stealthMultiplier;

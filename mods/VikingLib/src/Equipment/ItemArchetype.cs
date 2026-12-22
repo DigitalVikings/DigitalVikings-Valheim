@@ -902,7 +902,8 @@ namespace VikingLib.Equipment
                 ParryBonus = item.m_shared.m_timedBlockBonus
             };
 
-            if (ModConfig.ModEnabled.Value && ModConfig.ShieldPoiseRetaliationEnabled.Value)
+            if (Combat.Defense.Layers.CombatRulesRegistry.StaggerOverhaulEnabled &&
+                Combat.Defense.Layers.CombatRulesRegistry.ShieldPoiseRetaliationEnabled)
             {
                 float blockPoise = blockPower * Combat.Stagger.StaggerManager.GetShieldPoiseMultiplier(item, isParry: false);
                 string poiseBody = $"Block Poise: {blockPoise:0}";
@@ -1226,7 +1227,7 @@ namespace VikingLib.Equipment
                 eitr = modEitr;
 
                 float burnTime = shared.m_foodBurnTime;
-                if (player != null && ModConfig.ModEnabled.Value && ModConfig.EnableCharacterStats.Value)
+                if (player != null)
                 {
                     burnTime *= CharacterStatManager.GetStat(player, CharacterStatType.FoodDurationMultiplier);
                 }

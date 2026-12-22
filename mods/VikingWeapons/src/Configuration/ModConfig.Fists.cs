@@ -4,7 +4,8 @@ namespace VikingWeapons.Configuration
 {
     public static partial class ModConfig
     {
-        public const string SectionFists = "10 - Fists & Claws";
+        public const string SectionFists = "13 - Fists & Claws";
+        private static readonly string[] LegacyFists = { "10 - Fists & Claws", "8. Fists & Claws" };
 
         public static ConfigEntry<bool> FistOverhaulEnabled = null!;
         public static ConfigEntry<bool> FistSecondaryBluntDamage = null!;
@@ -24,7 +25,7 @@ namespace VikingWeapons.Configuration
                 true,
                 "Enables the Fist/Claw weapon profile overhaul.",
                 order: 100,
-                legacySection: "8. Fists & Claws"
+                legacySections: LegacyFists
             );
             FistSecondaryBluntDamage = Bind(
                 config,
@@ -33,7 +34,7 @@ namespace VikingWeapons.Configuration
                 true,
                 "Converts Fist secondary kick damage to Blunt.",
                 order: 85,
-                legacySection: "8. Fists & Claws"
+                legacySections: LegacyFists
             );
             FistPrimaryAttackSpeedMultiplier = Bind(
                 config,
@@ -42,7 +43,8 @@ namespace VikingWeapons.Configuration
                 1.15f,
                 "Attack animation playback speed multiplier for Fist/Claw primary combo attacks (1.15x = 15% faster).",
                 order: 60,
-                legacySection: "8. Fists & Claws"
+                isAdvanced: true,
+                legacySections: LegacyFists
             );
             FistSecondaryAttackSpeedMultiplier = Bind(
                 config,
@@ -51,7 +53,8 @@ namespace VikingWeapons.Configuration
                 1.2f,
                 "Attack animation playback speed multiplier for Fist/Claw secondary kick attack.",
                 order: 50,
-                legacySection: "8. Fists & Claws"
+                isAdvanced: true,
+                legacySections: LegacyFists
             );
             FistPrimaryCleave = Bind(
                 config,
@@ -60,7 +63,8 @@ namespace VikingWeapons.Configuration
                 0.375f,
                 "Cleave efficiency factor for Fist weapon primary attacks (default 37.5%).",
                 order: 40,
-                legacySection: "8. Fists & Claws"
+                isAdvanced: true,
+                legacySections: LegacyFists
             );
             FistDamageMultiplier = Bind(
                 config,
@@ -69,7 +73,8 @@ namespace VikingWeapons.Configuration
                 1.0f,
                 "Base damage step multiplier for Fist primary swings 1 and 2 (1.0x).",
                 order: 30,
-                legacySection: "8. Fists & Claws"
+                isAdvanced: true,
+                legacySections: LegacyFists
             );
             FistSecondaryDamageMultiplier = Bind(
                 config,
@@ -78,7 +83,8 @@ namespace VikingWeapons.Configuration
                 2.0f,
                 "Base damage multiplier for Fist/Claw secondary kick attack (2.0x to deliver 2x primary hit damage).",
                 order: 20,
-                legacySection: "8. Fists & Claws"
+                isAdvanced: true,
+                legacySections: LegacyFists
             );
             FistSecondaryCleave = Bind(
                 config,
@@ -87,7 +93,8 @@ namespace VikingWeapons.Configuration
                 0.375f,
                 "Cleave efficiency factor for Fist secondary kick attack.",
                 order: 10,
-                legacySection: "8. Fists & Claws"
+                isAdvanced: true,
+                legacySections: LegacyFists
             );
         }
     }

@@ -34,17 +34,6 @@ namespace VikingLib.Patches
         {
             if (__instance == null || player == null) return;
 
-            // If mod or stats are disabled, restore vanilla smoothFill behavior
-            if (!ModConfig.ModEnabled.Value || !ModConfig.EnableCharacterStats.Value)
-            {
-                if (__instance.m_healthBarSlow != null && !__instance.m_healthBarSlow.m_smoothFill)
-                {
-                    __instance.m_healthBarSlow.m_smoothFill = true;
-                }
-                __instance.m_healthBarFast?.ResetColor();
-                return;
-            }
-
             ApplySettings(__instance);
 
             // Health bar color tinting: shift to bruised wine-crimson while under combat delay

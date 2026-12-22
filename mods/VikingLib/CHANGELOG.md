@@ -2,6 +2,32 @@
 
 All notable changes to **VikingLib** will be documented in this file.
 
+## [0.7.0] - 2026-12-22
+
+### Added
+- Layered Defense framework for blocking, magic barriers, armor, and resistances.
+- Combat rules override API so downstream mods can opt into overhauls.
+- `Exposed` opening debuff for deterministic Pierce critical hits.
+- Pain-based HP breakpoint Flinch interrupts for creatures.
+- Stacking poison venom mode alongside vanilla poison overwrite.
+- Combat log verbosity options and the `vl_preset` debug command.
+
+### Changed
+- Streamlined config into 6 focused sections with vanilla-faithful defaults.
+- Moved combat overhaul toggles and guard/parry policies to downstream mods.
+- Removed `SE_Winded` stamina debt and deprecated random critical strike stats.
+- Tuned creature damage variance to match vanilla average hit damage.
+- Removed legacy Hugin's Compendium stats and creature dossiers.
+- Rebalanced ambush multipliers (`1x` non-Pierce, `2x` Pierce, `6x` Knife leap).
+
+### Fixed
+- Simplified defense logs to `Mitigated` / `Absorbed` / `Penetrated` with `[DIED]` / `[BROKE]`.
+- Fixed poison ticking twice by patching vanilla poison directly.
+- Fixed inaccurate ambush icons on weapon attack tooltips.
+- Reclassified Shield of Roots as a Round Shield.
+- Restored the Inventory Skills button to vanilla (`VikingHub` opens via `H`).
+- Fixed double-counting of Blocking skill, stagger, and shield barriers.
+
 ## [0.6.0] - 2026-12-21
 
 ### Added

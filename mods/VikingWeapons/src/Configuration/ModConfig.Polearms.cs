@@ -4,7 +4,8 @@ namespace VikingWeapons.Configuration
 {
     public static partial class ModConfig
     {
-        public const string SectionPolearms = "07 - Polearms (Atgeir)";
+        public const string SectionPolearms = "10 - Polearms (Atgeir)";
+        private static readonly string[] LegacyPolearms = { "07 - Polearms (Atgeir)", "6. Polearms" };
 
         public static ConfigEntry<bool> PolearmOverhaulEnabled = null!;
         public static ConfigEntry<bool> PolearmSecondarySlashDamage = null!;
@@ -21,7 +22,7 @@ namespace VikingWeapons.Configuration
                 true,
                 "Enables the Polearm (Atgeir) archetype overhaul.",
                 order: 100,
-                legacySection: "6. Polearms"
+                legacySections: LegacyPolearms
             );
             PolearmSecondarySlashDamage = Bind(
                 config,
@@ -30,7 +31,7 @@ namespace VikingWeapons.Configuration
                 true,
                 "Converts Atgeir secondary spin attack damage to Slash.",
                 order: 90,
-                legacySection: "6. Polearms"
+                legacySections: LegacyPolearms
             );
             PolearmSecondaryKnockbackMultiplier = Bind(
                 config,
@@ -39,7 +40,8 @@ namespace VikingWeapons.Configuration
                 1.0f,
                 "Knockback multiplier applied to the Atgeir secondary 360-spin attack relative to vanilla spin knockback.",
                 order: 70,
-                legacySection: "6. Polearms"
+                isAdvanced: true,
+                legacySections: LegacyPolearms
             );
             PolearmSecondaryDamageMultiplier = Bind(
                 config,
@@ -48,7 +50,8 @@ namespace VikingWeapons.Configuration
                 2.0f,
                 "Base damage step multiplier for Atgeir secondary 360-spin (2.0x base damage).",
                 order: 60,
-                legacySection: "6. Polearms"
+                isAdvanced: true,
+                legacySections: LegacyPolearms
             );
             PolearmSecondaryCleave = Bind(
                 config,
@@ -57,7 +60,8 @@ namespace VikingWeapons.Configuration
                 0.40f,
                 "Cleave efficiency factor for Atgeir secondary 360-spin (reduced from native 100% to 40%).",
                 order: 50,
-                legacySection: "6. Polearms"
+                isAdvanced: true,
+                legacySections: LegacyPolearms
             );
         }
     }

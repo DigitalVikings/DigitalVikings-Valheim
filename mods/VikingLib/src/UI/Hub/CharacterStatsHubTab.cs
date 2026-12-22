@@ -600,8 +600,6 @@ namespace VikingLib.UI.Hub
             var card = new CardNode { Id = "Card_Offense", Title = "Offense", IconKey = "cat_offense" };
 
             AddStatRow(card, player, ctx, query, hasSearch, CharacterStatType.AttackSpeed, "Attack Speed", "x");
-            AddStatRow(card, player, ctx, query, hasSearch, CharacterStatType.CriticalStrikeChance, "Crit Chance", "%");
-            AddStatRow(card, player, ctx, query, hasSearch, CharacterStatType.CriticalStrikeMultiplier, "Crit Multiplier", "x");
 
             AddStatRowIfModified(card, player, ctx, query, hasSearch, CharacterStatType.DamageMelee, "Melee Damage", "x", 1f);
             AddStatRowIfModified(card, player, ctx, query, hasSearch, CharacterStatType.DamageOneHanded, "One-Handed Damage", "x", 1f);

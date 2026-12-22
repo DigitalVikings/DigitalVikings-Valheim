@@ -2,6 +2,17 @@
 
 All notable changes to **VikingWeapons** will be documented in this file.
 
+## [0.4.0] - 2026-12-22
+
+### Added
+- Added combat overhaul sections (`02 - Combat Mechanics`, `03 - Blocking & Guard`, `04 - Armor & Durability`).
+- Added shield and weapon poise retaliation settings.
+
+### Changed
+- Reorganized config into 13 sections with Advanced sliders and migration.
+- Mace Stagger Executioner now requires a full poise stagger.
+- Removed the 1H Sword Parry Riposte buff.
+
 ## [0.3.1] - 2026-12-20
 
 ### Added

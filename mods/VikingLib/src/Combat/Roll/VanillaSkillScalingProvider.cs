@@ -24,7 +24,7 @@ namespace VikingLib.Combat.Roll
             }
             else
             {
-                // Non-player creature or neutral preview bounds [0.75..1.0]
+                // Non-player creature or neutral preview bounds [0.87..1.0] (matches mean of vanilla sqrt(U(0.75, 1.00)))
                 lowerMult = SkillSystem.VanillaSkillIntegration.CreatureDamageRollLowerBound;
                 upperMult = SkillSystem.VanillaSkillIntegration.CreatureDamageRollUpperBound;
             }

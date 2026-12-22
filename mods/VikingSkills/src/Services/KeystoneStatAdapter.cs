@@ -6,7 +6,6 @@ using VikingLib.Combat;
 using VikingLib.SkillSystem;
 using VikingLib.Stats;
 using VikingLib.StatusEffects;
-using VikingLib.UI;
 using VikingLib.UI.Tooltip;
 using VikingSkills.Configuration;
 using VikingSkills.Keystones;
@@ -121,10 +120,6 @@ namespace VikingSkills.Services
             {
                 if (attacker is Player player && player == Player.m_localPlayer)
                 {
-                    if (KeystoneManager.HasKeystone(player, "sword_40_bleed"))
-                    {
-                        DamagePipeline.ApplyOnHitStatus(attacker, target, CanonicalStatusEffects.BleedId, 25.0f, 10.0f);
-                    }
                     if (KeystoneManager.HasKeystone(player, "crossbow_40_bleed"))
                     {
                         DamagePipeline.ApplyOnHitStatus(attacker, target, CanonicalStatusEffects.BleedId, 20.0f, 8.0f);
@@ -200,7 +195,8 @@ namespace VikingSkills.Services
                     float dmgTaken = ctx.GetTotalDamage();
                     if (dmgTaken > 0.01f)
                     {
-                        if (!Patches.BodySkillXpPatch.WasBlocked(ctx.Hit) && Data.BodySkills.Tenacity != Skills.SkillType.None)
+                        bool wasBlocked = ctx.Flags.HasFlag(DamageFlags.WasBlocked) || Patches.BodySkillXpPatch.WasBlocked(ctx.Hit);
+                        if (!wasBlocked && Data.BodySkills.Tenacity != Skills.SkillType.None)
                         {
                             victim.RaiseSkill(Data.BodySkills.Tenacity, dmgTaken * ModConfig.TenacityXpPerDamage.Value);
                         }
@@ -264,31 +260,6 @@ namespace VikingSkills.Services
                 }
                 return lines;
             }, priority: 10);
-
-            // 11. Hugin's Compendium Category
-            CharacterStatsGlossaryPanel.RegisterCustomCategory("Socketed Runic Keystones", player =>
-            {
-                var lines = new List<string>();
-                bool firstSkill = true;
-                foreach (Skills.SkillType skill in Enum.GetValues(typeof(Skills.SkillType)))
-                {
-                    var keystones = KeystoneManager.GetActiveKeystones(player, skill);
-                    if (keystones.Count == 0) continue;
-
-                    string headerPrefix = firstSkill ? "" : "\n";
-                    lines.Add($"{headerPrefix}• <color=#E0E0E0><b>{GetSkillDisplayName(skill)}</b>:</color>");
-                    firstSkill = false;
-
-                    foreach (var k in keystones)
-                    {
-                        string desc = string.IsNullOrWhiteSpace(k.Description)
-                            ? string.Empty
-                            : $": <color=#CCCCCC>{k.Description}</color>";
-                        lines.Add($"    <color=#FFD700>{k.Name}</color> <color=#888888>(Lv {k.MilestoneLevel})</color>{desc}");
-                    }
-                }
-                return lines;
-            }, priority: 25);
         }
 
         public static string GetSkillDisplayName(Skills.SkillType skill)

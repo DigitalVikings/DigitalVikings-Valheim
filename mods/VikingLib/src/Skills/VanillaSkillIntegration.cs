@@ -24,9 +24,9 @@ namespace VikingLib.SkillSystem
         public static float FixedDamageRollUpperBound { get; set; } = 0.40f;
 
         /// <summary>
-        /// Lower bound multiplier for creature / non-player damage rolls (defaults to 0.75f).
+        /// Lower bound multiplier for creature / non-player damage rolls (defaults to 0.87f, matching the mean of vanilla sqrt(U(0.75, 1.00))).
         /// </summary>
-        public static float CreatureDamageRollLowerBound { get; set; } = 0.75f;
+        public static float CreatureDamageRollLowerBound { get; set; } = 0.87f;
 
         /// <summary>
         /// Upper bound multiplier for creature / non-player damage rolls (defaults to 1.00f).
@@ -122,7 +122,7 @@ namespace VikingLib.SkillSystem
             EnableDamageRollScaling = true;
             FixedDamageRollLowerBound = 0.25f;
             FixedDamageRollUpperBound = 0.40f;
-            CreatureDamageRollLowerBound = 0.75f;
+            CreatureDamageRollLowerBound = 0.87f;
             CreatureDamageRollUpperBound = 1.00f;
             EnableAttackCostScaling = true;
             EnableLocomotionStaminaScaling = true;

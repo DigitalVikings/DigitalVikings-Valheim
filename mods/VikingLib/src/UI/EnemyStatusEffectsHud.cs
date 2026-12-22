@@ -258,6 +258,22 @@ namespace VikingLib.UI
                     return true;
                 }
 
+                // Exposed: weak-point opening consumed by next Pierce hit
+                if (string.Equals(defName, CanonicalStatusEffects.ExposedId, StringComparison.OrdinalIgnoreCase))
+                {
+                    string remText = vse.m_ttl > 0f ? $"{Mathf.CeilToInt(vse.GetRemaningTime())}s" : string.Empty;
+                    data = new StatusEffectDisplayData
+                    {
+                        EffectName = "Exposed",
+                        DisplayText = showText ? remText : string.Empty,
+                        FallbackSymbol = "◎",
+                        Icon = vse.m_icon,
+                        AccentColor = new Color(0.98f, 0.75f, 0.14f), // Amber gold #FBBF24
+                        BackgroundColor = new Color(0.20f, 0.13f, 0.03f, 0.88f)
+                    };
+                    return true;
+                }
+
                 // Generic VikingStatusEffect
                 string iconText = vse.GetIconText();
                 if (string.IsNullOrEmpty(iconText) && vse.m_ttl > 0f)
@@ -297,10 +313,23 @@ namespace VikingLib.UI
 
             if (seName.IndexOf("poison", StringComparison.OrdinalIgnoreCase) >= 0)
             {
+                string poisonText = string.Empty;
+                if (showText)
+                {
+                    if (se is SE_Poison sePoison && Patches.PoisonPatch.TryGetRemainingDamage(sePoison, out float remDmg))
+                    {
+                        poisonText = remDmg.ToString("F1");
+                    }
+                    else if (se.m_ttl > 0f)
+                    {
+                        poisonText = $"{Mathf.CeilToInt(se.GetRemaningTime())}s";
+                    }
+                }
+
                 data = new StatusEffectDisplayData
                 {
                     EffectName = "Poison",
-                    DisplayText = showText && se.m_ttl > 0f ? $"{Mathf.CeilToInt(se.GetRemaningTime())}s" : string.Empty,
+                    DisplayText = poisonText,
                     FallbackSymbol = "☠",
                     Icon = se.m_icon,
                     AccentColor = new Color(0.13f, 0.77f, 0.37f), // Green #22C55E
@@ -340,7 +369,7 @@ namespace VikingLib.UI
         [HarmonyPostfix]
         public static void ShowHudPostfix(EnemyHud __instance, Character c, bool isMount)
         {
-            if (!ModConfig.ModEnabled.Value || c == null || __instance == null) return;
+            if (c == null || __instance == null) return;
             if (ModConfig.EnemyStatusEffectsMode.Value == StaggerBarDisplayMode.Off) return;
             if (ModConfig.EnemyStatusEffectsMode.Value == StaggerBarDisplayMode.BossesOnly && !c.IsBoss()) return;
 
@@ -467,7 +496,7 @@ namespace VikingLib.UI
         [HarmonyPostfix]
         public static void UpdateHudsPostfix(EnemyHud __instance)
         {
-            if (!ModConfig.ModEnabled.Value || __instance == null || _containers.Count == 0) return;
+            if (__instance == null || _containers.Count == 0) return;
 
             var mode = ModConfig.EnemyStatusEffectsMode.Value;
             bool showText = ModConfig.EnemyStatusEffectsShowText.Value;

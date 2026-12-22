@@ -85,10 +85,6 @@ namespace VikingWeapons.Families
             SwordSecondaryDamageMultiplier = ModConfig.SwordSecondaryDamageMultiplier.Value,
             SwordSecondaryCleave = ModConfig.SwordSecondaryCleave.Value,
             SwordSecondaryPierce = ModConfig.SwordSecondaryPierce.Value,
-            SwordRiposteEnabled = ModConfig.SwordRiposteEnabled.Value,
-            SwordRiposteWindowSeconds = ModConfig.SwordRiposteWindowSeconds.Value,
-            SwordRiposteSpeedMultiplier = ModConfig.SwordRiposteSpeedMultiplier.Value,
-            SwordRiposteDamageMultiplier = ModConfig.SwordRiposteDamageMultiplier.Value,
 
             AxePrimaryCleave = ModConfig.AxePrimaryCleave.Value,
             AxeFinisherMultiplier = ModConfig.AxeFinisherMultiplier.Value,
@@ -128,6 +124,7 @@ namespace VikingWeapons.Families
             KnifeFinisherMultiplier = ModConfig.KnifeFinisherMultiplier.Value,
             KnifeSecondaryDamageMultiplier = ModConfig.KnifeSecondaryDamageMultiplier.Value,
             KnifeSecondaryCleave = ModConfig.KnifeSecondaryCleave.Value,
+            KnifeSecondaryUnawareMultiplier = ModConfig.KnifeSecondaryUnawareMultiplier.Value,
 
             FistSecondaryBluntDamage = ModConfig.FistSecondaryBluntDamage.Value,
             FistPrimaryCleave = ModConfig.FistPrimaryCleave.Value,
@@ -193,40 +190,9 @@ namespace VikingWeapons.Families
         public override WeaponAttackProfile BuildAttackProfile() =>
             WeaponFamilyProfiles.BuildSword1H(WeaponFamilyOverhauls.CreateLiveTuning());
 
-        public override void OnParry(Humanoid defender, Character? attacker, HitData hit)
-        {
-            if (ModConfig.SwordRiposteEnabled.Value)
-            {
-                WeaponSecondaryStateManager.OpenRiposteWindow(defender, ModConfig.SwordRiposteWindowSeconds.Value);
-                CombatFeedbackCues.PlayRiposteReady(defender, ModConfig.SwordRiposteWindowSeconds.Value);
-            }
-        }
-
-        public override void OnAttackerModifiers(DamageContext ctx, WeaponAttackInfo attackInfo)
-        {
-            if (ctx.IsPreview || !ModConfig.SwordRiposteEnabled.Value || attackInfo.StepKey != "secondary") return;
-            if (ctx.Attacker is not Humanoid humanoid) return;
-
-            var currentAttack = HumanoidAttackHelper.GetCurrentAttack(humanoid);
-            if (WeaponSecondaryStateManager.IsActiveRiposteAttack(humanoid, currentAttack))
-            {
-                float mult = ModConfig.SwordRiposteDamageMultiplier.Value;
-                if (mult > 1.001f)
-                {
-                    ctx.AddMultiplier(mult, "Sword Riposte", DamageType.Pierce);
-                }
-            }
-        }
-
         public override float GetAttackSpeedMultiplier(Humanoid character, ItemDrop.ItemData weapon, Attack? attack, bool isSecondary)
         {
-            if (isSecondary)
-            {
-                return ModConfig.SwordRiposteEnabled.Value && WeaponSecondaryStateManager.IsActiveRiposteAttack(character, attack)
-                    ? ModConfig.SwordRiposteSpeedMultiplier.Value
-                    : 1.0f;
-            }
-            return ModConfig.SwordAttackSpeedMultiplier.Value;
+            return isSecondary ? 1.0f : ModConfig.SwordAttackSpeedMultiplier.Value;
         }
 
         public override float AdjustAnimEventSpeed(Humanoid character, ItemDrop.ItemData weapon, Attack? attack, bool isSecondary, float speedScale)
@@ -337,8 +303,13 @@ namespace VikingWeapons.Families
 
         public override void OnAttackerModifiers(DamageContext ctx, WeaponAttackInfo attackInfo)
         {
-            if (ctx.IsPreview || ctx.Target == null || !ctx.Target.IsStaggering()) return;
+            if (ctx.IsPreview || ctx.Target == null) return;
             if (attackInfo.StepKey != "secondary") return;
+
+            bool isFullStagger = VikingLib.Combat.Defense.Layers.CombatRulesRegistry.StaggerOverhaulEnabled
+                ? VikingLib.Combat.Stagger.StaggerManager.IsStaggering(ctx.Target)
+                : ctx.Target.IsStaggering();
+            if (!isFullStagger) return;
 
             float mult = ModConfig.ClubSecondaryStaggerDamageMultiplier.Value;
             if (mult > 1.001f)

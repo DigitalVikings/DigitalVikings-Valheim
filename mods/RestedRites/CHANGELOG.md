@@ -2,6 +2,15 @@
 
 All notable changes to **RestedRites** will be documented in this file.
 
+## [0.5.0] - 2026-12-22
+
+### Changed
+- Replaced the Seeker trophy crit bonus with `+50%` parry duration.
+- Removed legacy Hugin's Compendium rites category (now in VikingHub).
+
+### Fixed
+- Added Rested Rite powers and set bonuses to trophy tooltips for new VikingLib UI.
+
 ## [0.4.1] - 2026-12-11
 
 ### Changed

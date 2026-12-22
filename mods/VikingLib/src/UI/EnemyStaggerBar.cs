@@ -51,7 +51,7 @@ namespace VikingLib.UI
         [HarmonyPostfix]
         public static void ShowHudPostfix(EnemyHud __instance, Character c, bool isMount)
         {
-            if (!ModConfig.ModEnabled.Value || !ModConfig.StaggerOverhaulEnabled.Value || c == null || __instance == null)
+            if (c == null || __instance == null)
                 return;
 
             if (ModConfig.EnemyStaggerBarMode.Value == StaggerBarDisplayMode.Off)
@@ -117,7 +117,7 @@ namespace VikingLib.UI
         [HarmonyPostfix]
         public static void UpdateHudsPostfix(EnemyHud __instance)
         {
-            if (!ModConfig.ModEnabled.Value || !ModConfig.StaggerOverhaulEnabled.Value || __instance == null)
+            if (__instance == null)
                 return;
 
             if (_bars.Count == 0) return;

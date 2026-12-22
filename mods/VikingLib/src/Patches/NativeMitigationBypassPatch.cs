@@ -34,5 +34,29 @@ namespace VikingLib.Patches
             }
             return true;
         }
+
+        [HarmonyPatch(typeof(Player), "DamageArmorDurability")]
+        [HarmonyPrefix]
+        public static bool PrefixDamageArmorDurability()
+        {
+            if (DamagePipeline.IsActive)
+            {
+                // ArmorLayer always owns proportional multi-piece durability wear
+                return false;
+            }
+            return true;
+        }
+
+        [HarmonyPatch(typeof(SE_Shield), nameof(SE_Shield.OnDamaged))]
+        [HarmonyPrefix]
+        public static bool PrefixShieldOnDamaged()
+        {
+            if (DamagePipeline.IsActive)
+            {
+                // BarrierLayer already absorbed & depleted vanilla SE_Shield capacity
+                return false;
+            }
+            return true;
+        }
     }
 }

@@ -12,7 +12,7 @@ namespace VikingFoes
     {
         public const string ModGuid = "com.digitalvikings.vikingfoes";
         public const string ModName = "VikingFoes";
-        public const string ModVersion = "0.2.1";
+        public const string ModVersion = "0.3.0";
 
         internal static ManualLogSource Log = null!;
         private Harmony _harmony = null!;

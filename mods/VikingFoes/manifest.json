@@ -1,11 +1,11 @@
 {
-    "name":  "VikingFoes",
-    "version_number":  "0.2.1",
-    "website_url":  "https://github.com/DigitalVikings/DigitalVikings-Valheim/tree/main/mods/VikingFoes",
-    "description":  "Library of enemy stat overhauls, calibrated armor curves, and smooth biome progression for Valheim and VikingLib.",
-    "dependencies":  [
-                         "denikson-BepInExPack_Valheim-5.4.2202",
-                         "ValheimModding-Jotunn-2.20.1",
-                         "DigitalVikings-VikingLib-0.5.0"
-                     ]
+  "name": "VikingFoes",
+  "version_number": "0.3.0",
+  "website_url": "https://github.com/DigitalVikings/DigitalVikings-Valheim/tree/main/mods/VikingFoes",
+  "description": "Library of enemy stat overhauls, calibrated armor curves, and smooth biome progression for Valheim and VikingLib.",
+  "dependencies": [
+    "denikson-BepInExPack_Valheim-5.4.2202",
+    "ValheimModding-Jotunn-2.20.1",
+    "DigitalVikings-VikingLib-0.7.0"
+  ]
 }

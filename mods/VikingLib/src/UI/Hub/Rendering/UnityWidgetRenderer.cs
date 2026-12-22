@@ -139,7 +139,7 @@ namespace VikingLib.UI.Hub.Rendering
 
             RefreshScrollFades(container);
 
-            RuntimeLayoutValidator.ValidateIfEnabled(container, view.ViewTitle);
+            // Runtime layout validator removed in config slimming pass
 
             if (hadSearchFocus)
             {

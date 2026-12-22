@@ -27,5 +27,9 @@ namespace VikingLib.Combat
         StaggerBonus    = 1UL << 15,
         DeathDefied     = 1UL << 16,
         IsReflected     = 1UL << 17,
+        WasBlocked      = 1UL << 18,
+        WasParried      = 1UL << 19,
+        ExposedStrike   = 1UL << 20,
+        IsReaction      = 1UL << 21,
     }
 }
