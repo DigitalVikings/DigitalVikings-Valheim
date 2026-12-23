@@ -4,6 +4,7 @@ param (
     [switch]$Rebuild,
     [switch]$Package,
     [switch]$SkipAudit,
+    [switch]$NoDeploy,
     [switch]$Clean,
     [switch]$CleanOtherMods,
     [switch]$CleanThisMod,

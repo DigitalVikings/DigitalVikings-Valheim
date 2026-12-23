@@ -28,7 +28,8 @@ namespace VikingQoL.Core
             string label,
             Vector2 anchoredPosition,
             float width,
-            UnityAction onClick)
+            UnityAction onClick,
+            bool anchorAbove = false)
         {
             if (gui == null || gui.m_stackAllButton == null || parent == null)
             {
@@ -39,9 +40,18 @@ namespace VikingQoL.Core
             go.name = name;
 
             RectTransform rect = go.GetComponent<RectTransform>();
-            rect.anchorMin = new Vector2(0f, 0f);
-            rect.anchorMax = new Vector2(0f, 0f);
-            rect.pivot = new Vector2(0f, 0f);
+            if (anchorAbove)
+            {
+                rect.anchorMin = new Vector2(0f, 1f);
+                rect.anchorMax = new Vector2(0f, 1f);
+                rect.pivot = new Vector2(0f, 0f);
+            }
+            else
+            {
+                rect.anchorMin = new Vector2(0f, 0f);
+                rect.anchorMax = new Vector2(0f, 0f);
+                rect.pivot = new Vector2(0f, 0f);
+            }
             rect.anchoredPosition = anchoredPosition;
             rect.sizeDelta = new Vector2(width, 28f);
 

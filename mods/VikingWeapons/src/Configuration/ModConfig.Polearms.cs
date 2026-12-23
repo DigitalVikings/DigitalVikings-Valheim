@@ -57,7 +57,7 @@ namespace VikingWeapons.Configuration
                 config,
                 SectionPolearms,
                 "PolearmSecondaryCleave",
-                0.40f,
+                0.75f,
                 "Cleave efficiency factor for Atgeir secondary 360-spin (reduced from native 100% to 40%).",
                 order: 50,
                 isAdvanced: true,

@@ -42,9 +42,10 @@ namespace VikingQoL.Features
                     gui.m_player,
                     "VQoL_QuickStackButton",
                     "Quick Stack",
-                    new Vector2(8f, -32f),
+                    new Vector2(8f, 6f),
                     108f,
-                    () => TryQuickStack(Player.m_localPlayer));
+                    () => TryQuickStack(Player.m_localPlayer),
+                    anchorAbove: true);
             }
 
             if (_restockButton == null)
@@ -54,9 +55,10 @@ namespace VikingQoL.Features
                     gui.m_player,
                     "VQoL_RestockButton",
                     "Restock",
-                    new Vector2(122f, -32f),
+                    new Vector2(122f, 6f),
                     108f,
-                    () => TryRestock(Player.m_localPlayer));
+                    () => TryRestock(Player.m_localPlayer),
+                    anchorAbove: true);
             }
         }
 
@@ -394,18 +396,20 @@ namespace VikingQoL.Features
                     __instance.m_player,
                     "VQoL_QuickStackButton",
                     "Quick Stack",
-                    new Vector2(8f, -32f),
+                    new Vector2(8f, 6f),
                     108f,
-                    () => TryQuickStack(Player.m_localPlayer));
+                    () => TryQuickStack(Player.m_localPlayer),
+                    anchorAbove: true);
 
                 _restockButton = InventoryUiHelper.CreateActionButton(
                     __instance,
                     __instance.m_player,
                     "VQoL_RestockButton",
                     "Restock",
-                    new Vector2(122f, -32f),
+                    new Vector2(122f, 6f),
                     108f,
-                    () => TryRestock(Player.m_localPlayer));
+                    () => TryRestock(Player.m_localPlayer),
+                    anchorAbove: true);
 
                 RefreshInventoryButtons();
             }

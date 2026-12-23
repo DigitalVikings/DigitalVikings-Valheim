@@ -102,7 +102,7 @@ namespace VikingWeapons.Configuration
                 config,
                 SectionClubs,
                 "ClubSecondaryStaggerDamageMultiplier",
-                3.0f,
+                2.5f,
                 "Conditional damage multiplier for Club/Mace secondary attack against staggered targets.",
                 order: 15,
                 isAdvanced: true,

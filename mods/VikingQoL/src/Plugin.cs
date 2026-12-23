@@ -1,4 +1,4 @@
-using BepInEx;
+﻿using BepInEx;
 using BepInEx.Logging;
 using VikingQoL.API;
 using VikingQoL.Configuration;
@@ -11,7 +11,7 @@ namespace VikingQoL
     {
         public const string ModGuid = "com.digitalvikings.vikingqol";
         public const string ModName = "VikingQoL";
-        public const string ModVersion = "0.1.0";
+        public const string ModVersion = "0.2.0";
 
         internal static ManualLogSource Log = null!;
 

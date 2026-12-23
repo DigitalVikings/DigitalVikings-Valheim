@@ -530,10 +530,6 @@ namespace VikingLib.Combat
                     {
                         WeaponAttackRegistry.TryGetHitAttack(ctx.Hit, out var atkInfo);
                         AttackStepModifiers? stepMods = atkInfo?.Profile?.GetStep(atkInfo.StepKey);
-                        string stepKey = atkInfo?.StepKey ?? "";
-                        bool isSecondary = stepKey.Equals("secondary", StringComparison.OrdinalIgnoreCase) ||
-                                           (ctx.Attacker is Humanoid hum && HumanoidAttackHelper.IsCurrentAttackSecondary(hum));
-                        bool isKnifeSecondary = ctx.Hit.m_skill == Skills.SkillType.Knives && isSecondary;
 
                         if (stepMods?.UnawareMultiplier.HasValue == true)
                         {
@@ -545,13 +541,6 @@ namespace VikingLib.Combat
                                 BackstabTimeRef(ctx.Target) = Time.time;
                                 ctx.AddMultiplier(ambushMult, $"Unaware Ambush ({ambushMult:F1}x)");
                             }
-                        }
-                        else if (isKnifeSecondary)
-                        {
-                            isSneakAttack = true;
-                            ctx.Flags |= DamageFlags.Backstab | DamageFlags.CriticalHit;
-                            BackstabTimeRef(ctx.Target) = Time.time;
-                            ctx.AddMultiplier(6.0f, "Unaware Ambush (Knife Secondary: 6.0x)");
                         }
                         else if (ctx.GetDamage(DamageType.Pierce) > 0.001f)
                         {

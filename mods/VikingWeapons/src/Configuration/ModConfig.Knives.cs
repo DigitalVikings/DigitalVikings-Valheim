@@ -16,6 +16,7 @@ namespace VikingWeapons.Configuration
         public static ConfigEntry<float> KnifeFinisherMultiplier = null!;
         public static ConfigEntry<float> KnifeSecondaryDamageMultiplier = null!;
         public static ConfigEntry<float> KnifeSecondaryCleave = null!;
+        public static ConfigEntry<float> KnifePrimaryStaminaMultiplier = null!;
         public static ConfigEntry<float> KnifeSecondaryUnawareMultiplier = null!;
 
         private static void InitKnives(ConfigFile config)
@@ -104,6 +105,15 @@ namespace VikingWeapons.Configuration
                 "Cleave efficiency factor for Knife secondary leap attack.",
                 order: 20,
                 isAdvanced: true,
+                legacySections: LegacyKnives
+            );
+            KnifePrimaryStaminaMultiplier = Bind(
+                config,
+                SectionKnives,
+                "KnifePrimaryStaminaMultiplier",
+                0.7f,
+                "Multiplier applied to Knife primary attack stamina costs (0.5 = 50% lower cost for low-stamina flurry swings).",
+                order: 75,
                 legacySections: LegacyKnives
             );
             KnifeSecondaryUnawareMultiplier = Bind(

@@ -20,7 +20,7 @@ namespace VikingHomage
     {
         public const string ModGuid = "com.digitalvikings.vikinghomage";
         public const string ModName = "VikingHomage";
-        public const string ModVersion = "0.2.0";
+        public const string ModVersion = "0.2.1";
 
         public static ManualLogSource Log { get; private set; } = null!;
 

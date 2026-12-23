@@ -69,6 +69,7 @@ namespace VikingLib.Prefabs
     internal sealed class PrefabSnapshot
     {
         public float MovementModifier { get; }
+        public float BackstabBonus { get; }
         public AttackSnapshot? PrimaryAttack { get; }
         public AttackSnapshot? SecondaryAttack { get; }
         public bool HadSecondaryAttack { get; }
@@ -76,6 +77,7 @@ namespace VikingLib.Prefabs
         private PrefabSnapshot(ItemDrop.ItemData.SharedData shared)
         {
             MovementModifier = shared.m_movementModifier;
+            BackstabBonus = shared.m_backstabBonus;
             PrimaryAttack = AttackSnapshot.Capture(shared.m_attack);
             SecondaryAttack = AttackSnapshot.Capture(shared.m_secondaryAttack);
             HadSecondaryAttack = shared.m_secondaryAttack != null;
@@ -86,6 +88,7 @@ namespace VikingLib.Prefabs
         public void Restore(ItemDrop.ItemData.SharedData shared)
         {
             shared.m_movementModifier = MovementModifier;
+            shared.m_backstabBonus = BackstabBonus;
             if (PrimaryAttack != null && shared.m_attack != null)
             {
                 PrimaryAttack.Restore(shared.m_attack);

@@ -2,6 +2,11 @@
 
 All notable changes to **VikingHomage** will be documented in this file.
 
+## [0.2.1] - 2026-12-23
+
+### Fixed
+- Restricted offering homage to campfires, hearths, and bonfires instead of torches and other light sources.
+
 ## [0.2.0] - 2026-12-21
 
 ### Added

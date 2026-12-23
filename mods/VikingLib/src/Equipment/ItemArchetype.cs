@@ -7,6 +7,7 @@ using UnityEngine;
 using VikingLib.Combat;
 using VikingLib.Combat.Attacks;
 using VikingLib.Configuration;
+using VikingLib.SkillSystem;
 using VikingLib.Stats;
 using VikingLib.UI.Tooltip.Model;
 
@@ -471,9 +472,16 @@ namespace VikingLib.Equipment
             bool staminaPerSec = false;
             if (nativeAttack.m_drawStaminaDrain > 0f && (nativeAttack.m_bowDraw || SkillType == Skills.SkillType.Bows))
             {
-                staminaCost = player != null
-                    ? CharacterStatManager.GetEffectiveActionCost(nativeAttack.m_drawStaminaDrain, player, CharacterStatType.BowDrawStaminaEfficiency)
-                    : nativeAttack.m_drawStaminaDrain;
+                staminaCost = nativeAttack.m_drawStaminaDrain;
+                if (player != null)
+                {
+                    if (VanillaSkillIntegration.EnableAttackCostScaling && item.m_shared != null)
+                    {
+                        float factor = player.GetSkillFactor(item.m_shared.m_skillType);
+                        staminaCost -= staminaCost * 0.33f * factor;
+                    }
+                    staminaCost = CharacterStatManager.GetEffectiveActionCost(staminaCost, player, CharacterStatType.BowDrawStaminaEfficiency);
+                }
                 staminaPerSec = true;
             }
             else if (nativeAttack.m_requiresReload && nativeAttack.m_reloadStaminaDrain > 0f)
@@ -482,6 +490,11 @@ namespace VikingLib.Equipment
                     ? CharacterStatManager.GetEffectiveActionCost(nativeAttack.m_reloadStaminaDrain, player, CharacterStatType.CrossbowReloadStaminaEfficiency)
                     : nativeAttack.m_reloadStaminaDrain;
                 staminaPerSec = true;
+            }
+            else if (player != null && staminaCost > 0f)
+            {
+                staminaCost = CharacterStatManager.GetEffectiveWeaponAttackCost(
+                    staminaCost, player, item, isSecondary, CharacterStatType.AttackStaminaEfficiency);
             }
 
             bool canCleave = !isProjectile && stepMods.Cleave > 0.001f;
@@ -521,6 +534,27 @@ namespace VikingLib.Equipment
                 }
             }
 
+            float effectiveBackstab;
+            if (Combat.Defense.Layers.CombatRulesRegistry.StaggerOverhaulEnabled)
+            {
+                if (stepMods.UnawareMultiplier.HasValue)
+                {
+                    effectiveBackstab = stepMods.UnawareMultiplier.Value;
+                }
+                else if (components.Exists(c => string.Equals(c.DamageType, "Pierce", StringComparison.OrdinalIgnoreCase)))
+                {
+                    effectiveBackstab = Combat.Defense.Layers.CombatRulesRegistry.UnawarePierceMultiplier;
+                }
+                else
+                {
+                    effectiveBackstab = 1.0f;
+                }
+            }
+            else
+            {
+                effectiveBackstab = item.m_shared.m_backstabBonus;
+            }
+
             return new AttackStepInput
             {
                 IsSecondary = isSecondary,
@@ -532,7 +566,7 @@ namespace VikingLib.Equipment
                 StaminaCost = staminaCost,
                 StaminaPerSecond = staminaPerSec,
                 CleavePercent = canCleave ? stepMods.Cleave * 100f : null,
-                BackstabBonus = item.m_shared.m_backstabBonus,
+                BackstabBonus = effectiveBackstab,
                 StaggerMultiplier = staggerMult,
                 TraitPills = traitPills
             };

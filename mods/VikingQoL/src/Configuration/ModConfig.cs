@@ -23,6 +23,7 @@ namespace VikingQoL.Configuration
         // [02 - Craft and Build]
         public static ConfigEntry<QoLFeatureMode> CraftMode { get; private set; } = null!;
         public static ConfigEntry<QoLFeatureMode> BuildMode { get; private set; } = null!;
+        public static ConfigEntry<QoLFeatureMode> RefuelMode { get; private set; } = null!;
         public static ConfigEntry<float> CraftContainerRange { get; private set; } = null!;
         public static ConfigEntry<bool> ShowContainerResourceTotals { get; private set; } = null!;
         public static ConfigEntry<bool> ExcludeVehicles { get; private set; } = null!;
@@ -105,6 +106,15 @@ namespace VikingQoL.Configuration
         public static ConfigEntry<float> AutoDoorOpenDistance { get; private set; } = null!;
         public static ConfigEntry<bool> AutoDoorCloseEnabled { get; private set; } = null!;
         public static ConfigEntry<float> AutoDoorCloseDelay { get; private set; } = null!;
+        public static ConfigEntry<QoLFeatureMode> DeconstructVehiclesMode { get; private set; } = null!;
+        public static ConfigEntry<QoLFeatureMode> NoSlipMode { get; private set; } = null!;
+        public static ConfigEntry<bool> NoSlipStructures { get; private set; } = null!;
+        public static ConfigEntry<float> NoSlipStructureAngle { get; private set; } = null!;
+        public static ConfigEntry<bool> NoSlipNaturalSlopes { get; private set; } = null!;
+        public static ConfigEntry<float> NoSlipTerrainAngle { get; private set; } = null!;
+        public static ConfigEntry<QoLFeatureMode> InfiniteLightFuelMode { get; private set; } = null!;
+        public static ConfigEntry<bool> InfiniteLightSources { get; private set; } = null!;
+        public static ConfigEntry<bool> InfiniteCookingFires { get; private set; } = null!;
 
         // [11 - HUD and Map]
         public static ConfigEntry<QoLFeatureMode> HudTelemetryMode { get; private set; } = null!;
@@ -157,6 +167,16 @@ namespace VikingQoL.Configuration
                 QoLFeatureMode.Delegated,
                 "Activation mode for hammer building from nearby containers (Delegated, AlwaysOn, or Disabled).",
                 order: 95,
+                isAdminOnly: true
+            );
+
+            RefuelMode = Bind(
+                config,
+                "02 - Craft and Build",
+                "Refuel Mode",
+                QoLFeatureMode.Delegated,
+                "Activation mode for refueling fires, torches, sconces, and braziers from nearby containers when pressing Use without fuel in your inventory (Delegated, AlwaysOn, or Disabled).",
+                order: 90,
                 isAdminOnly: true
             );
 
@@ -847,6 +867,98 @@ namespace VikingQoL.Configuration
                 isAdminOnly: true
             );
 
+            DeconstructVehiclesMode = Bind(
+                config,
+                "10 - World Polish",
+                "Deconstruct Vehicles Mode",
+                QoLFeatureMode.Delegated,
+                "Activation mode for cleanly deconstructing your own ships and carts with the hammer, refunding materials to your inventory (Delegated, AlwaysOn, or Disabled).",
+                order: 40,
+                isAdminOnly: true
+            );
+
+            NoSlipMode = Bind(
+                config,
+                "10 - World Polish",
+                "No Slip Mode",
+                QoLFeatureMode.Delegated,
+                "Activation mode for preventing sliding on roofs, beams, and optionally steep terrain slopes (Delegated, AlwaysOn, or Disabled).",
+                order: 30,
+                isAdminOnly: true
+            );
+
+            NoSlipStructures = Bind(
+                config,
+                "10 - World Polish",
+                "No Slip On Structures",
+                true,
+                "Raise the slide angle threshold on player-built structures (roofs, beams, stairs, and floors).",
+                order: 28,
+                isAdminOnly: true
+            );
+
+            NoSlipStructureAngle = Bind(
+                config,
+                "10 - World Polish",
+                "Structure Slide Angle",
+                70f,
+                "Maximum walkable slope angle in degrees (°) on player-built structures (vanilla is 38°).",
+                order: 26,
+                acceptableValues: new AcceptableValueRange<float>(38f, 90f),
+                isAdminOnly: true
+            );
+
+            NoSlipNaturalSlopes = Bind(
+                config,
+                "10 - World Polish",
+                "No Slip On Natural Slopes",
+                false,
+                "Raise the slide angle threshold on natural terrain, rocks, and cliffs (disabled by default to preserve mountain traversal).",
+                order: 24,
+                isAdminOnly: true
+            );
+
+            NoSlipTerrainAngle = Bind(
+                config,
+                "10 - World Polish",
+                "Natural Slope Slide Angle",
+                55f,
+                "Maximum walkable slope angle in degrees (°) on natural terrain when No Slip On Natural Slopes is enabled (vanilla is 38°).",
+                order: 22,
+                acceptableValues: new AcceptableValueRange<float>(38f, 90f),
+                isAdminOnly: true
+            );
+
+            InfiniteLightFuelMode = Bind(
+                config,
+                "10 - World Polish",
+                "Infinite Light Fuel Mode",
+                QoLFeatureMode.Delegated,
+                "Activation mode for infinite fuel on decorative torches, sconces, braziers, and optionally cooking fires (Delegated, AlwaysOn, or Disabled).",
+                order: 20,
+                isAdminOnly: true
+            );
+
+            InfiniteLightSources = Bind(
+                config,
+                "10 - World Polish",
+                "Infinite Light Sources",
+                true,
+                "Grant infinite fuel to decorative light sources (torches, sconces, braziers, lanterns, and lamps).",
+                order: 18,
+                isAdminOnly: true
+            );
+
+            InfiniteCookingFires = Bind(
+                config,
+                "10 - World Polish",
+                "Infinite Cooking Fires",
+                false,
+                "Grant infinite fuel to heating and cooking fires (campfires, hearths, bonfires). Kept false by default so survival fuel still matters alongside VikingClimate.",
+                order: 16,
+                isAdminOnly: true
+            );
+
             // [11 - HUD and Map]
             HudTelemetryMode = Bind(
                 config,
@@ -936,6 +1048,7 @@ namespace VikingQoL.Configuration
             {
                 QoLFeature.CraftFromContainers => CraftMode.Value,
                 QoLFeature.BuildFromContainers => BuildMode.Value,
+                QoLFeature.RefuelFromContainers => RefuelMode.Value,
                 QoLFeature.QuickStack => QuickStackMode.Value,
                 QoLFeature.Restock => RestockMode.Value,
                 QoLFeature.ItemFavoriting => ItemFavoritingMode.Value,
@@ -955,6 +1068,9 @@ namespace VikingQoL.Configuration
                 QoLFeature.FloatingWaterDrops => FloatingWaterDropsMode.Value,
                 QoLFeature.InstantMonsterLoot => InstantMonsterLootMode.Value,
                 QoLFeature.AutoDoors => AutoDoorsMode.Value,
+                QoLFeature.DeconstructVehicles => DeconstructVehiclesMode.Value,
+                QoLFeature.NoSlip => NoSlipMode.Value,
+                QoLFeature.InfiniteLightFuel => InfiniteLightFuelMode.Value,
                 QoLFeature.HudTelemetry => HudTelemetryMode.Value,
                 QoLFeature.MapAndCartography => MapAndCartographyMode.Value,
                 _ => QoLFeatureMode.Disabled

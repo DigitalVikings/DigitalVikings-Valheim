@@ -2,6 +2,17 @@
 
 All notable changes to **VikingLib** will be documented in this file.
 
+## [0.7.2] - 2026-12-23
+
+### Changed
+- Removed the hardcoded Knife secondary ambush fallback so weapon mods control unaware/backstab multipliers directly through attack profiles.
+- Updated prefab snapshotting to preserve and restore backstab bonus values when toggling weapon overhauls.
+
+### Fixed
+- Fixed live item tooltips to reflect per-step unaware/backstab multipliers instead of always displaying the base prefab value.
+- Fixed attack profile step cloning (for weapons without a secondary attack) to preserve per-step unaware multipliers.
+- Fixed item tooltips to calculate attack, thrown weapon, bow draw, and crossbow reload stamina costs live using weapon stamina overrides and the player's stamina efficiency stats.
+
 ## [0.7.1] - 2026-12-23
 
 ### Added

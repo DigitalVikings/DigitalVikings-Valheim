@@ -247,67 +247,20 @@ namespace VikingLib.StatusEffects
         }
 
         /// <summary>
-        /// Applies (or restores, when disabled) custom status effect icons across all entries in <paramref name="db"/>.
+        /// Applies (or restores, when disabled) custom status effect icons across all prefabs in
+        /// <paramref name="db"/> and all active status effect clones on live characters.
         /// </summary>
         public static int ApplyOverrides(ObjectDB? db)
         {
-            if (db == null || db.m_StatusEffects == null || db.m_StatusEffects.Count == 0) return 0;
-
             bool enabled = ModConfig.EnableCustomStatusEffectIcons.Value;
             int appliedCount = 0;
             int restoredCount = 0;
 
-            for (int i = 0; i < db.m_StatusEffects.Count; i++)
+            if (db != null && db.m_StatusEffects != null && db.m_StatusEffects.Count > 0)
             {
-                var se = db.m_StatusEffects[i];
-                if (se == null || string.IsNullOrEmpty(se.name)) continue;
-
-                if (!enabled)
+                for (int i = 0; i < db.m_StatusEffects.Count; i++)
                 {
-                    if (_originalIcons.TryGetValue(se.name, out var original))
-                    {
-                        if (se.m_icon != original)
-                        {
-                            se.m_icon = original;
-                            restoredCount++;
-                        }
-                        lock (_sourceLock)
-                        {
-                            _activeOverrides.Remove(se.name);
-                        }
-                    }
-                    continue;
-                }
-
-                var overrideSprite = GetOverrideSprite(se.name);
-                if (overrideSprite == null)
-                {
-                    if (_originalIcons.TryGetValue(se.name, out var original) && se.m_icon != original)
-                    {
-                        se.m_icon = original;
-                        restoredCount++;
-                    }
-                    lock (_sourceLock)
-                    {
-                        _activeOverrides.Remove(se.name);
-                    }
-                    continue;
-                }
-
-                if (!_originalIcons.ContainsKey(se.name) && se.m_icon != null)
-                {
-                    _originalIcons[se.name] = se.m_icon;
-                }
-
-                if (se.m_icon != overrideSprite)
-                {
-                    se.m_icon = overrideSprite;
-                    appliedCount++;
-                }
-
-                lock (_sourceLock)
-                {
-                    _activeOverrides.Add(se.name);
+                    ApplyToInstance(db.m_StatusEffects[i], enabled, ref appliedCount, ref restoredCount, updateActiveSet: true);
                 }
             }
 
@@ -323,14 +276,119 @@ namespace VikingLib.StatusEffects
             return appliedCount;
         }
 
+        private static void ApplyToInstance(
+            StatusEffect? se,
+            bool enabled,
+            ref int appliedCount,
+            ref int restoredCount,
+            bool updateActiveSet)
+        {
+            if (se == null || string.IsNullOrEmpty(se.name)) return;
+
+            if (!enabled)
+            {
+                if (_originalIcons.TryGetValue(se.name, out var original))
+                {
+                    if (se.m_icon != original)
+                    {
+                        se.m_icon = original;
+                        restoredCount++;
+                    }
+                    if (updateActiveSet)
+                    {
+                        lock (_sourceLock)
+                        {
+                            _activeOverrides.Remove(se.name);
+                        }
+                    }
+                }
+                return;
+            }
+
+            var overrideSprite = GetOverrideSprite(se.name);
+            if (overrideSprite == null)
+            {
+                if (_originalIcons.TryGetValue(se.name, out var original) && se.m_icon != original)
+                {
+                    se.m_icon = original;
+                    restoredCount++;
+                }
+                if (updateActiveSet)
+                {
+                    lock (_sourceLock)
+                    {
+                        _activeOverrides.Remove(se.name);
+                    }
+                }
+                return;
+            }
+
+            if (!_originalIcons.ContainsKey(se.name) && se.m_icon != null)
+            {
+                _originalIcons[se.name] = se.m_icon;
+            }
+
+            if (se.m_icon != overrideSprite)
+            {
+                se.m_icon = overrideSprite;
+                appliedCount++;
+            }
+
+            if (updateActiveSet)
+            {
+                lock (_sourceLock)
+                {
+                    _activeOverrides.Add(se.name);
+                }
+            }
+        }
+
         /// <summary>
-        /// Clears cached original icon references and active override flags (e.g. for hot-reload).
+        /// Reapplies custom status effect icons across <see cref="ObjectDB.instance"/> and all
+        /// currently active status effect instances on live characters.
         /// </summary>
         public static void ReapplyLive()
         {
-            if (ObjectDB.instance != null)
+            bool enabled = ModConfig.EnableCustomStatusEffectIcons.Value;
+            int appliedCount = 0;
+            int restoredCount = 0;
+
+            if (ObjectDB.instance != null && ObjectDB.instance.m_StatusEffects != null)
             {
-                ApplyOverrides(ObjectDB.instance);
+                var list = ObjectDB.instance.m_StatusEffects;
+                for (int i = 0; i < list.Count; i++)
+                {
+                    ApplyToInstance(list[i], enabled, ref appliedCount, ref restoredCount, updateActiveSet: true);
+                }
+            }
+
+            // SEMan clones StatusEffect ScriptableObjects when applied, so active instances on
+            // live characters must also be updated when toggling the setting at runtime.
+            var characters = Character.GetAllCharacters();
+            if (characters != null)
+            {
+                for (int c = 0; c < characters.Count; c++)
+                {
+                    var ch = characters[c];
+                    if (ch == null) continue;
+                    var seman = ch.GetSEMan();
+                    if (seman == null) continue;
+                    var active = seman.GetStatusEffects();
+                    if (active == null) continue;
+                    for (int i = 0; i < active.Count; i++)
+                    {
+                        ApplyToInstance(active[i], enabled, ref appliedCount, ref restoredCount, updateActiveSet: false);
+                    }
+                }
+            }
+
+            if (appliedCount > 0)
+            {
+                VikingLibPlugin.Log?.LogInfo($"[VikingLib] Applied {appliedCount} custom status effect icon override(s) live.");
+            }
+            else if (restoredCount > 0)
+            {
+                VikingLibPlugin.Log?.LogInfo($"[VikingLib] Restored {restoredCount} original status effect icon(s) live.");
             }
         }
     }

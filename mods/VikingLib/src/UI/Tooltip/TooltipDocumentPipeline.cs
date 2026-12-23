@@ -8,6 +8,7 @@ using VikingLib.Combat.Stagger;
 using VikingLib.Configuration;
 using VikingLib.Equipment;
 using VikingLib.Equipment.Definitions;
+using VikingLib.SkillSystem;
 using VikingLib.Stats;
 using VikingLib.UI.Tooltip.Model;
 
@@ -218,17 +219,67 @@ namespace VikingLib.UI.Tooltip
                     state.BlockPowerOverride = item.GetBlockPower(quality, skillFactor);
                 }
 
-                if (player != null && wieldable.PrimaryAttack != null)
+                state.StaminaCostEvaluator = (baseCost, stepKey, isSecondary, stepMods) =>
                 {
-                    if (wieldable.PrimaryAttack.DrawStaminaDrain > 0f)
+                    float liveBase = baseCost;
+                    if (!stepMods.StaminaCost.HasValue)
                     {
-                        state.DrawStaminaOverride = CharacterStatManager.GetEffectiveActionCost(
-                            wieldable.PrimaryAttack.DrawStaminaDrain, player, CharacterStatType.BowDrawStaminaEfficiency);
+                        Attack? liveAtk = isSecondary && item.m_shared?.m_secondaryAttack != null
+                            ? item.m_shared.m_secondaryAttack
+                            : item.m_shared?.m_attack;
+                        if (liveAtk != null)
+                        {
+                            liveBase = liveAtk.m_attackStamina;
+                        }
                     }
-                    if (wieldable.PrimaryAttack.ReloadStaminaDrain > 0f)
+
+                    if (player == null || liveBase <= 0f)
                     {
-                        state.ReloadStaminaOverride = CharacterStatManager.GetEffectiveActionCost(
-                            wieldable.PrimaryAttack.ReloadStaminaDrain, player, CharacterStatType.CrossbowReloadStaminaEfficiency);
+                        return Mathf.Max(0f, liveBase);
+                    }
+
+                    return CharacterStatManager.GetEffectiveWeaponAttackCost(
+                        liveBase, player, item, isSecondary, CharacterStatType.AttackStaminaEfficiency);
+                };
+
+                if (wieldable.PrimaryAttack != null)
+                {
+                    float baseDraw = item.m_shared?.m_attack != null
+                        ? item.m_shared.m_attack.m_drawStaminaDrain
+                        : wieldable.PrimaryAttack.DrawStaminaDrain;
+                    if (baseDraw > 0f)
+                    {
+                        float drain = baseDraw;
+                        if (player != null)
+                        {
+                            if (VanillaSkillIntegration.EnableAttackCostScaling && item.m_shared != null)
+                            {
+                                float factor = player.GetSkillFactor(item.m_shared.m_skillType);
+                                drain -= drain * 0.33f * factor;
+                            }
+                            drain = CharacterStatManager.GetEffectiveActionCost(
+                                drain, player, CharacterStatType.BowDrawStaminaEfficiency);
+                        }
+                        state.DrawStaminaOverride = Mathf.Max(0f, drain);
+                    }
+                    else if (wieldable.PrimaryAttack.DrawStaminaDrain > 0f)
+                    {
+                        state.DrawStaminaOverride = 0f;
+                    }
+
+                    float baseReload = item.m_shared?.m_attack != null
+                        ? item.m_shared.m_attack.m_reloadStaminaDrain
+                        : wieldable.PrimaryAttack.ReloadStaminaDrain;
+                    if (baseReload > 0f)
+                    {
+                        state.ReloadStaminaOverride = player != null
+                            ? CharacterStatManager.GetEffectiveActionCost(
+                                baseReload, player, CharacterStatType.CrossbowReloadStaminaEfficiency)
+                            : baseReload;
+                    }
+                    else if (wieldable.PrimaryAttack.ReloadStaminaDrain > 0f)
+                    {
+                        state.ReloadStaminaOverride = 0f;
                     }
                 }
             }

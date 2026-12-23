@@ -863,7 +863,7 @@ namespace VikingQoL.Features
             }
         }
 
-        private static int DispatchSingleItemFill(
+        internal static int DispatchSingleItemFill(
             Player player,
             Vector3 stationPos,
             FeatureAllowance allowance,

@@ -152,6 +152,7 @@ namespace VikingLib.Combat.Attacks
                     step.StatusEffectValue = kvp.Value.StatusEffectValue;
                     step.ForceMultiplier = kvp.Value.ForceMultiplier;
                     step.StaggerMultiplier = kvp.Value.StaggerMultiplier;
+                    step.UnawareMultiplier = kvp.Value.UnawareMultiplier;
                     step.StaminaCost = kvp.Value.StaminaCost;
                     step.EitrCost = kvp.Value.EitrCost;
                     step.TraitLabel = kvp.Value.TraitLabel;

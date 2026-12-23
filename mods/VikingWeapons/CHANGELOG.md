@@ -2,6 +2,13 @@
 
 All notable changes to **VikingWeapons** will be documented in this file.
 
+## [0.5.0] - 2026-12-23
+
+### Changed
+- Reworked Knives into low-stamina flurry weapons, removing unaware ambush bonuses from the first two slash swings while keeping the standard `2x` pierce ambush bonus on the thrust finisher.
+- Kept the `6x` unaware ambush bonus exclusively on the Knife secondary leap-strike.
+- Removed the vanilla `4x`/`6x` backstab bonuses from Unarmed and Fist/Claw weapons so piercing claws only receive the standard `2x` pierce ambush bonus.
+
 ## [0.4.0] - 2026-12-22
 
 ### Added

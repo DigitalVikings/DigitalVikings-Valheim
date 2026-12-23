@@ -15,8 +15,8 @@
 - **Sledges (2H)**: Primary overhead slam dealing blunt damage in a full area of effect. Adds a fast secondary haft jab dealing blunt damage with high stagger and knockback for quick interrupts.
 - **Polearms (Atgeirs)**: Primary 3-hit combo dealing pierce damage. Secondary 360° spin deals slash damage with moderate cleave and knockback instead of guaranteed stagger.
 - **Spears (1H)**: Held point-forward in an underhand grip. Primary forward thrust deals pierce damage; secondary switches to an overhand throw.
-- **Knives & Daggers (1H)**: Primary 3-hit combo dealing slash damage on the first two hits and pierce damage on the thrust finisher. Secondary leap deals pierce damage.
-- **Fists & Claws**: Fast primary 2-hit combo. Secondary kick deals blunt damage.
+- **Knives & Daggers (1H)**: Low-stamina flurry primary 3-hit combo dealing slash damage on the first two hits and pierce damage (`2x` unaware ambush) on the thrust finisher. The `6x` unaware ambush bonus is reserved for the piercing secondary leap-strike.
+- **Fists & Claws**: Fast primary 2-hit combo with vanilla `4x`/`6x` backstab removed (piercing damage still inherits the standard `2x` unaware ambush bonus). Secondary kick deals blunt damage.
 
 ---
 

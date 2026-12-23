@@ -118,6 +118,11 @@ namespace VikingLib.Equipment.Definitions
     public delegate List<DamageComponentInput>? LiveDamageRangeEvaluator(string stepKey, AttackStepModifiers stepMods);
 
     /// <summary>
+    /// Delegate allowing in-game callers to evaluate live player stamina cost for an attack step.
+    /// </summary>
+    public delegate float LiveStaminaCostEvaluator(float baseCost, string stepKey, bool isSecondary, AttackStepModifiers stepMods);
+
+    /// <summary>
     /// Per-instance runtime state passed to <see cref="ItemDefinition.BuildTooltip"/>.
     /// Defaults represent a pristine Level-0, Quality-1 item (used directly by offline previewers).
     /// </summary>
@@ -137,6 +142,7 @@ namespace VikingLib.Equipment.Definitions
         // Combat & Skill live overrides (null in offline Level-0 previewer)
         public WeaponAttackProfile? AttackProfileOverride { get; set; }
         public LiveDamageRangeEvaluator? DamageRangeEvaluator { get; set; }
+        public LiveStaminaCostEvaluator? StaminaCostEvaluator { get; set; }
         public float RollMin { get; set; } = 0.25f;
         public float RollMax { get; set; } = 0.55f;
         public float? BlockPowerOverride { get; set; }
@@ -409,6 +415,10 @@ namespace VikingLib.Equipment.Definitions
                 stamina = state.ReloadStaminaOverride ?? atk.ReloadStaminaDrain;
                 stamPerSec = true;
             }
+            else if (state.StaminaCostEvaluator != null)
+            {
+                stamina = state.StaminaCostEvaluator(stamina, stepKey, isSecondary, stepMods);
+            }
 
             float staggerMult = stepMods.StaggerMultiplier ?? (atk.StaggerMultiplier > 0.01f ? atk.StaggerMultiplier : 1f);
 
@@ -450,10 +460,6 @@ namespace VikingLib.Equipment.Definitions
                 if (stepMods.UnawareMultiplier.HasValue)
                 {
                     effectiveBackstab = stepMods.UnawareMultiplier.Value;
-                }
-                else if (isSecondary && RawSkillType == (int)Skills.SkillType.Knives)
-                {
-                    effectiveBackstab = 6.0f;
                 }
                 else if (comps.Exists(c => string.Equals(c.DamageType, "Pierce", StringComparison.OrdinalIgnoreCase)))
                 {
@@ -574,6 +580,10 @@ namespace VikingLib.Equipment.Definitions
             }
 
             float stamina = PrimaryAttack?.StaminaCost ?? 0f;
+            if (state.StaminaCostEvaluator != null)
+            {
+                stamina = state.StaminaCostEvaluator(stamina, "primary_1", false, new AttackStepModifiers());
+            }
             var pills = new List<TooltipPill>();
             if (AoeRadius > 0.01f)
             {

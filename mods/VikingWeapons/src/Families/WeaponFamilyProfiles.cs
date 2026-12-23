@@ -65,6 +65,7 @@ namespace VikingWeapons.Families
         public float KnifeFinisherMultiplier { get; set; } = 2.0f;
         public float KnifeSecondaryDamageMultiplier { get; set; } = 3.0f;
         public float KnifeSecondaryCleave { get; set; } = 0.375f;
+        public float KnifePrimaryStaminaMultiplier { get; set; } = 0.5f;
         public float KnifeSecondaryUnawareMultiplier { get; set; } = 6.0f;
 
         // Unarmed / Fist Weapons
@@ -204,14 +205,21 @@ namespace VikingWeapons.Families
         public static WeaponAttackProfile BuildKnife1H(WeaponFamilyTuning t)
         {
             var profile = new WeaponAttackProfile();
-            var p1 = new AttackStepModifiers(t.KnifeDamageMultiplier, t.KnifePrimaryCleave);
+            var p1 = new AttackStepModifiers(t.KnifeDamageMultiplier, t.KnifePrimaryCleave)
+            {
+                UnawareMultiplier = 1.0f
+            };
             if (t.KnifePrimarySlashDamage) p1.OverrideDamageType = DamageType.Slash;
             profile.Steps["primary_1"] = p1;
 
-            var p2 = new AttackStepModifiers(t.KnifeDamageMultiplier, t.KnifePrimaryCleave);
+            var p2 = new AttackStepModifiers(t.KnifeDamageMultiplier, t.KnifePrimaryCleave)
+            {
+                UnawareMultiplier = 1.0f
+            };
             if (t.KnifePrimarySlashDamage) p2.OverrideDamageType = DamageType.Slash;
             profile.Steps["primary_2"] = p2;
 
+            // Leave UnawareMultiplier unset so the piercing thrust finisher inherits the 2x Pierce ambush rule.
             var p3 = new AttackStepModifiers(t.KnifeFinisherMultiplier, t.KnifePrimaryCleave);
             if (t.KnifeFinisherPierceDamage) p3.OverrideDamageType = DamageType.Pierce;
             profile.Steps["primary_3"] = p3;
@@ -227,6 +235,8 @@ namespace VikingWeapons.Families
 
         public static WeaponAttackProfile BuildUnarmedOrFist(WeaponFamilyTuning t)
         {
+            // Leave UnawareMultiplier unset so piercing claws inherit the 2x Pierce ambush rule
+            // while non-piercing hits deal 1x (vanilla 4x/6x backstab is stripped in ConfigurePrefab).
             var profile = new WeaponAttackProfile();
             profile.AddStep("primary_1", t.FistDamageMultiplier, t.FistPrimaryCleave);
             profile.AddStep("primary_2", t.FistDamageMultiplier, t.FistPrimaryCleave);

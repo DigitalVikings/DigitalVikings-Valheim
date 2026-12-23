@@ -34,6 +34,13 @@ namespace VikingHomage.Patches
         private static bool IsValidAltar(Fireplace? fp)
         {
             if (fp == null) return false;
+            string name = Utils.GetPrefabName(fp.gameObject);
+            if (!string.Equals(name, "fire_pit", StringComparison.OrdinalIgnoreCase)
+                && !string.Equals(name, "hearth", StringComparison.OrdinalIgnoreCase)
+                && !string.Equals(name, "bonfire", StringComparison.OrdinalIgnoreCase))
+            {
+                return false;
+            }
             ZNetView nview = fp.GetComponent<ZNetView>();
             return nview != null && nview.IsValid();
         }

@@ -66,6 +66,10 @@ namespace VikingQoL.API
                     $"{BaseGuid}.buildfromcontainers",
                     typeof(CraftAndBuildModule.HavePieceRequirementsPatch)),
 
+                [QoLFeature.RefuelFromContainers] = new FeaturePatchGroup(
+                    $"{BaseGuid}.refuelfromcontainers",
+                    typeof(RefuelFromContainersModule.FireplaceInteractPatch)),
+
                 [QoLFeature.QuickStack] = new FeaturePatchGroup(
                     $"{BaseGuid}.quickstack"),
 
@@ -170,6 +174,20 @@ namespace VikingQoL.API
                     typeof(AutoDoorsModule.DoorInteractPatch),
                     typeof(AutoDoorsModule.PlayerUpdatePatch),
                     typeof(AutoDoorsModule.ZNetSceneShutdownPatch)),
+                [QoLFeature.DeconstructVehicles] = new FeaturePatchGroup(
+                    $"{BaseGuid}.deconstructvehicles",
+                    typeof(DeconstructVehiclesModule.PlayerRemovePiecePatch)),
+                [QoLFeature.NoSlip] = new FeaturePatchGroup(
+                    $"{BaseGuid}.noslip",
+                    typeof(NoSlipModule.CharacterGetSlideAnglePatch)),
+                [QoLFeature.InfiniteLightFuel] = new FeaturePatchGroup(
+                    $"{BaseGuid}.infinitelightfuel",
+                    typeof(InfiniteLightFuelModule.FireplaceAwakePatch),
+                    typeof(InfiniteLightFuelModule.ZNetViewOnDestroyPatch),
+                    typeof(InfiniteLightFuelModule.FireplaceGetHoverTextPatch),
+                    typeof(InfiniteLightFuelModule.FireplaceInteractPatch),
+                    typeof(InfiniteLightFuelModule.FireplaceUseItemPatch),
+                    typeof(InfiniteLightFuelModule.ZNetSceneShutdownPatch)),
                 [QoLFeature.HudTelemetry] = new FeaturePatchGroup(
                     $"{BaseGuid}.hudtelemetry",
                     typeof(HudTelemetryModule.HudUpdatePatch),
@@ -260,6 +278,7 @@ namespace VikingQoL.API
             PickableRegistry.ClearAll();
             FloatingWaterDropsModule.ClearAddedFloatings();
             AutoDoorsModule.ClearAll();
+            InfiniteLightFuelModule.RestoreAll();
             HudTelemetryModule.DestroyUi();
             MapAndCartographyModule.ResetState();
             ContainerRegistry.ClearAll();
@@ -363,14 +382,14 @@ namespace VikingQoL.API
             }
 
             bool excludeVehicles = ModConfig.ExcludeVehicles.Value;
-            bool configLeaveOne = (featureId == QoLFeature.CraftFromContainers || featureId == QoLFeature.BuildFromContainers)
+            bool configLeaveOne = (featureId == QoLFeature.CraftFromContainers || featureId == QoLFeature.BuildFromContainers || featureId == QoLFeature.RefuelFromContainers)
                 && ModConfig.LeaveOneInChestForCraft.Value;
 
             if (mode == QoLFeatureMode.AlwaysOn)
             {
                 float configRange = featureId switch
                 {
-                    QoLFeature.CraftFromContainers or QoLFeature.BuildFromContainers => ModConfig.CraftContainerRange.Value,
+                    QoLFeature.CraftFromContainers or QoLFeature.BuildFromContainers or QoLFeature.RefuelFromContainers => ModConfig.CraftContainerRange.Value,
                     QoLFeature.QuickStack or QoLFeature.Restock => ModConfig.QuickStackRange.Value,
                     QoLFeature.VehicleUnload => ModConfig.VehicleUnloadRange.Value,
                     QoLFeature.ChestVisibility or QoLFeature.ChestSearchHighlight => ModConfig.SearchHighlightRange.Value,
@@ -452,6 +471,7 @@ namespace VikingQoL.API
 
             bool craftWanted = ShouldPatchFeature(QoLFeature.CraftFromContainers);
             bool buildWanted = ShouldPatchFeature(QoLFeature.BuildFromContainers);
+            bool refuelWanted = ShouldPatchFeature(QoLFeature.RefuelFromContainers);
             bool quickStackWanted = ShouldPatchFeature(QoLFeature.QuickStack);
             bool restockWanted = ShouldPatchFeature(QoLFeature.Restock);
             bool itemFavWanted = ShouldPatchFeature(QoLFeature.ItemFavoriting);
@@ -471,11 +491,15 @@ namespace VikingQoL.API
             bool floatingDropsWanted = ShouldPatchFeature(QoLFeature.FloatingWaterDrops);
             bool instantLootWanted = ShouldPatchFeature(QoLFeature.InstantMonsterLoot);
             bool autoDoorsWanted = ShouldPatchFeature(QoLFeature.AutoDoors);
+            bool deconstructVehiclesWanted = ShouldPatchFeature(QoLFeature.DeconstructVehicles);
+            bool noSlipWanted = ShouldPatchFeature(QoLFeature.NoSlip);
+            bool infiniteLightFuelWanted = ShouldPatchFeature(QoLFeature.InfiniteLightFuel);
             bool hudTelemetryWanted = ShouldPatchFeature(QoLFeature.HudTelemetry);
             bool mapAndCartographyWanted = ShouldPatchFeature(QoLFeature.MapAndCartography);
 
             SyncGroup(FeatureGroups[QoLFeature.CraftFromContainers], craftWanted, QoLFeature.CraftFromContainers);
             SyncGroup(FeatureGroups[QoLFeature.BuildFromContainers], buildWanted, QoLFeature.BuildFromContainers);
+            SyncGroup(FeatureGroups[QoLFeature.RefuelFromContainers], refuelWanted, QoLFeature.RefuelFromContainers);
             SyncGroup(FeatureGroups[QoLFeature.QuickStack], quickStackWanted, QoLFeature.QuickStack);
             SyncGroup(FeatureGroups[QoLFeature.Restock], restockWanted, QoLFeature.Restock);
             SyncGroup(FeatureGroups[QoLFeature.ItemFavoriting], itemFavWanted, QoLFeature.ItemFavoriting);
@@ -495,6 +519,9 @@ namespace VikingQoL.API
             SyncGroup(FeatureGroups[QoLFeature.FloatingWaterDrops], floatingDropsWanted, QoLFeature.FloatingWaterDrops);
             SyncGroup(FeatureGroups[QoLFeature.InstantMonsterLoot], instantLootWanted, QoLFeature.InstantMonsterLoot);
             SyncGroup(FeatureGroups[QoLFeature.AutoDoors], autoDoorsWanted, QoLFeature.AutoDoors);
+            SyncGroup(FeatureGroups[QoLFeature.DeconstructVehicles], deconstructVehiclesWanted, QoLFeature.DeconstructVehicles);
+            SyncGroup(FeatureGroups[QoLFeature.NoSlip], noSlipWanted, QoLFeature.NoSlip);
+            SyncGroup(FeatureGroups[QoLFeature.InfiniteLightFuel], infiniteLightFuelWanted, QoLFeature.InfiniteLightFuel);
             SyncGroup(FeatureGroups[QoLFeature.HudTelemetry], hudTelemetryWanted, QoLFeature.HudTelemetry);
             SyncGroup(FeatureGroups[QoLFeature.MapAndCartography], mapAndCartographyWanted, QoLFeature.MapAndCartography);
 
@@ -598,6 +625,16 @@ namespace VikingQoL.API
             else
             {
                 AutoDoorsModule.EnsureSeeded();
+            }
+
+            if (!infiniteLightFuelWanted)
+            {
+                InfiniteLightFuelModule.RestoreAll();
+            }
+            else
+            {
+                InfiniteLightFuelModule.EnsureSeeded();
+                InfiniteLightFuelModule.RefreshAll();
             }
 
             if (!hudTelemetryWanted)

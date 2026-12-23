@@ -8,14 +8,3 @@
 
 ## HUD Compass (N/W/S/E)
 - Add a clean cardinal compass (`N / W / S / E`) to the HUD so players can orient themselves at a glance during travel and no-map play.
-
-## Infinite Torch & Light Fuel
-- Remove the chore of refilling decorative torches, sconces, and braziers around bases.
-- Keep light-source fuel separate from cooking/heating campfires and hearths (or independently configurable) so survival fuel still matters alongside `VikingClimate`.
-
-## Deconstruct Ships & Carts
-- Allow players to cleanly deconstruct their own ships and carts with the hammer instead of smashing them and risking lost materials in deep water.
-
-## No Slip on Roofs & Steep Slopes
-- Prevent frustrating sliding on roofs and steep slopes.
-- Consider separating grip on player-built structures (roofs/beams) from natural cliffs so building feels smooth without trivializing mountain traversal.

@@ -124,6 +124,7 @@ namespace VikingWeapons.Families
             KnifeFinisherMultiplier = ModConfig.KnifeFinisherMultiplier.Value,
             KnifeSecondaryDamageMultiplier = ModConfig.KnifeSecondaryDamageMultiplier.Value,
             KnifeSecondaryCleave = ModConfig.KnifeSecondaryCleave.Value,
+            KnifePrimaryStaminaMultiplier = ModConfig.KnifePrimaryStaminaMultiplier.Value,
             KnifeSecondaryUnawareMultiplier = ModConfig.KnifeSecondaryUnawareMultiplier.Value,
 
             FistSecondaryBluntDamage = ModConfig.FistSecondaryBluntDamage.Value,
@@ -457,6 +458,15 @@ namespace VikingWeapons.Families
             : base(EquipmentIds.Knife1H, "1H Knife", Skills.SkillType.Knives, EquipmentIds.Knife1H,
                    Handedness.OneHanded, tags: new[] { EquipmentTags.OneHanded }) { }
 
+        public override void ConfigurePrefab(ItemDrop.ItemData.SharedData shared, ItemDrop.ItemData item)
+        {
+            shared.m_backstabBonus = 1.0f;
+            if (shared.m_attack != null && ModConfig.KnifePrimaryStaminaMultiplier.Value > 0f)
+            {
+                shared.m_attack.m_attackStamina = Mathf.Max(0f, shared.m_attack.m_attackStamina * ModConfig.KnifePrimaryStaminaMultiplier.Value);
+            }
+        }
+
         public override WeaponAttackProfile BuildAttackProfile() =>
             WeaponFamilyProfiles.BuildKnife1H(WeaponFamilyOverhauls.CreateLiveTuning());
     }
@@ -468,6 +478,11 @@ namespace VikingWeapons.Families
 
         protected UnarmedOverhaul(string id, string name, Handedness handedness, string[] tags)
             : base(id, name, Skills.SkillType.Unarmed, id, handedness, tags: tags) { }
+
+        public override void ConfigurePrefab(ItemDrop.ItemData.SharedData shared, ItemDrop.ItemData item)
+        {
+            shared.m_backstabBonus = 1.0f;
+        }
 
         public override WeaponAttackProfile BuildAttackProfile() =>
             WeaponFamilyProfiles.BuildUnarmedOrFist(WeaponFamilyOverhauls.CreateLiveTuning());

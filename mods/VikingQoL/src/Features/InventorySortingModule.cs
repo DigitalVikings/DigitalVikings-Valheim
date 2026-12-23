@@ -49,9 +49,10 @@ namespace VikingQoL.Features
                     gui.m_player,
                     "VQoL_SortPlayerButton",
                     "Sort",
-                    new Vector2(236f, -32f),
+                    new Vector2(236f, 6f),
                     88f,
-                    () => TrySortPlayerInventory(Player.m_localPlayer));
+                    () => TrySortPlayerInventory(Player.m_localPlayer),
+                    anchorAbove: true);
             }
 
             if (_sortChestButton == null && gui.m_container != null)

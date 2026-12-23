@@ -1,6 +1,6 @@
 {
   "name": "VikingQoL",
-  "version_number": "0.1.0",
+  "version_number": "0.2.0",
   "website_url": "https://github.com/DigitalVikings/DigitalVikings-Valheim/tree/main/mods/VikingQoL",
   "description": "Delegated storage, crafting, and base logistics foundation for DigitalVikings mods\u2014features activate only when claimed by progression mods (such as VikingWards) or toggled AlwaysOn in configuration.",
   "dependencies": [

@@ -7,6 +7,7 @@ namespace VikingQoL.API
     {
         public const string CraftFromContainers = "CraftFromContainers";
         public const string BuildFromContainers = "BuildFromContainers";
+        public const string RefuelFromContainers = "RefuelFromContainers";
         public const string QuickStack = "QuickStack";
         public const string Restock = "Restock";
         public const string ItemFavoriting = "ItemFavoriting";
@@ -26,6 +27,9 @@ namespace VikingQoL.API
         public const string FloatingWaterDrops = "FloatingWaterDrops";
         public const string InstantMonsterLoot = "InstantMonsterLoot";
         public const string AutoDoors = "AutoDoors";
+        public const string DeconstructVehicles = "DeconstructVehicles";
+        public const string NoSlip = "NoSlip";
+        public const string InfiniteLightFuel = "InfiniteLightFuel";
         public const string HudTelemetry = "HudTelemetry";
         public const string MapAndCartography = "MapAndCartography";
     }
