@@ -5,13 +5,13 @@ using VikingLib.Stats;
 namespace VikingLib.StatusEffects
 {
     /// <summary>
-    /// In-game console command to inspect, apply, or clear VikingLib status effects on the local player.
-    /// Usage: vl_se [apply &lt;name&gt; [stacks] [duration] | list | clear [name] | info &lt;name&gt;]
+    /// In-game console command to inspect, apply, clear, or export status effects.
+    /// Usage: vl_se [apply &lt;name&gt; [stacks] [duration] | list | clear [name] | info &lt;name&gt; | dump [outputDir]]
     /// </summary>
     public class StatusEffectConsoleCommand : ConsoleCommand
     {
         public override string Name => "vl_se";
-        public override string Help => "VikingLib status effect tools. Usage: vl_se [apply <name> [stacks] [duration] | list | clear [name] | info <name>]";
+        public override string Help => "VikingLib status effect tools. Usage: vl_se [apply <name> [stacks] [duration] | list | clear [name] | info <name> | dump [outputDir]]";
 
         public override void Run(string[] args)
         {
@@ -54,6 +54,12 @@ namespace VikingLib.StatusEffects
                         return;
                     }
                     PrintInfo(args[1]);
+                    break;
+
+                case "dump":
+                case "export":
+                    string? outDir = args.Length > 1 ? string.Join(" ", args, 1, args.Length - 1) : null;
+                    DumpAllStatusEffects(outDir);
                     break;
 
                 default:
@@ -169,6 +175,19 @@ namespace VikingLib.StatusEffects
             }
 
             global::Console.instance?.Print(sb.ToString().TrimEnd());
+        }
+
+        private static void DumpAllStatusEffects(string? outputDir)
+        {
+            var res = StatusEffectIconExporter.ExportAll(outputDir);
+            if (!res.Success)
+            {
+                global::Console.instance?.Print($"[VikingLib] Export failed: {res.ErrorMessage}");
+                return;
+            }
+
+            global::Console.instance?.Print(
+                $"[VikingLib] Exported {res.TotalEffects} status effect(s) ({res.ExportedIcons} icon PNG(s), {res.SkippedIcons} skipped) to:\n  {res.CatalogPath}");
         }
     }
 }

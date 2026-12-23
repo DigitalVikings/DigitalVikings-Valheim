@@ -1,6 +1,6 @@
 {
   "name": "VikingLib",
-  "version_number": "0.7.0",
+  "version_number": "0.7.1",
   "website_url": "https://github.com/DigitalVikings/DigitalVikings-Valheim/tree/main/mods/VikingLib",
   "description": "Modular combat mechanics, canonical status effects, and damage calculation framework for Valheim.",
   "dependencies": [

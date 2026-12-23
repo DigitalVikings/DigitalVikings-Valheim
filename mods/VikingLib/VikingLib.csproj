@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <Version>0.7.0</Version>
+    <Version>0.7.1</Version>
     <Description>Modular combat mechanics, canonical status effects, and damage calculation framework for Valheim.</Description>
   </PropertyGroup>
 

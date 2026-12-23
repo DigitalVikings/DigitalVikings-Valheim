@@ -39,6 +39,12 @@ namespace VikingLib.StatusEffects
         {
             if (string.IsNullOrEmpty(effectName)) return null;
 
+            var overrideSprite = StatusEffectIconOverrideRegistry.GetOverrideSprite(effectName);
+            if (overrideSprite != null)
+            {
+                return overrideSprite;
+            }
+
             if (_iconCache.TryGetValue(effectName, out var cached) && cached != null)
             {
                 return cached;

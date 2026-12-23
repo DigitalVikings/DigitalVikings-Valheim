@@ -2,6 +2,12 @@
 
 All notable changes to **VikingLib** will be documented in this file.
 
+## [0.7.1] - 2026-12-23
+
+### Added
+- Optional custom status effect icon overrides loaded from `assets/status-icons/<EffectName>.png` (embedded or on disk) and `BepInEx/config/VikingLib/status-icons/<EffectName>.png`, controlled by a client-side `EnableCustomStatusEffectIcons` setting in `03 - Status & Enemy HUD`. Unmatched effects keep their original icon.
+- Added `vl_se dump [outputDir]` console command to export all loaded status effects (vanilla and mod) with localized names, tooltips, source metadata, and extracted PNG icons to `status-effects-catalog.json`.
+
 ## [0.7.0] - 2026-12-22
 
 ### Added

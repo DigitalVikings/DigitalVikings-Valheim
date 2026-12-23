@@ -29,6 +29,7 @@ namespace VikingLib.Configuration
         public static ConfigEntry<StaggerBarDisplayMode> EnemyStaggerBarMode { get; private set; } = null!;
         public static ConfigEntry<StaggerBarDisplayMode> EnemyStatusEffectsMode { get; private set; } = null!;
         public static ConfigEntry<bool> EnemyStatusEffectsShowText { get; private set; } = null!;
+        public static ConfigEntry<bool> EnableCustomStatusEffectIcons { get; private set; } = null!;
 
         // 04 - VikingHub UI
         public static ConfigEntry<HubThemePreset> HubTheme { get; private set; } = null!;
@@ -219,6 +220,21 @@ namespace VikingLib.Configuration
                 isAdminOnly: false,
                 legacySections: new[] { "03 - HUD & Compendium", "06 - UI & Tooltips", "4 - UI & Tooltips" }
             );
+
+            EnableCustomStatusEffectIcons = ConfigHelper.Bind(
+                config,
+                "03 - Status & Enemy HUD",
+                "EnableCustomStatusEffectIcons",
+                true,
+                "If true, replaces status effect icons whenever a matching PNG exists in assets/status-icons or BepInEx/config/VikingLib/status-icons. Unmatched effects keep their original icon.",
+                orphanedEntries,
+                ref migratedAny,
+                order: 85,
+                isAdminOnly: false
+            );
+
+            EnableCustomStatusEffectIcons.SettingChanged += (_, _) =>
+                VikingLib.StatusEffects.StatusEffectIconOverrideRegistry.ReapplyLive();
 
             // -----------------------------------------------------------------
             // 04 - VikingHub UI
